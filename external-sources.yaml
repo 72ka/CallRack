@@ -2,16 +2,23 @@
 # Their description/category/screenshots go in catalog/apps.yaml (key = package name).
 #
 # Entry formats:
-#   # always the latest GitHub release (auto-updates when a new release is cut):
+#   # a) latest GitHub release (auto-updates when a new release is cut):
 #   - name: harbour-something
 #     repo: owner/something        # GitHub "owner/name"
 #     asset: "*aarch64.rpm"        # optional glob to pick the asset
 #
-#   # or a fixed URL:
+#   # b) latest build from the SailfishOS Chum OBS (auto-finds the newest in the
+#   #    highest target; use for apps with no GitHub-release RPM):
+#   - name: harbour-something
+#     chum: harbour-something      # package name in Chum
+#     arch: aarch64                # optional; default tries aarch64 then noarch
+#
+#   # c) a fixed URL:
 #   - name: harbour-other
 #     url:  https://.../harbour-other-1.0-1.aarch64.rpm
 
 sources:
+  # --- TECH4NEWBS-STORE (GitHub releases) ---
   - name: harbour-weather8020
     repo: TECH4NEWBS-STORE/weather8020
     asset: "*.rpm"
@@ -24,6 +31,8 @@ sources:
   - name: harbour-tasks8020
     repo: TECH4NEWBS-STORE/tasks8020
     asset: "*.rpm"
+
+  # --- Other native apps (GitHub releases, auto-updating) ---
   - name: harbour-foilauth
     repo: monich/harbour-foilauth
     asset: "*aarch64.rpm"
@@ -33,25 +42,19 @@ sources:
   - name: harbour-pitot
     repo: sharks-dev/harbour-pitot
     asset: "*aarch64.rpm"
-  # ownKeepass has no GitHub-release RPM; pinned from the SailfishOS Chum OBS.
-  # (Needs libgcrypt/libargon2/libsodium at runtime.)
+
+  # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.0.0.76_aarch64/aarch64/harbour-ownkeepass-2.0.4-1.5.1.bso.aarch64.rpm
-  # FlightTracker: source is on GitLab, so pinned from Chum OBS (noarch).
+    chum: harbour-ownkeepass
   - name: FlightTracker
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/noarch/FlightTracker-1.0.1-1.3.1.bso.noarch.rpm
-  # OBDFish: no GitHub-release RPM; pinned from Chum OBS. Needs kf5bluezqt.
+    chum: FlightTracker
   - name: harbour-obdfish
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-obdfish-0.96-1.2.1.bso.aarch64.rpm
-  # Quick Launch: source on GitLab, pinned from Chum OBS.
+    chum: harbour-obdfish
   - name: harbour-quick-launch
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-quick-launch-1.0-1.2.1.bso.aarch64.rpm
-  # Papocchio: GitHub has no release RPM; pinned from Chum OBS.
+    chum: harbour-quick-launch
   - name: harbour-papocchio
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-papocchio-1.5.0-1.5.1.bso.aarch64.rpm
-  # Stellarium: pinned from Chum OBS (~89 MB). Needs qtpositioning/qtsensors.
+    chum: harbour-papocchio
   - name: stellarium
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/stellarium-0.4.2-1.1.1.bso.aarch64.rpm
-  # TTRSS reader: pinned from Chum OBS (git snapshot).
+    chum: stellarium
   - name: harbour-ttrss-cnlpete
-    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-ttrss-cnlpete-0.7.7+master.20241123072318.192c5c4-1.3.1.bso.aarch64.rpm
+    chum: harbour-ttrss-cnlpete
