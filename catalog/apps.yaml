@@ -81,3 +81,21 @@ harbour-tasks8020:
     (e.g. Nextcloud) directly.
   author: TECH4NEWBS-STORE
   homepage: https://github.com/TECH4NEWBS-STORE/tasks8020
+
+# --- Web launchers (Type=Link shortcuts opened in the browser) ---
+
+george:
+  title: George
+  category: Banking
+  summary: George internet banking (Česká spořitelna) — web launcher
+  description: >
+    A home-screen shortcut that opens the George web app (Česká spořitelna
+    internet banking) in the phone's browser — the same approach as the
+    Commodore Sparkasse app. Note: logging in may need the George Key / SMS
+    on another device.
+  author: 72ka
+  homepage: https://www.george.csas.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://www.george.csas.cz
