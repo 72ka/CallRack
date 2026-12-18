@@ -180,6 +180,16 @@ harbour-ttrss-cnlpete:
   author: cnlpete
   homepage: https://github.com/cnlpete/ttrss
 
+harbour-vncscreen:
+  title: VNC Screen
+  category: Network
+  summary: VNC remote desktop client
+  description: >
+    Connect to a remote desktop over the VNC protocol and control it from the
+    phone.
+  author: marcellodgl · poetaster (Chum)
+  homepage: https://github.com/marcellodgl/harbour-vncscreen
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities

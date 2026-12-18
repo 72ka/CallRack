@@ -58,3 +58,5 @@ sources:
     chum: stellarium
   - name: harbour-ttrss-cnlpete
     chum: harbour-ttrss-cnlpete
+  - name: harbour-vncscreen
+    chum: harbour-vncscreen
