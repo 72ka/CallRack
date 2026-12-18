@@ -168,6 +168,18 @@ stellarium:
   author: Stellarium team · DrYak (Chum)
   homepage: https://github.com/sailfishos-chum/Stellarium-sailfishos
 
+harbour-ttrss-cnlpete:
+  title: TTRSS Reader
+  category: Internet
+  summary: Tiny Tiny RSS reader client
+  description: >
+    Reads your feeds from a Tiny Tiny RSS server via its JSON API. You need
+    your own TTRSS instance to connect to.
+  requires:
+    - qt5-plugin-imageformat-ico (usually present)
+  author: cnlpete
+  homepage: https://github.com/cnlpete/ttrss
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities
