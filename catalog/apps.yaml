@@ -105,6 +105,16 @@ harbour-fire:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-fire
 
+FlightTracker:
+  title: Flight Tracker
+  category: Travel
+  summary: Live flight departures, arrivals and gates
+  description: >
+    Track scheduled flights — departures, arrivals, gates, and real-time
+    updates on arrival times and delays, with airport search. Needs internet.
+  author: Jaume Singla
+  homepage: https://gitlab.com/dracks/flight-tracker-slx
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities

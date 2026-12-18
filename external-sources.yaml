@@ -34,3 +34,6 @@ sources:
   # (Needs libgcrypt/libargon2/libsodium at runtime.)
   - name: harbour-ownkeepass
     url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.0.0.76_aarch64/aarch64/harbour-ownkeepass-2.0.4-1.5.1.bso.aarch64.rpm
+  # FlightTracker: source is on GitLab, so pinned from Chum OBS (noarch).
+  - name: FlightTracker
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/noarch/FlightTracker-1.0.1-1.3.1.bso.noarch.rpm
