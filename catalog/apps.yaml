@@ -82,6 +82,19 @@ harbour-tasks8020:
   author: TECH4NEWBS-STORE
   homepage: https://github.com/TECH4NEWBS-STORE/tasks8020
 
+# --- Third-party native apps (RPM from GitHub Releases) ---
+
+harbour-foilauth:
+  title: FoilAuth
+  category: Utilities
+  summary: Two-factor authentication (TOTP/HOTP) codes, encrypted
+  description: >
+    Generates one-time 2FA codes (TOTP/HOTP), the kind banks and online
+    services ask for. Scan the QR code or paste the secret; secrets are stored
+    encrypted. Handy alongside the banking launchers.
+  author: Slava Monich
+  homepage: https://github.com/monich/harbour-foilauth
+
 # --- Web launchers (Type=Link shortcuts opened in the browser) ---
 
 george:

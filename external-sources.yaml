@@ -24,3 +24,6 @@ sources:
   - name: harbour-tasks8020
     repo: TECH4NEWBS-STORE/tasks8020
     asset: "*.rpm"
+  - name: harbour-foilauth
+    repo: monich/harbour-foilauth
+    asset: "*aarch64.rpm"
