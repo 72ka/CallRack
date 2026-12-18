@@ -79,7 +79,7 @@ void PackageKit::installUrl(const QString &url)
     connect(reply, &QNetworkReply::downloadProgress, this, &PackageKit::downloadProgress);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         if (reply->error() != QNetworkReply::NoError) {
-            emit finished(false, QStringLiteral("Stažení selhalo: ") + reply->errorString());
+            emit finished(false, QStringLiteral("Download failed: ") + reply->errorString());
             reply->deleteLater();
             return;
         }
@@ -88,7 +88,7 @@ void PackageKit::installUrl(const QString &url)
         QString path = dir + QStringLiteral("/callrack-install.rpm");
         QFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
-            emit finished(false, QStringLiteral("Nelze uložit RPM"));
+            emit finished(false, QStringLiteral("Cannot save RPM"));
             reply->deleteLater();
             return;
         }

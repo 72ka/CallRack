@@ -2,8 +2,12 @@
 # Built in the Sailfish SDK (or SDK-docker in CI), NOT via the noarch pipeline.
 TARGET = harbour-callrack
 
-CONFIG += sailfishapp
+CONFIG += sailfishapp sailfishapp_i18n
 QT += dbus network
+
+# UI translations (source language English). Device locale picks the .qm;
+# SailfishApp::main() installs the translator for harbour-callrack-<lang>.qm.
+TRANSLATIONS += translations/harbour-callrack-cs.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
@@ -20,6 +24,7 @@ DISTFILES += \
     qml/pages/AppPage.qml \
     qml/cover/CoverPage.qml \
     rpm/harbour-callrack.spec \
-    harbour-callrack.desktop
+    harbour-callrack.desktop \
+    translations/harbour-callrack-cs.ts
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172

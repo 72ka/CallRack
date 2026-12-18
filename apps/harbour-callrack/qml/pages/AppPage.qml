@@ -34,7 +34,7 @@ Page {
         onFinished: {
             if (page.operating) {
                 page.operating = false; page.busy = false;
-                page.status = success ? qsTr("Hotovo") : (qsTr("Chyba: ") + message);
+                page.status = success ? qsTr("Done") : (qsTr("Error: ") + message);
                 refreshState();
             }
         }
@@ -65,12 +65,12 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     Label { text: app.title || ""; font.pixelSize: Theme.fontSizeLarge }
                     Label {
-                        text: qsTr("Verze ") + (app.version || "") + "  ·  " + (app.arch || "")
+                        text: qsTr("Version ") + (app.version || "") + "  ·  " + (app.arch || "")
                         color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
                     }
                     Label {
                         visible: page.installed
-                        text: qsTr("Nainstalováno: ") + page.installedVersion
+                        text: qsTr("Installed: ") + page.installedVersion
                         color: Theme.highlightColor; font.pixelSize: Theme.fontSizeExtraSmall
                     }
                 }
@@ -82,19 +82,19 @@ Page {
                 Button {
                     visible: !page.installed
                     enabled: !page.busy && page.rpmUrl !== ""
-                    text: page.busy ? qsTr("Instaluji…") : qsTr("Instalovat")
+                    text: page.busy ? qsTr("Installing…") : qsTr("Install")
                     onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.installUrl(page.rpmUrl); }
                 }
                 Button {
                     visible: page.canUpgrade
                     enabled: !page.busy
-                    text: page.busy ? qsTr("Aktualizuji…") : qsTr("Aktualizovat")
+                    text: page.busy ? qsTr("Updating…") : qsTr("Update")
                     onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.installUrl(page.rpmUrl); }
                 }
                 Button {
                     visible: page.installed
                     enabled: !page.busy
-                    text: page.busy ? qsTr("Odebírám…") : qsTr("Odebrat")
+                    text: page.busy ? qsTr("Removing…") : qsTr("Remove")
                     onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.removePackage(page.installedId); }
                 }
             }
@@ -114,7 +114,7 @@ Page {
                 source: (app.screenshots && app.screenshots.length) ? CallRack.url(page.base, app.screenshots[0]) : ""
             }
 
-            SectionHeader { text: qsTr("Popis") }
+            SectionHeader { text: qsTr("Description") }
             Label {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeSmall

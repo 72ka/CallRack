@@ -19,7 +19,7 @@ function fetchCatalog(base, onOk, onErr) {
                 var data = JSON.parse(xhr.responseText);
                 onOk(data.apps || []);
             } catch (e) {
-                if (onErr) onErr("Neplatný katalog");
+                if (onErr) onErr("Invalid catalog");
             }
         } else {
             if (onErr) onErr("HTTP " + xhr.status);

@@ -48,7 +48,7 @@ Page {
         header: PageHeader { title: "CallRack" }
 
         PullDownMenu {
-            MenuItem { text: qsTr("Obnovit"); onClicked: page.reload() }
+            MenuItem { text: qsTr("Refresh"); onClicked: page.reload() }
         }
 
         delegate: BackgroundItem {
@@ -75,7 +75,7 @@ Page {
 
         ViewPlaceholder {
             enabled: !page.loading && catModel.count === 0
-            text: page.error ? qsTr("Chyba připojení") : qsTr("Prázdný katalog")
+            text: page.error ? qsTr("Connection error") : qsTr("Empty catalog")
             hintText: page.error
         }
         VerticalScrollDecorator {}
