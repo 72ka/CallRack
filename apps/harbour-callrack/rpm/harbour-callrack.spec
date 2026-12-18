@@ -1,6 +1,6 @@
 Name:       harbour-callrack
 Summary:    CallRack - app store for the Commodore Callback
-Version:    0.5
+Version:    0.6
 Release:    1
 License:    MIT
 URL:        https://github.com/72ka/CallRack
