@@ -3,16 +3,16 @@
 # Own apps (built from apps/<name>/) have a "build" section.
 # Third-party apps have no "build" - their RPM comes from external-sources.yaml.
 #
-# title/summary/description are shown in the client UI; kept in Czech on purpose
-# (the device UI is Czech).
+# title/summary/description are shown in the client UI (a single string, not
+# localized). Prefer English for an international repo.
 
 harbour-oldcomp:
   title: OldComp
   category: Internet
-  summary: Nativní klient fóra oldcomp.cz (phpBB/Tapatalk)
+  summary: Native oldcomp.cz forum client (phpBB/Tapatalk)
   description: >
-    Prohlížení fór, témat a příspěvků přímo v aplikaci (bez webview),
-    aktivní témata, přihlášení a odpovídání. Stránkování vláken.
+    Browse forums, topics and posts directly in the app (no webview),
+    active topics, login and replies, thread paging.
   author: 72ka
   homepage: https://github.com/72ka/CallRack
   screenshots:
