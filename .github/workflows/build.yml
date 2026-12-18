@@ -82,6 +82,8 @@ jobs:
 
       - name: Fetch external RPMs
         run: python3 tools/fetch_external.py --out build/rpms
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Get compiled RPMs (from build-client)
         uses: actions/download-artifact@v4

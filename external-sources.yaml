@@ -1,12 +1,26 @@
 # Links to third-party app RPMs. CI downloads them and adds them to the repository.
 # Their description/category/screenshots go in catalog/apps.yaml (key = package name).
 #
-# Entry format:
-#   - name: harbour-something     # package name (to pair with apps.yaml)
-#     url:  https://.../harbour-something-1.0-1.aarch64.rpm
+# Entry formats:
+#   # always the latest GitHub release (auto-updates when a new release is cut):
+#   - name: harbour-something
+#     repo: owner/something        # GitHub "owner/name"
+#     asset: "*aarch64.rpm"        # optional glob to pick the asset
 #
-# Example (commented out):
-# - name: harbour-example
-#   url: https://github.com/someone/example/releases/download/v1.0/harbour-example-1.0-1.aarch64.rpm
+#   # or a fixed URL:
+#   - name: harbour-other
+#     url:  https://.../harbour-other-1.0-1.aarch64.rpm
 
-sources: []
+sources:
+  - name: harbour-weather8020
+    repo: TECH4NEWBS-STORE/weather8020
+    asset: "*.rpm"
+  - name: harbour-pod8020
+    repo: TECH4NEWBS-STORE/pod8020
+    asset: "*.rpm"
+  - name: harbour-music8020
+    repo: TECH4NEWBS-STORE/music8020
+    asset: "*.rpm"
+  - name: harbour-tasks8020
+    repo: TECH4NEWBS-STORE/tasks8020
+    asset: "*.rpm"

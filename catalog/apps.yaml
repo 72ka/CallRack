@@ -27,10 +27,10 @@ harbour-oldcomp:
 harbour-callrack:
   title: CallRack
   category: System
-  summary: Obchod s aplikacemi pro Commodore Callback
+  summary: App store for the Commodore Callback
   description: >
-    Domácí repozitář aplikací. Procházení katalogu podle kategorií,
-    detail s popisem a screenshoty, instalace, aktualizace a odebírání.
+    A homebrew app repository. Browse the catalog by category, view details
+    with description and screenshots, install, update and remove apps.
   author: 72ka
   homepage: https://github.com/72ka/CallRack
   screenshots:
@@ -38,3 +38,46 @@ harbour-callrack:
   build:
     type: sdk          # compiled (C++ PackageKit) - built in the Sailfish SDK / by CI
     version: "0.4"
+
+# --- Third-party apps (RPM pulled from each project's GitHub Releases) ---
+# RPM source is defined in external-sources.yaml; no "build" section here.
+
+harbour-weather8020:
+  title: Weather8020
+  category: Weather
+  summary: Weather for the Commodore Callback 8020
+  description: >
+    Forecasts, air quality, wind and official warnings. Powered by Open-Meteo,
+    no API key required.
+  author: TECH4NEWBS-STORE
+  homepage: https://github.com/TECH4NEWBS-STORE/weather8020
+
+harbour-pod8020:
+  title: Pod8020
+  category: Multimedia
+  summary: Podcast player for the Commodore Callback 8020
+  description: >
+    Search, top charts, subscribe, stream, download, Up Next queue,
+    playback speed and a sleep timer.
+  author: TECH4NEWBS-STORE
+  homepage: https://github.com/TECH4NEWBS-STORE/pod8020
+
+harbour-music8020:
+  title: Music8020
+  category: Multimedia
+  summary: Music player for the Commodore Callback 8020
+  description: >
+    Plays local files as well as Subsonic/Navidrome and Jellyfin libraries,
+    with downloads for offline listening.
+  author: TECH4NEWBS-STORE
+  homepage: https://github.com/TECH4NEWBS-STORE/music8020
+
+harbour-tasks8020:
+  title: Tasks8020
+  category: Productivity
+  summary: CalDAV tasks (Nextcloud) for the Commodore Callback 8020
+  description: >
+    D-pad driven task list that works offline and syncs CalDAV VTODOs
+    (e.g. Nextcloud) directly.
+  author: TECH4NEWBS-STORE
+  homepage: https://github.com/TECH4NEWBS-STORE/tasks8020
