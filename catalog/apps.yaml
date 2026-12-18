@@ -147,6 +147,14 @@ harbour-quick-launch:
   author: Jaume Singla
   homepage: https://gitlab.com/dracks/quicklaunchslx
 
+harbour-papocchio:
+  title: Papocchio
+  category: Graphics
+  summary: Paint using your finger
+  description: A simple finger-painting app.
+  author: Andrea Scarpino
+  homepage: https://github.com/ilpianista/harbour-Papocchio
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities

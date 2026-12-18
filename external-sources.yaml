@@ -46,3 +46,6 @@ sources:
   # Quick Launch: source on GitLab, pinned from Chum OBS.
   - name: harbour-quick-launch
     url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-quick-launch-1.0-1.2.1.bso.aarch64.rpm
+  # Papocchio: GitHub has no release RPM; pinned from Chum OBS.
+  - name: harbour-papocchio
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-papocchio-1.5.0-1.5.1.bso.aarch64.rpm
