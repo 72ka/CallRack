@@ -40,3 +40,6 @@ sources:
   # OBDFish: no GitHub-release RPM; pinned from Chum OBS. Needs kf5bluezqt.
   - name: harbour-obdfish
     url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-obdfish-0.96-1.2.1.bso.aarch64.rpm
+  # Quick Launch: source on GitLab, pinned from Chum OBS.
+  - name: harbour-quick-launch
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-quick-launch-1.0-1.2.1.bso.aarch64.rpm

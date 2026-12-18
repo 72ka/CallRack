@@ -127,6 +127,16 @@ harbour-obdfish:
   author: jdrescher2006
   homepage: https://github.com/jdrescher2006/OBDFish
 
+harbour-quick-launch:
+  title: Quick Launch
+  category: Utilities
+  summary: Search and launch your installed apps
+  description: >
+    A fast app launcher: type to search your installed applications and open
+    them — handy when the app grid gets crowded.
+  author: Jaume Singla
+  homepage: https://gitlab.com/dracks/quicklaunchslx
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities
