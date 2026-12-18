@@ -1,0 +1,72 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+Page {
+    id: page
+    allowedOrientations: Orientation.All
+
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: col.height + Theme.paddingLarge
+
+        Column {
+            id: col
+            width: page.width
+            spacing: Theme.paddingMedium
+
+            PageHeader { title: qsTr("About") }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                text: "CallRack"
+                font.pixelSize: Theme.fontSizeExtraLarge
+                color: Theme.highlightColor
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("CallRack is a homebrew app repository for the Commodore Callback 8020 (Sailfish OS) — a store client that browses the catalog and installs apps with one tap.")
+            }
+
+            SectionHeader { text: qsTr("Author") }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                text: "Jan Heřman (72ka)"
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("YouTube channel:") + " Andrew Tesla"
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WrapAnywhere
+                color: Theme.highlightColor
+                textFormat: Text.StyledText
+                text: "<a href=\"mailto:2hp@seznam.cz\">2hp@seznam.cz</a>"
+                onLinkActivated: Qt.openUrlExternally(link)
+            }
+
+            SectionHeader { text: qsTr("Plans") }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("Apps from all creators will be added here over time.")
+            }
+        }
+        VerticalScrollDecorator {}
+    }
+}

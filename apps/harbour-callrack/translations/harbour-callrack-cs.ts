@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>About</source>
+        <translation>O aplikaci</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>Obnovit</translation>
     </message>
@@ -61,6 +65,33 @@
     <message>
         <source>Description</source>
         <translation>Popis</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>O aplikaci</translation>
+    </message>
+    <message>
+        <source>CallRack is a homebrew app repository for the Commodore Callback 8020 (Sailfish OS) — a store client that browses the catalog and installs apps with one tap.</source>
+        <translation>CallRack je domácí repozitář aplikací pro Commodore Callback 8020 (Sailfish OS) — klient obchodu, který prochází katalog a instaluje aplikace jedním ťuknutím.</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <source>YouTube channel:</source>
+        <translation>YouTube kanál:</translation>
+    </message>
+    <message>
+        <source>Plans</source>
+        <translation>Plány</translation>
+    </message>
+    <message>
+        <source>Apps from all creators will be added here over time.</source>
+        <translation>Postupně sem zařadím aplikace všech tvůrců.</translation>
     </message>
 </context>
 </TS>

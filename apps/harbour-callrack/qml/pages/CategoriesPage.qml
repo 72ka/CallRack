@@ -48,6 +48,7 @@ Page {
         header: PageHeader { title: "CallRack" }
 
         PullDownMenu {
+            MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
             MenuItem { text: qsTr("Refresh"); onClicked: page.reload() }
         }
 
