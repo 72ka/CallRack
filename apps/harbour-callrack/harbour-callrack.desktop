@@ -6,7 +6,7 @@ Icon=harbour-callrack
 Name=CallRack
 
 [X-Sailjail]
-# Network (feed) + system bus for PackageKit (install/remove).
-Permissions=Internet
+# Network (download RPMs) + Downloads (hand the RPM to the system installer).
+Permissions=Internet;Downloads
 OrganizationName=cz.callrack
 ApplicationName=harbour-callrack

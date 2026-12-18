@@ -3,7 +3,7 @@
 TARGET = harbour-callrack
 
 CONFIG += sailfishapp sailfishapp_i18n
-QT += dbus network
+QT += network
 
 # UI translations (source language English). Device locale picks the .qm;
 # SailfishApp::main() installs the translator for harbour-callrack-<lang>.qm.
@@ -11,10 +11,10 @@ TRANSLATIONS += translations/harbour-callrack-cs.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
-    src/packagekit.cpp
+    src/installer.cpp
 
 HEADERS += \
-    src/packagekit.h
+    src/installer.h
 
 DISTFILES += \
     qml/harbour-callrack.qml \

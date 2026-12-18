@@ -4,10 +4,10 @@
 
 #include <QtQml>
 #include <sailfishapp.h>
-#include "packagekit.h"
+#include "installer.h"
 
 int main(int argc, char *argv[])
 {
-    qmlRegisterType<PackageKit>("harbour.callrack", 1, 0, "PackageKit");
+    qmlRegisterType<Installer>("harbour.callrack", 1, 0, "Installer");
     return SailfishApp::main(argc, argv);
 }

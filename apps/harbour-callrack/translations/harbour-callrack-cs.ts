@@ -23,6 +23,18 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Downloading…</source>
+        <translation>Stahuji…</translation>
+    </message>
+    <message>
+        <source>Opening the installer…</source>
+        <translation>Otevírám instalátor…</translation>
+    </message>
+    <message>
+        <source>After the download, confirm the installation in the system dialog. It requires “untrusted software” enabled in Settings. To remove an app, long-press it on the home screen.</source>
+        <translation>Po stažení potvrď instalaci v systémovém dialogu. Vyžaduje povolené „neověřené zdroje“ v Nastavení. Aplikaci odebereš podržením na domovské obrazovce.</translation>
+    </message>
+    <message>
         <source>Version </source>
         <translation>Verze </translation>
     </message>

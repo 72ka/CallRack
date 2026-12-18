@@ -10,37 +10,22 @@ Page {
     property string base
     property var app: ({})
 
-    property string installedId: ""
-    property string installedVersion: ""
     property bool busy: false
-    property bool operating: false
     property string status: ""
-
-    property bool installed: installedId !== ""
-    property string catalogShort: (app.version || "").split("-")[0]
-    property bool canUpgrade: installed && !!app.rpm && installedVersion !== catalogShort
     property string rpmUrl: app.rpm ? CallRack.url(page.base, app.rpm) : ""
 
-    function refreshState() {
-        installedId = ""; installedVersion = "";
-        if (app.name) pk.resolve(app.name);
-    }
-
-    PackageKit {
-        id: pk
-        onPackageFound: {
-            if (info === 1) { page.installedId = packageId; page.installedVersion = packageId.split(";")[1]; }
+    Installer {
+        id: inst
+        onReadyToInstall: {
+            page.busy = false;
+            page.status = qsTr("Opening the installer…");
+            Qt.openUrlExternally("file://" + localPath);
         }
-        onFinished: {
-            if (page.operating) {
-                page.operating = false; page.busy = false;
-                page.status = success ? qsTr("Done") : (qsTr("Error: ") + message);
-                refreshState();
-            }
+        onFailed: {
+            page.busy = false;
+            page.status = qsTr("Error: ") + message;
         }
     }
-
-    Component.onCompleted: refreshState()
 
     SilicaFlickable {
         anchors.fill: parent
@@ -68,35 +53,14 @@ Page {
                         text: qsTr("Version ") + (app.version || "") + "  ·  " + (app.arch || "")
                         color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
                     }
-                    Label {
-                        visible: page.installed
-                        text: qsTr("Installed: ") + page.installedVersion
-                        color: Theme.highlightColor; font.pixelSize: Theme.fontSizeExtraSmall
-                    }
                 }
             }
 
-            Row {
+            Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Theme.paddingMedium
-                Button {
-                    visible: !page.installed
-                    enabled: !page.busy && page.rpmUrl !== ""
-                    text: page.busy ? qsTr("Installing…") : qsTr("Install")
-                    onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.installUrl(page.rpmUrl); }
-                }
-                Button {
-                    visible: page.canUpgrade
-                    enabled: !page.busy
-                    text: page.busy ? qsTr("Updating…") : qsTr("Update")
-                    onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.installUrl(page.rpmUrl); }
-                }
-                Button {
-                    visible: page.installed
-                    enabled: !page.busy
-                    text: page.busy ? qsTr("Removing…") : qsTr("Remove")
-                    onClicked: { page.busy = true; page.operating = true; page.status = ""; pk.removePackage(page.installedId); }
-                }
+                enabled: !page.busy && page.rpmUrl !== ""
+                text: page.busy ? qsTr("Downloading…") : qsTr("Install")
+                onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
             }
 
             Label {
@@ -104,6 +68,13 @@ Page {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor; text: page.status
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("After the download, confirm the installation in the system dialog. It requires “untrusted software” enabled in Settings. To remove an app, long-press it on the home screen.")
             }
 
             Image {
