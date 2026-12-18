@@ -162,7 +162,8 @@
           '<div class="meta">' +
             '<h3>'+esc(a.title||a.name)+'</h3>' +
             '<p class="sub mono">v'+esc(a.version||'')+' · '+esc(a.arch||'')+' · '+esc(a.author||'')+'</p>' +
-            '<p>'+esc(a.summary||a.description||'')+'</p>' + dl +
+            '<p>'+esc(a.summary||a.description||'')+'</p>' +
+            ((a.requires && a.requires.length) ? '<p class="sub mono">needs: '+esc(a.requires.join(', '))+'</p>' : '') + dl +
           '</div>';
         grid.appendChild(card);
       });

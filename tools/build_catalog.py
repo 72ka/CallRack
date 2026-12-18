@@ -137,6 +137,7 @@ def main():
             "description": (m.get("description") or m.get("summary") or h["summary"]).strip(),
             "author": m.get("author", ""),
             "homepage": m.get("homepage", ""),
+            "requires": m.get("requires") or [],
             "icon": icon_rel,
             "screenshots": shots_rel,
             "rpm": "rpms/%s" % f,

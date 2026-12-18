@@ -54,6 +54,10 @@
         <translation>Autor: </translation>
     </message>
     <message>
+        <source>Requires: </source>
+        <translation>Závislosti: </translation>
+    </message>
+    <message>
         <source>Installed: </source>
         <translation>Nainstalováno: </translation>
     </message>

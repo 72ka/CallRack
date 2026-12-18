@@ -77,6 +77,14 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Author: ") + (app.author || "")
             }
+            Label {
+                visible: !!(app.requires && app.requires.length > 0)
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Requires: ") + (app.requires ? app.requires.join(", ") : "")
+            }
 
             Label {
                 visible: page.versionUnknown

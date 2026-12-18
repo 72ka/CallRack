@@ -37,3 +37,6 @@ sources:
   # FlightTracker: source is on GitLab, so pinned from Chum OBS (noarch).
   - name: FlightTracker
     url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/noarch/FlightTracker-1.0.1-1.3.1.bso.noarch.rpm
+  # OBDFish: no GitHub-release RPM; pinned from Chum OBS. Needs kf5bluezqt.
+  - name: harbour-obdfish
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-obdfish-0.96-1.2.1.bso.aarch64.rpm

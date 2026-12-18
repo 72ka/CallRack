@@ -37,7 +37,7 @@ harbour-callrack:
     - callrack-1.png
   build:
     type: sdk          # compiled (C++ installer) - built in the Sailfish SDK / by CI
-    version: "0.11"
+    version: "0.12"
 
 # --- Third-party apps (RPM pulled from each project's GitHub Releases) ---
 # RPM source is defined in external-sources.yaml; no "build" section here.
@@ -115,14 +115,29 @@ FlightTracker:
   author: Jaume Singla
   homepage: https://gitlab.com/dracks/flight-tracker-slx
 
+harbour-obdfish:
+  title: OBDFish
+  category: Car
+  summary: Car diagnostics via an ELM327 OBD-II Bluetooth adapter
+  description: >
+    Reads live car data and trouble codes from an ELM327 OBD-II adapter over
+    Bluetooth. You need a compatible ELM327 Bluetooth dongle plugged into the car.
+  requires:
+    - kf5bluezqt (Bluetooth, usually present)
+  author: jdrescher2006
+  homepage: https://github.com/jdrescher2006/OBDFish
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities
   summary: KeePass password manager (.kdbx)
   description: >
-    Opens and edits KeePass password databases (.kdbx) on the phone. It needs
-    the libgcrypt/libargon2/libsodium crypto libraries; if installing reports a
-    missing libsodium.so.26 or libargon2.so.0, those can be added to the feed.
+    Opens and edits KeePass password databases (.kdbx) on the phone. If the
+    install reports a missing library, it comes from the SailfishOS Chum repo.
+  requires:
+    - libgcrypt (usually present)
+    - libargon2 (usually present)
+    - libsodium (may be missing)
   author: jobe-m · SailfishOS Chum
   homepage: https://github.com/sailfishos-chum/ownkeepass
 
