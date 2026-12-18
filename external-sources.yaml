@@ -30,6 +30,9 @@ sources:
   - name: harbour-fire
     repo: monich/harbour-fire
     asset: "*aarch64.rpm"
+  - name: harbour-pitot
+    repo: sharks-dev/harbour-pitot
+    asset: "*aarch64.rpm"
   # ownKeepass has no GitHub-release RPM; pinned from the SailfishOS Chum OBS.
   # (Needs libgcrypt/libargon2/libsodium at runtime.)
   - name: harbour-ownkeepass

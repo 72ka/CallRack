@@ -105,6 +105,16 @@ harbour-fire:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-fire
 
+harbour-pitot:
+  title: Pitot
+  category: Utilities
+  summary: GPS/GLONASS speedometer
+  description: >
+    Shows your current GPS speed in big, friendly digits, with several speed
+    units to choose from. Originally by Mikko Ahlroth (Nicd).
+  author: Sharks
+  homepage: https://github.com/sharks-dev/harbour-pitot
+
 FlightTracker:
   title: Flight Tracker
   category: Travel
