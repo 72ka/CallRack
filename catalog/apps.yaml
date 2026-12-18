@@ -37,4 +37,4 @@ harbour-callrack:
     - callrack-1.png
   build:
     type: sdk          # compiled (C++ PackageKit) - built in the Sailfish SDK / by CI
-    version: "0.3"
+    version: "0.4"
