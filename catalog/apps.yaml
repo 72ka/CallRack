@@ -155,6 +155,19 @@ harbour-papocchio:
   author: Andrea Scarpino
   homepage: https://github.com/ilpianista/harbour-Papocchio
 
+stellarium:
+  title: Stellarium
+  category: Science
+  summary: Planetarium — real-time 3D sky map
+  description: >
+    A photo-realistic planetarium: stars, constellations, planets and nebulae
+    in real time, with multiple sky cultures and panoramic landscapes. Adapted
+    from Stellarium Mobile. Large download (~89 MB).
+  requires:
+    - qtpositioning, qtsensors, qtquick particles (usually present)
+  author: Stellarium team · DrYak (Chum)
+  homepage: https://github.com/sailfishos-chum/Stellarium-sailfishos
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities

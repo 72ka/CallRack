@@ -49,3 +49,6 @@ sources:
   # Papocchio: GitHub has no release RPM; pinned from Chum OBS.
   - name: harbour-papocchio
     url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/harbour-papocchio-1.5.0-1.5.1.bso.aarch64.rpm
+  # Stellarium: pinned from Chum OBS (~89 MB). Needs qtpositioning/qtsensors.
+  - name: stellarium
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.2_aarch64/aarch64/stellarium-0.4.2-1.1.1.bso.aarch64.rpm
