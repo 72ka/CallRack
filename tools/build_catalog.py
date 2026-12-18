@@ -25,13 +25,14 @@ RPM = os.environ.get("RPM", "rpm")
 
 
 def rpm_header(path):
-    fmt = "%{NAME}|%{VERSION}-%{RELEASE}|%{ARCH}|%{SIZE}|%{SUMMARY}"
+    fmt = "%{NAME}|%{VERSION}-%{RELEASE}|%{ARCH}|%{LONGSIZE}|%{SIZE}|%{SUMMARY}"
     r = subprocess.run([RPM, "-qp", "--qf", fmt, "--nosignature", path],
                        capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr); return None
-    name, ver, arch, size, summary = r.stdout.split("|", 4)
-    return {"name": name, "version": ver, "arch": arch, "size": int(size or 0),
+    name, ver, arch, longsize, size, summary = r.stdout.split("|", 5)
+    sz = next((int(s) for s in (longsize.strip(), size.strip()) if s.isdigit()), 0)
+    return {"name": name, "version": ver, "arch": arch, "size": sz,
             "summary": summary.strip()}
 
 
