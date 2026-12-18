@@ -93,9 +93,9 @@ Ruční build v SDK tedy netřeba; případně jde RPM dát do `prebuilt/` ručn
 
 > **Pozor na verzi SDK:** ve `.github/workflows/build.yml` musí `env.SFOS_RELEASE`
 > a tag u `container.image` být **stejná hodnota** a musí existovat na Docker Hubu
-> (coderus/sailfishos-platform-sdk/tags). Default `4.6.0.15`. Build Qt5/sailfishapp
-> appky z 4.6 obvykle běží i na 5.3.0, ale **ověř na zařízení**; když je dostupný
-> 5.x image, nastav ho.
+> (coderus/sailfishos-platform-sdk/tags). Default `5.2.0.15` (nejbližší dostupný k
+> zařízení 5.3.0). Build Qt5/sailfishapp appky z 5.2 by měl běžet i na 5.3.0, ale
+> **ověř na zařízení**.
 
 Klient si RPM **stáhne z feedu sám** a nainstaluje přes PackageKit `InstallFiles`
 (stejné jako ťuknout na stažené RPM) — **bez rootu a bez přidávání repa**. Na telefonu

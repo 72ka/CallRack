@@ -19,7 +19,7 @@ env:
   # Musí to být tag, který na Docker Hubu existuje: https://hub.docker.com/r/coderus/sailfishos-platform-sdk/tags
   # Ideálně stejná řada jako zařízení (Callback = 5.3.0). Build Qt5/sailfishapp appky
   # z novějšího SDK obvykle běží i na jiné 5.x/4.x verzi – ověřit na zařízení.
-  SFOS_RELEASE: "4.6.0.15"
+  SFOS_RELEASE: "5.2.0.15"
   SFOS_ARCH: "aarch64"
 
 jobs:
@@ -27,14 +27,18 @@ jobs:
   build-client:
     runs-on: ubuntu-latest
     container:
-      image: coderus/sailfishos-platform-sdk:4.6.0.15
+      image: coderus/sailfishos-platform-sdk:5.2.0.15
       options: --privileged
     steps:
       - uses: actions/checkout@v4
       - name: Build harbour-callrack (aarch64)
         run: |
           set -e
-          TARGET="SailfishOS-${SFOS_RELEASE}-${SFOS_ARCH}"
+          echo "== dostupné targety =="; sdk-assistant list 2>/dev/null || true
+          # použij nainstalovaný aarch64 target; jinak sestav z SFOS_RELEASE
+          TARGET=$(sdk-assistant list 2>/dev/null | grep -oE 'SailfishOS-[0-9.]+-aarch64' | head -1)
+          [ -z "$TARGET" ] && TARGET="SailfishOS-${SFOS_RELEASE}-${SFOS_ARCH}"
+          echo "== build target: $TARGET =="
           cd apps/harbour-callrack
           mb2 -t "$TARGET" build
           mkdir -p "$GITHUB_WORKSPACE/out"
