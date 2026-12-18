@@ -143,9 +143,13 @@ harbour-quick-launch:
   summary: Search and launch your installed apps
   description: >
     A fast app launcher: type to search your installed applications and open
-    them — handy when the app grid gets crowded.
+    them — handy when the app grid gets crowded. Built here from source
+    (upstream by Jaume Singla, GPLv3).
   author: Jaume Singla
   homepage: https://gitlab.com/dracks/quicklaunchslx
+  build:
+    type: sdk          # compiled C++ app, built in the Sailfish SDK by CI
+    version: "1.0"
 
 harbour-papocchio:
   title: Papocchio

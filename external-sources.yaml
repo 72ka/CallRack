@@ -50,8 +50,6 @@ sources:
     chum: FlightTracker
   - name: harbour-obdfish
     chum: harbour-obdfish
-  - name: harbour-quick-launch
-    chum: harbour-quick-launch
   - name: harbour-papocchio
     chum: harbour-papocchio
   - name: stellarium

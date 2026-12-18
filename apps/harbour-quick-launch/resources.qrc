@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="logo">icons/quick-launch.svg</file>
+        <file alias="git">icons/git.svg</file>
+    </qresource>
+</RCC>

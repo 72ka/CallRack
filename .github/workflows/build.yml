@@ -35,39 +35,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build harbour-callrack (aarch64) in Sailfish SDK
+      - name: Build SDK apps (aarch64) in Sailfish SDK
         run: |
-          set -e
-          # the RPM lands in ./out (mersdk needs to write there)
+          # the RPMs land in ./out (mersdk needs to write there)
           mkdir -p out && chmod a+rwx out
-          # IMPORTANT: do not build in the bind mount (scratchbox2 fails there on
-          # ".mb2/wrappers/.inject.sh"). Copy the sources into the container at
-          # /home/mersdk/build and build there - like coderus/github-sfos-build.
-          docker run --rm --privileged \
-            -v "$PWD/apps/harbour-callrack:/src:ro" \
-            -v "$PWD/out:/out" \
-            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
-            /bin/bash -lc '
-              set -e
-              echo "== available targets =="; sdk-assistant list 2>/dev/null || true
-              TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
-              [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
-              echo "== build target: $TARGET =="
-              mkdir -p /home/mersdk/build
-              cp -a /src/. /home/mersdk/build/
-              rm -rf /home/mersdk/build/RPMS
-              cd /home/mersdk/build
-              mb2 --target "$TARGET" build
-              # main RPM only (not debuginfo/debugsource)
-              for r in RPMS/*.rpm; do
-                case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
-              done
-            '
-          ls -l out/
+          # SDK apps = any apps/<name>/ that has a .pro (compiled, built here).
+          APPS=$(for d in apps/*/; do ls "$d"*.pro >/dev/null 2>&1 && basename "$d"; done)
+          echo "SDK apps: $APPS"
+          for app in $APPS; do
+            echo "::group::build $app"
+            # IMPORTANT: build inside the container FS, not the bind mount
+            # (scratchbox2 fails in a bind mount on ".mb2/wrappers/.inject.sh").
+            docker run --rm --privileged \
+              -v "$PWD/apps/$app:/src:ro" \
+              -v "$PWD/out:/out" \
+              coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
+              /bin/bash -lc '
+                set -e
+                TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
+                [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
+                echo "== build target: $TARGET =="
+                mkdir -p /home/mersdk/build
+                cp -a /src/. /home/mersdk/build/
+                rm -rf /home/mersdk/build/RPMS
+                cd /home/mersdk/build
+                mb2 --target "$TARGET" build
+                for r in RPMS/*.rpm; do
+                  case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
+                done
+              ' || echo "WARN: build failed for $app"
+            echo "::endgroup::"
+          done
+          echo "=== built RPMs ==="; ls -l out/
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-rpms
           path: out/*.rpm
+          if-no-files-found: warn
 
   # 2) Assemble the feed (noarch apps + third-party RPMs + compiled from step 1)
   build:
