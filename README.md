@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon.png" alt="CallRack" width="200">
+</p>
+
 # CallRack
 
 **A community app store for the Commodore Callback 8020** (the Sailfish OS keypad phone).
@@ -7,9 +11,13 @@ CallRack is a small store app you run on the phone: it browses a catalog of apps
 installs them for you. It needs **no root** — it works like tapping a downloaded file,
 you just confirm the system prompt.
 
+<p align="center">
+  <img src="screenshot.png" alt="CallRack on the phone" width="260">
+</p>
+
 ---
 
-## 📲 Install CallRack on your phone (one-time setup)
+## Install CallRack on your phone (one-time setup)
 
 The phone can't install directly from a web link, so the **first** install is manual —
 you only do this once.
@@ -34,7 +42,7 @@ app. No cable needed again.
 
 ---
 
-## 📦 What's inside
+## What's inside
 
 Open the app to browse the current catalog — things like weather, podcasts, a music
 player, a tasks/CalDAV client, a forum client, and CallRack itself. The list grows as
@@ -42,7 +50,7 @@ developers add their apps.
 
 ---
 
-## 🙌 Developers — add your app!
+## Developers — add your app!
 
 **This is meant to be a community repository of free apps for the Callback 8020.**
 If you make something for this phone, **please add it here** so everyone can find and
