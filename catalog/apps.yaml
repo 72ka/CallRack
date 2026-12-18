@@ -95,6 +95,16 @@ harbour-foilauth:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-foilauth
 
+harbour-fire:
+  title: Fire
+  category: Fun
+  summary: A cosy fireplace / burning-fire effect
+  description: >
+    Light your fire — a decorative burning-fire animation, also shown on the
+    app cover. Just for fun.
+  author: Slava Monich
+  homepage: https://github.com/monich/harbour-fire
+
 harbour-ownkeepass:
   title: ownKeepass
   category: Utilities
