@@ -1,0 +1,161 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import "../js/mobiquo.js" as Mobiquo
+
+Page {
+    id: page
+    allowedOrientations: Orientation.All
+
+    property string endpoint
+    property string topicId
+    property string topicTitle
+    property string forumId: ""
+    property bool canReply: false
+    property bool startAtLast: false     // z aktivních témat -> rovnou poslední strana
+    property int pageSize: 10
+    property int total: 0                // total_post_num
+    property int pageIndex: 0            // 0-based
+    property bool loading: true
+    property string error: ""
+    readonly property int pageCount: total > 0 ? Math.ceil(total / pageSize) : 1
+
+    ListModel { id: postModel }
+
+    function loadPage(p) {
+        if (p < 0) p = 0;
+        page.loading = true; page.error = "";
+        var start = p * page.pageSize;
+        Mobiquo.getThread(page.endpoint, page.topicId, start, start + page.pageSize - 1,
+            function (v) {
+                page.loading = false;
+                if (v && v.result === false) { page.error = v.result_text || qsTr("Nelze načíst"); return; }
+                page.total = v.total_post_num || 0;
+                if (v.forum_id) page.forumId = String(v.forum_id);
+                page.canReply = (v.can_reply === true || v.can_reply === 1);
+                if (v.topic_title) page.topicTitle = v.topic_title;
+                page.pageIndex = p;
+                postModel.clear();
+                var ps = v.posts || [];
+                for (var i = 0; i < ps.length; i++) {
+                    var po = ps[i];
+                    postModel.append({
+                        author: po.post_author_name || "",
+                        time: po.post_time || "",
+                        content: po.post_content || ""
+                    });
+                }
+                postView.positionViewAtBeginning();
+            },
+            function (e) { page.error = e; page.loading = false; });
+    }
+
+    // zjisti celkový počet (1 příspěvek) a skoč na poslední stranu
+    function loadLast() {
+        page.loading = true;
+        Mobiquo.getThread(page.endpoint, page.topicId, 0, 0,
+            function (v) {
+                var tot = (v && v.total_post_num) ? v.total_post_num : 0;
+                var last = tot > 0 ? Math.floor((tot - 1) / page.pageSize) : 0;
+                loadPage(last);
+            },
+            function (e) { loadPage(0); });
+    }
+
+    function refresh() { loadPage(page.pageIndex) }
+
+    Component.onCompleted: {
+        if (page.startAtLast) loadLast();
+        else loadPage(0);
+    }
+
+    SilicaListView {
+        id: postView
+        anchors.fill: parent
+        model: postModel
+        spacing: Theme.paddingLarge
+
+        header: PageHeader {
+            title: page.topicTitle
+            description: qsTr("Strana %1/%2").arg(page.pageIndex + 1).arg(page.pageCount)
+                         + (page.total ? ("  ·  " + page.total + qsTr(" příspěvků")) : "")
+        }
+
+        PullDownMenu {
+            MenuItem {
+                visible: page.canReply && Mobiquo.session.user !== ""
+                text: qsTr("Odpovědět")
+                onClicked: pageStack.push(Qt.resolvedUrl("ReplyPage.qml"),
+                           { endpoint: page.endpoint, forumId: page.forumId,
+                             topicId: page.topicId, threadPage: page })
+            }
+            MenuItem {
+                visible: page.pageIndex > 0
+                text: qsTr("První strana")
+                onClicked: page.loadPage(0)
+            }
+            MenuItem {
+                visible: page.pageIndex > 0
+                text: qsTr("Předchozí strana")
+                onClicked: page.loadPage(page.pageIndex - 1)
+            }
+            MenuItem { text: qsTr("Nahoru"); onClicked: pageStack.pop() }
+        }
+
+        PushUpMenu {
+            MenuItem {
+                visible: page.pageIndex < page.pageCount - 1
+                text: qsTr("Další strana")
+                onClicked: page.loadPage(page.pageIndex + 1)
+            }
+            MenuItem {
+                visible: page.pageIndex < page.pageCount - 1
+                text: qsTr("Poslední strana")
+                onClicked: page.loadPage(page.pageCount - 1)
+            }
+        }
+
+        delegate: Column {
+            width: parent.width
+            spacing: Theme.paddingSmall
+
+            Row {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+                Label { text: model.author; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
+                Label {
+                    text: model.time; color: Theme.secondaryColor
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: model.content
+                textFormat: Text.RichText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                onLinkActivated: Qt.openUrlExternally(link)
+            }
+            Separator {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                color: Theme.secondaryHighlightColor
+            }
+        }
+
+        ViewPlaceholder {
+            enabled: !page.loading && postModel.count === 0
+            text: page.error ? qsTr("Chyba") : qsTr("Prázdné")
+            hintText: page.error
+        }
+        VerticalScrollDecorator {}
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: page.loading && postModel.count === 0
+    }
+}

@@ -1,0 +1,100 @@
+name: Build CallRack feed
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # Verze SDK image (coderus) = cílový target pro kompilované appky.
+  # Musí to být tag, který na Docker Hubu existuje: https://hub.docker.com/r/coderus/sailfishos-platform-sdk/tags
+  # Ideálně stejná řada jako zařízení (Callback = 5.3.0). Build Qt5/sailfishapp appky
+  # z novějšího SDK obvykle běží i na jiné 5.x/4.x verzi – ověřit na zařízení.
+  SFOS_RELEASE: "4.6.0.15"
+  SFOS_ARCH: "aarch64"
+
+jobs:
+  # 1) Kompilované appky (C++) – build v Sailfish SDK kontejneru
+  build-client:
+    runs-on: ubuntu-latest
+    container:
+      image: coderus/sailfishos-platform-sdk:4.6.0.15
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build harbour-callrack (aarch64)
+        run: |
+          set -e
+          TARGET="SailfishOS-${SFOS_RELEASE}-${SFOS_ARCH}"
+          cd apps/harbour-callrack
+          mb2 -t "$TARGET" build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          find RPMS -name '*.rpm' -exec cp {} "$GITHUB_WORKSPACE/out/" \;
+          ls -l "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled-rpms
+          path: out/*.rpm
+
+  # 2) Sestavení feedu (noarch appky + cizí RPM + kompilované z kroku 1)
+  build:
+    needs: build-client
+    if: ${{ always() }}          # feed se postaví i když build klienta v SDK selže
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y rpm createrepo-c cpio python3-yaml
+
+      - name: Build own noarch apps (QML -> RPM)
+        run: python3 tools/build_apps.py --out build/rpms
+
+      - name: Fetch external RPMs
+        run: python3 tools/fetch_external.py --out build/rpms
+
+      - name: Get compiled RPMs (from build-client)
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-rpms
+          path: prebuilt
+        continue-on-error: true
+
+      - name: Add prebuilt RPMs
+        run: |
+          mkdir -p build/rpms
+          cp prebuilt/*.rpm build/rpms/ 2>/dev/null || true
+
+      - name: Assemble feed (catalog.json + rpms/ + icons/ + screenshots/)
+        run: python3 tools/build_catalog.py --rpms build/rpms --out build/public
+
+      - name: Generate zypper repo metadata
+        run: createrepo_c build/public
+
+      - name: Landing page
+        run: |
+          cp -f README.md build/public/README.md || true
+          echo "CallRack feed. catalog.json + repodata/ + rpms/" > build/public/index.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

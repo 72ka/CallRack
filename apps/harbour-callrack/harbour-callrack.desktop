@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Exec=sailfish-qml harbour-callrack
+Icon=harbour-callrack
+Name=CallRack
+
+[X-Sailjail]
+# Síť (feed) + systémová sběrnice pro PackageKit (instalace/odebrání).
+Permissions=Internet
+OrganizationName=cz.callrack
+ApplicationName=harbour-callrack
