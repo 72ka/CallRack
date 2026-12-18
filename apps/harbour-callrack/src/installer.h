@@ -19,6 +19,12 @@ public:
     // download the RPM from url; emits readyToInstall(path) or failed(msg)
     Q_INVOKABLE void installUrl(const QString &url);
 
+    // Installed state, read from the app's system .desktop (readable from the
+    // sandbox). Returns "" = not installed, "?" = installed but version unknown,
+    // otherwise the installed version (from the X-CallRack-Version key that our
+    // build injects).
+    Q_INVOKABLE QString installedVersion(const QString &name);
+
 signals:
     void downloadProgress(qint64 received, qint64 total);
     void readyToInstall(const QString &localPath);

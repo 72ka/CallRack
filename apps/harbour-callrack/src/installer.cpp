@@ -5,6 +5,7 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
+#include <QTextStream>
 #include <QUrl>
 
 Installer::Installer(QObject *parent) : QObject(parent) {}
@@ -42,4 +43,27 @@ void Installer::installUrl(const QString &url)
         reply->deleteLater();
         emit readyToInstall(path);
     });
+}
+
+QString Installer::installedVersion(const QString &name)
+{
+    const QString desktop = QStringLiteral("/usr/share/applications/") + name + QStringLiteral(".desktop");
+    if (!QFile::exists(desktop)) {
+        // not installed, unless its files are present without a .desktop
+        if (QFile::exists(QStringLiteral("/usr/bin/") + name) ||
+            QFile::exists(QStringLiteral("/usr/share/") + name))
+            return QStringLiteral("?");
+        return QString();
+    }
+    QFile f(desktop);
+    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QString key = QStringLiteral("X-CallRack-Version=");
+        QTextStream in(&f);
+        while (!in.atEnd()) {
+            const QString line = in.readLine();
+            if (line.startsWith(key))
+                return line.mid(key.length()).trimmed();
+        }
+    }
+    return QStringLiteral("?");   // installed, version unknown
 }

@@ -14,6 +14,16 @@ Page {
     property string status: ""
     property string rpmUrl: app.rpm ? CallRack.url(page.base, app.rpm) : ""
 
+    // "" = not installed, "?" = installed (version unknown), else installed version
+    property string installedVer: ""
+    property string catalogVer: (app.version || "").split("-")[0]
+    property bool isInstalled: installedVer !== ""
+    property bool canUpdate: isInstalled && installedVer !== "?" && installedVer !== catalogVer
+
+    function refresh() {
+        installedVer = app.name ? inst.installedVersion(app.name) : "";
+    }
+
     Installer {
         id: inst
         onReadyToInstall: {
@@ -26,6 +36,9 @@ Page {
             page.status = qsTr("Error: ") + message;
         }
     }
+
+    Component.onCompleted: refresh()
+    onStatusChanged: if (status === PageStatus.Active) refresh()   // re-check after returning from the installer
 
     SilicaFlickable {
         anchors.fill: parent
@@ -56,11 +69,27 @@ Page {
                 }
             }
 
-            Button {
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                enabled: !page.busy && page.rpmUrl !== ""
-                text: page.busy ? qsTr("Downloading…") : qsTr("Install")
-                onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
+                spacing: Theme.paddingMedium
+
+                Button {
+                    visible: !page.isInstalled
+                    enabled: !page.busy && page.rpmUrl !== ""
+                    text: page.busy ? qsTr("Downloading…") : qsTr("Install")
+                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
+                }
+                Button {
+                    visible: page.isInstalled
+                    enabled: false
+                    text: qsTr("Installed")
+                }
+                Button {
+                    visible: page.canUpdate
+                    enabled: !page.busy && page.rpmUrl !== ""
+                    text: page.busy ? qsTr("Downloading…") : qsTr("Update")
+                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
+                }
             }
 
             Label {

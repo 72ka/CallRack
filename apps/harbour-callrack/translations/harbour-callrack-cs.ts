@@ -51,6 +51,10 @@
         <translation>Instalovat</translation>
     </message>
     <message>
+        <source>Installed</source>
+        <translation>Instalováno</translation>
+    </message>
+    <message>
         <source>Updating…</source>
         <translation>Aktualizuji…</translation>
     </message>

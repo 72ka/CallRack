@@ -57,14 +57,25 @@ def render_spec(name, version, summary, license, requires, stage):
     return s
 
 
-def stage_app(appdir, name, stage):
+def stage_app(appdir, name, stage, version):
     """Assemble the sailfish-qml layout into stage/."""
     share = os.path.join(stage, "usr", "share", name)
     os.makedirs(share, exist_ok=True)
     shutil.copytree(os.path.join(appdir, "qml"), os.path.join(share, "qml"))
     appsdir = os.path.join(stage, "usr", "share", "applications")
     os.makedirs(appsdir, exist_ok=True)
-    shutil.copy(os.path.join(appdir, "%s.desktop" % name), appsdir)
+    # copy the .desktop, injecting X-CallRack-Version into [Desktop Entry]
+    # so the client can detect the installed version from the system .desktop
+    with open(os.path.join(appdir, "%s.desktop" % name)) as fh:
+        lines = fh.read().splitlines()
+    out, injected = [], False
+    for ln in lines:
+        out.append(ln)
+        if ln.strip() == "[Desktop Entry]" and not injected:
+            out.append("X-CallRack-Version=%s" % version)
+            injected = True
+    with open(os.path.join(appsdir, "%s.desktop" % name), "w") as fh:
+        fh.write("\n".join(out) + "\n")
     for size in ("86x86", "108x108", "128x128", "172x172"):
         src = os.path.join(appdir, "icons", size, "%s.png" % name)
         if os.path.isfile(src):
@@ -82,9 +93,10 @@ def build_one(name, meta, outdir):
     top = tempfile.mkdtemp()
     for d in ("SPECS", "BUILD", "RPMS", "SOURCES", "SRPMS", "BUILDROOT"):
         os.makedirs(os.path.join(top, d), exist_ok=True)
-    stage_app(appdir, name, stage)
+    version = str(build.get("version", "0.1"))
+    stage_app(appdir, name, stage, version)
     reqs = "\n".join("Requires:       %s" % r for r in build.get("requires", []))
-    spec = render_spec(name, str(build.get("version", "0.1")),
+    spec = render_spec(name, version,
                        meta.get("summary", name), meta.get("license", "MIT"), reqs, stage)
     specpath = os.path.join(top, "SPECS", "%s.spec" % name)
     open(specpath, "w").write(spec)
