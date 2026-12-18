@@ -35,6 +35,9 @@ jobs:
       - name: Build harbour-callrack (aarch64) in Sailfish SDK
         run: |
           set -e
+          # kontejner běží jako 'mersdk' (ne jako runner, který složku vlastní),
+          # takže mu dovol zápis do projektu (mb2 vytváří .mb2/ a RPMS/)
+          chmod -R a+rwX apps/harbour-callrack
           docker run --rm --privileged -v "$PWD:/work" \
             coderus/sailfishos-platform-sdk:${SFOS_RELEASE} bash -c '
               set -e
