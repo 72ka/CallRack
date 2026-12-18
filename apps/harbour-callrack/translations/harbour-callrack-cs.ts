@@ -39,6 +39,10 @@
         <translation>Verze </translation>
     </message>
     <message>
+        <source>Author: </source>
+        <translation>Autor: </translation>
+    </message>
+    <message>
         <source>Installed: </source>
         <translation>Nainstalováno: </translation>
     </message>

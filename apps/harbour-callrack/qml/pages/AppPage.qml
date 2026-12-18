@@ -71,6 +71,14 @@ Page {
             }
 
             Label {
+                visible: !!app.author
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("Author: ") + (app.author || "")
+            }
+
+            Label {
                 visible: page.versionUnknown
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
