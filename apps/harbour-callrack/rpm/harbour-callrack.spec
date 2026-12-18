@@ -1,5 +1,5 @@
 Name:       harbour-callrack
-Summary:    CallRack – obchod s aplikacemi pro Commodore Callback
+Summary:    CallRack - app store for the Commodore Callback
 Version:    0.2
 Release:    1
 License:    MIT
@@ -18,9 +18,8 @@ BuildRequires:  pkgconfig(Qt5Network)
 BuildRequires:  desktop-file-utils
 
 %description
-Klient domácího repozitáře CallRack: procházení katalogu (kategorie, detail,
-popis, screenshoty, verze) a instalace/aktualizace/odebírání aplikací přes
-PackageKit.
+CallRack homebrew repository client: browse the catalog (categories, detail,
+description, screenshots, version) and install/update/remove apps via PackageKit.
 
 %prep
 %setup -q -n %{name}-%{version}

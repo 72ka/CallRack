@@ -15,7 +15,7 @@ Page {
     ConfigurationValue { id: cfgPass; key: "/apps/harbour-oldcomp/pass"; defaultValue: "" }
 
     Component.onCompleted: {
-        // předvyplnit uložené údaje
+        // prefill the saved credentials
         if (cfgUser.value) userField.text = cfgUser.value;
         if (cfgPass.value) passField.text = cfgPass.value;
     }

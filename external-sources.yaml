@@ -1,12 +1,12 @@
-# Odkazy na RPM cizích aplikací. CI je stáhne a zařadí do repozitáře.
-# Jejich popis/kategorie/screenshoty patří do catalog/apps.yaml (klíč = název balíku).
+# Links to third-party app RPMs. CI downloads them and adds them to the repository.
+# Their description/category/screenshots go in catalog/apps.yaml (key = package name).
 #
-# Formát položky:
-#   - name: harbour-neco          # název balíku (kvůli párování s apps.yaml)
-#     url:  https://.../harbour-neco-1.0-1.aarch64.rpm
+# Entry format:
+#   - name: harbour-something     # package name (to pair with apps.yaml)
+#     url:  https://.../harbour-something-1.0-1.aarch64.rpm
 #
-# Příklad (zakomentováno):
+# Example (commented out):
 # - name: harbour-example
-#   url: https://github.com/nekdo/example/releases/download/v1.0/harbour-example-1.0-1.aarch64.rpm
+#   url: https://github.com/someone/example/releases/download/v1.0/harbour-example-1.0-1.aarch64.rpm
 
 sources: []

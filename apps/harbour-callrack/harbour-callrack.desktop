@@ -6,7 +6,7 @@ Icon=harbour-callrack
 Name=CallRack
 
 [X-Sailjail]
-# Síť (feed) + systémová sběrnice pro PackageKit (instalace/odebrání).
+# Network (feed) + system bus for PackageKit (install/remove).
 Permissions=Internet
 OrganizationName=cz.callrack
 ApplicationName=harbour-callrack

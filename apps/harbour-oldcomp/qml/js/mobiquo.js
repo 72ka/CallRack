@@ -1,9 +1,9 @@
-// mobiquo.js — klient Tapatalk/mobiquo (XML-RPC) protokolu pro phpBB.
-// Čisté JS, bez závislosti na Qt (base64/UTF-8 vlastní) — testovatelné i mimo QML.
-// Parsování používá responseXML (DOM z XMLHttpRequest).
+// mobiquo.js - client for the Tapatalk/mobiquo (XML-RPC) protocol for phpBB.
+// Pure JS, no Qt dependency (own base64/UTF-8) - testable outside QML too.
+// Parsing uses responseXML (the DOM from XMLHttpRequest).
 .pragma library
 
-// ---------- base64 + UTF-8 dekódování ----------
+// ---------- base64 + UTF-8 decoding ----------
 var _B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 function b64ToBytes(input) {
@@ -46,7 +46,7 @@ function utf8BytesToStr(bytes) {
 
 function b64utf8(s) { return utf8BytesToStr(b64ToBytes(s)); }
 
-// base64 encode (pro login) z UTF-8 textu
+// base64 encode (for login) from UTF-8 text
 function strToUtf8Bytes(str) {
     var bytes = [];
     for (var i = 0; i < str.length; i++) {
@@ -70,7 +70,7 @@ function bytesToB64(bytes) {
 }
 function b64encodeUtf8(str) { return bytesToB64(strToUtf8Bytes(str)); }
 
-// ---------- DOM pomocné ----------
+// ---------- DOM helpers ----------
 function _elems(node) {
     var r = [], c = node.childNodes, i;
     for (i = 0; i < c.length; i++) if (c[i].nodeType === 1) r.push(c[i]);
@@ -83,10 +83,10 @@ function _text(node) {
     return s;
 }
 
-// ---------- XML-RPC hodnota -> JS ----------
+// ---------- XML-RPC value -> JS ----------
 function parseValue(valueEl) {
     var kids = _elems(valueEl);
-    if (kids.length === 0) return _text(valueEl);          // holý string
+    if (kids.length === 0) return _text(valueEl);          // bare string
     var el = kids[0], tag = el.nodeName;
     if (tag === "string") return _text(el);
     if (tag === "int" || tag === "i4") return parseInt(_text(el), 10);
@@ -131,11 +131,11 @@ function parseResponse(doc) {
     return { ok: false, error: "no params/fault" };
 }
 
-// ---------- sestavení methodCall ----------
+// ---------- building the methodCall ----------
 function _xmlEscape(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-// p = pole hodnot; podporuje {s:"str"}, {i:int}, {b:true}, {b64:"utftext"}, nebo rovnou string/number
+// p = a value; supports {s:"str"}, {i:int}, {b:true}, {b64:"utftext"}, or a plain string/number
 function _paramXml(p) {
     if (p === null || p === undefined) return "";
     if (typeof p === "object") {
@@ -153,7 +153,7 @@ function buildCall(method, params) {
     return x + "</params></methodCall>";
 }
 
-// ---------- HTTP volání ----------
+// ---------- HTTP call ----------
 // endpoint = ".../mobiquo/mobiquo.php"
 function call(endpoint, method, params, onOk, onErr) {
     var xhr = new XMLHttpRequest();
@@ -171,7 +171,7 @@ function call(endpoint, method, params, onOk, onErr) {
     xhr.send(buildCall(method, params));
 }
 
-// ---------- vysokoúrovňové metody ----------
+// ---------- high-level methods ----------
 function getForum(endpoint, onOk, onErr) { call(endpoint, "get_forum", [], onOk, onErr); }
 function getTopic(endpoint, forumId, start, last, onOk, onErr) {
     call(endpoint, "get_topic", [{ s: String(forumId) }, { i: start }, { i: last }], onOk, onErr);

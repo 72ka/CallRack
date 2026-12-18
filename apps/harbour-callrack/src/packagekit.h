@@ -6,21 +6,21 @@
 #include <QVariantList>
 #include <QNetworkAccessManager>
 
-// Obal nad PackageKit (org.freedesktop.PackageKit) přes QtDBus.
-// Instalace běžnému uživateli (bez rootu) funguje, když má zařízení povolené
-// "neověřené zdroje": appka si RPM stáhne a předá ho PackageKitu přes InstallFiles
-// (stejné jako ťuknout na stažené RPM). NEpřidává žádný repozitář.
+// Wrapper over PackageKit (org.freedesktop.PackageKit) via QtDBus.
+// Installing as a normal user (no root) works when the device has "untrusted
+// software" enabled: the app downloads the RPM and hands it to PackageKit via
+// InstallFiles (same as tapping a downloaded RPM). It does NOT add any repository.
 class PackageKit : public QObject
 {
     Q_OBJECT
 public:
     explicit PackageKit(QObject *parent = nullptr);
 
-    // zjistí nainstalovaný stav balíku (emituje packageFound s info=1 pro installed)
+    // query the installed state of a package (emits packageFound with info=1 for installed)
     Q_INVOKABLE void resolve(const QString &name);
-    // stáhne RPM z url a nainstaluje/aktualizuje ho (InstallFiles)
+    // download the RPM from url and install/upgrade it (InstallFiles)
     Q_INVOKABLE void installUrl(const QString &url);
-    // odebere nainstalovaný balík podle package-id (z resolve)
+    // remove an installed package by package-id (from resolve)
     Q_INVOKABLE void removePackage(const QString &packageId);
 
 signals:

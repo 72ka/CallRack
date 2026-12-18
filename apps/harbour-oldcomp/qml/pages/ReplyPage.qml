@@ -9,7 +9,7 @@ Page {
     property string endpoint
     property string forumId
     property string topicId
-    property var threadPage      // zpět na vlákno kvůli obnovení po odeslání
+    property var threadPage      // back to the thread, to refresh it after sending
     property bool busy: false
     property string error: ""
 

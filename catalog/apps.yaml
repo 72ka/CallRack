@@ -1,7 +1,10 @@
-# CallRack – metadata aplikací pro katalog (feed).
-# Klíč = název balíku (musí sedět s názvem RPM / .desktop).
-# Vlastní appky (stavěné z apps/<name>/) mají sekci "build".
-# Cizí appky "build" nemají – jejich RPM se bere z external-sources.yaml.
+# CallRack - app metadata for the catalog (feed).
+# Key = package name (must match the RPM / .desktop name).
+# Own apps (built from apps/<name>/) have a "build" section.
+# Third-party apps have no "build" - their RPM comes from external-sources.yaml.
+#
+# title/summary/description are shown in the client UI; kept in Czech on purpose
+# (the device UI is Czech).
 
 harbour-oldcomp:
   title: OldComp
@@ -15,7 +18,7 @@ harbour-oldcomp:
   screenshots:
     - oldcomp-1.png
   build:
-    type: noarch-qml          # čisté QML, staví se přes rpmbuild (noarch)
+    type: noarch-qml          # pure QML, built via rpmbuild (noarch)
     version: "0.6"
     requires:
       - sailfishsilica-qt5
@@ -33,5 +36,5 @@ harbour-callrack:
   screenshots:
     - callrack-1.png
   build:
-    type: sdk          # kompilovaná (C++ PackageKit) – staví se v Sailfish SDK, RPM dej do prebuilt/
+    type: sdk          # compiled (C++ PackageKit) - built in the Sailfish SDK / by CI
     version: "0.2"

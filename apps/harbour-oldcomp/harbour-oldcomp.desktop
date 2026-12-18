@@ -1,14 +1,14 @@
 [Desktop Entry]
 Type=Application
 X-Nemo-Application-Type=silica-qt5
-# Spuštění přes QML booster (bez kompilované binárky).
+# Launch via the QML booster (no compiled binary).
 Exec=sailfish-qml harbour-oldcomp
 Icon=harbour-oldcomp
 Name=OldComp
 Name[cs]=OldComp
 
 [X-Sailjail]
-# Sailjail sandbox: appka potřebuje síť (mobiquo API fóra).
+# Sailjail sandbox: the app needs network (the forum's mobiquo API).
 Permissions=Internet
 OrganizationName=cz.oldcomp
 ApplicationName=harbour-oldcomp

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stáhne RPM cizích aplikací podle external-sources.yaml do out dir.
+"""Download third-party app RPMs listed in external-sources.yaml into the out dir.
 
-Použití:  python3 tools/fetch_external.py [--out build/rpms]
+Usage:    python3 tools/fetch_external.py [--out build/rpms]
 """
 import argparse
 import os
@@ -11,7 +11,7 @@ import urllib.request
 try:
     import yaml
 except ImportError:
-    sys.exit("chybí python3-yaml")
+    sys.exit("python3-yaml is missing")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,7 +23,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
     sources = data.get("sources") or []
-    print("Stahuji cizí RPM: %d položek" % len(sources))
+    print("Fetching third-party RPMs: %d item(s)" % len(sources))
     for s in sources:
         url = s["url"]
         fname = s.get("filename") or os.path.basename(url.split("?")[0])
@@ -34,7 +34,7 @@ def main():
                 f.write(r.read())
             print("  %s <- %s" % (fname, url))
         except Exception as e:
-            print("  CHYBA %s: %s" % (url, e), file=sys.stderr)
+            print("  ERROR %s: %s" % (url, e), file=sys.stderr)
             sys.exit(1)
 
 

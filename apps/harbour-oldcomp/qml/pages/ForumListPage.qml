@@ -43,7 +43,7 @@ Page {
     }
 
     Component.onCompleted: {
-        // uložené přihlášení -> přihlásit se automaticky, pak načíst fóra
+        // saved login -> log in automatically, then load the forums
         if (Mobiquo.session.user === "" && cfgUser.value && cfgPass.value) {
             Mobiquo.login(page.endpoint, cfgUser.value, cfgPass.value,
                 function (v) {

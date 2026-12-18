@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Staví vlastní (čisté QML, noarch) aplikace z apps/<name>/ do RPM.
+"""Build the repo's own (pure QML, noarch) apps from apps/<name>/ into RPMs.
 
-Čte catalog/apps.yaml (sekce build), pro každou appku s build.type == noarch-qml
-sestaví sailfish-qml layout a zavolá rpmbuild. Výstup do out dir (default: build/rpms).
+Reads catalog/apps.yaml (the build section); for every app with
+build.type == noarch-qml it assembles the sailfish-qml layout and calls rpmbuild.
+Output goes to the out dir (default: build/rpms).
 
-Použití:  python3 tools/build_apps.py [--out build/rpms]
-Vyžaduje: rpmbuild (env RPMBUILD přepíše binárku), python3-yaml.
+Usage:    python3 tools/build_apps.py [--out build/rpms]
+Requires: rpmbuild (env RPMBUILD overrides the binary), python3-yaml.
 """
 import argparse
 import os
@@ -17,7 +18,7 @@ import tempfile
 try:
     import yaml
 except ImportError:
-    sys.exit("chybí python3-yaml (pip install pyyaml / apt install python3-yaml)")
+    sys.exit("python3-yaml is missing (pip install pyyaml / apt install python3-yaml)")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RPMBUILD = os.environ.get("RPMBUILD", "rpmbuild")
@@ -57,7 +58,7 @@ def render_spec(name, version, summary, license, requires, stage):
 
 
 def stage_app(appdir, name, stage):
-    """Sestaví sailfish-qml layout do stage/."""
+    """Assemble the sailfish-qml layout into stage/."""
     share = os.path.join(stage, "usr", "share", name)
     os.makedirs(share, exist_ok=True)
     shutil.copytree(os.path.join(appdir, "qml"), os.path.join(share, "qml"))
@@ -75,7 +76,7 @@ def stage_app(appdir, name, stage):
 def build_one(name, meta, outdir):
     appdir = os.path.join(ROOT, "apps", name)
     if not os.path.isdir(appdir):
-        print("  přeskakuji %s: chybí apps/%s" % (name, name)); return None
+        print("  skipping %s: apps/%s is missing" % (name, name)); return None
     build = meta.get("build") or {}
     stage = tempfile.mkdtemp()
     top = tempfile.mkdtemp()
@@ -94,7 +95,7 @@ def build_one(name, meta, outdir):
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout[-2000:]); print(r.stderr[-2000:], file=sys.stderr)
-        sys.exit("rpmbuild selhal pro %s" % name)
+        sys.exit("rpmbuild failed for %s" % name)
     built = None
     for dirpath, _dn, files in os.walk(os.path.join(top, "RPMS")):
         for f in files:
@@ -113,13 +114,13 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "rpms"))
     args = ap.parse_args()
     apps = yaml.safe_load(open(os.path.join(ROOT, "catalog", "apps.yaml")))
-    print("Stavím vlastní aplikace:")
+    print("Building own apps:")
     n = 0
     for name, meta in (apps or {}).items():
         if (meta.get("build") or {}).get("type") == "noarch-qml":
             if build_one(name, meta, args.out):
                 n += 1
-    print("Hotovo: %d RPM v %s" % (n, args.out))
+    print("Done: %d RPM(s) in %s" % (n, args.out))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-# CallRack – klient domácího repozitáře (kompilovaná aarch64 appka).
-# Staví se v Sailfish SDK (nebo SDK-docker v CI), NE přes noarch pipeline.
+# CallRack - homebrew repository client (compiled aarch64 app).
+# Built in the Sailfish SDK (or SDK-docker in CI), NOT via the noarch pipeline.
 TARGET = harbour-callrack
 
 CONFIG += sailfishapp

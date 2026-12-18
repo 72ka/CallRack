@@ -15,19 +15,19 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Verze SDK image (coderus) = cílový target pro kompilované appky.
-  # Musí to být tag, který na Docker Hubu existuje: https://hub.docker.com/r/coderus/sailfishos-platform-sdk/tags
-  # Ideálně stejná řada jako zařízení (Callback = 5.3.0). Build Qt5/sailfishapp appky
-  # z novějšího SDK obvykle běží i na jiné 5.x/4.x verzi – ověřit na zařízení.
+  # SDK image version (coderus) = the build target for compiled apps.
+  # Must be a tag that exists on Docker Hub: https://hub.docker.com/r/coderus/sailfishos-platform-sdk/tags
+  # Ideally the same series as the device (Callback = 5.3.0). A Qt5/sailfishapp app built
+  # against a newer SDK usually runs on another 5.x/4.x version too - verify on the device.
   SFOS_RELEASE: "5.2.0.15"
   SFOS_ARCH: "aarch64"
 
 jobs:
-  # 1) Kompilované appky (C++) – build v Sailfish SDK přes `docker run`.
-  #    Pozor: NEpoužívat `container:` – starý SDK image má moc starý glibc a
-  #    neumí spustit Node.js (JS akce jako checkout tam selžou s
-  #    "exec .../node: no such file or directory"). Proto checkout/upload běží
-  #    na hostiteli a v kontejneru běží jen `mb2 build`.
+  # 1) Compiled apps (C++) - built in the Sailfish SDK via `docker run`.
+  #    Note: do NOT use a `container:` job - the old SDK image has a glibc too old to
+  #    run Node.js, so JS actions (checkout) fail inside it with
+  #    "exec .../node: no such file or directory". So checkout/upload run on the host
+  #    and only `mb2 build` runs in the container.
   build-client:
     runs-on: ubuntu-latest
     steps:
@@ -35,18 +35,18 @@ jobs:
       - name: Build harbour-callrack (aarch64) in Sailfish SDK
         run: |
           set -e
-          # RPM necháme skončit v ./out (mersdk do něj potřebuje zapsat)
+          # the RPM lands in ./out (mersdk needs to write there)
           mkdir -p out && chmod a+rwx out
-          # DŮLEŽITÉ: nestavět v bind-mountu (scratchbox2 tam selže na
-          # ".mb2/wrappers/.inject.sh"). Zdrojáky zkopírujeme dovnitř kontejneru
-          # do /home/mersdk/build a stavíme tam – jako coderus/github-sfos-build.
+          # IMPORTANT: do not build in the bind mount (scratchbox2 fails there on
+          # ".mb2/wrappers/.inject.sh"). Copy the sources into the container at
+          # /home/mersdk/build and build there - like coderus/github-sfos-build.
           docker run --rm --privileged \
             -v "$PWD/apps/harbour-callrack:/src:ro" \
             -v "$PWD/out:/out" \
             coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
             /bin/bash -lc '
               set -e
-              echo "== dostupné targety =="; sdk-assistant list 2>/dev/null || true
+              echo "== available targets =="; sdk-assistant list 2>/dev/null || true
               TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
               [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
               echo "== build target: $TARGET =="
@@ -55,7 +55,7 @@ jobs:
               rm -rf /home/mersdk/build/RPMS
               cd /home/mersdk/build
               mb2 --target "$TARGET" build
-              # jen hlavní RPM (ne debuginfo/debugsource)
+              # main RPM only (not debuginfo/debugsource)
               for r in RPMS/*.rpm; do
                 case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
               done
@@ -66,10 +66,10 @@ jobs:
           name: compiled-rpms
           path: out/*.rpm
 
-  # 2) Sestavení feedu (noarch appky + cizí RPM + kompilované z kroku 1)
+  # 2) Assemble the feed (noarch apps + third-party RPMs + compiled from step 1)
   build:
     needs: build-client
-    if: ${{ always() }}          # feed se postaví i když build klienta v SDK selže
+    if: ${{ always() }}          # build the feed even if the client SDK build fails
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

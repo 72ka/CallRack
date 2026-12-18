@@ -11,7 +11,7 @@ Page {
     property string topicTitle
     property string forumId: ""
     property bool canReply: false
-    property bool startAtLast: false     // z aktivních témat -> rovnou poslední strana
+    property bool startAtLast: false     // from active topics -> jump straight to the last page
     property int pageSize: 10
     property int total: 0                // total_post_num
     property int pageIndex: 0            // 0-based
@@ -49,7 +49,7 @@ Page {
             function (e) { page.error = e; page.loading = false; });
     }
 
-    // zjisti celkový počet (1 příspěvek) a skoč na poslední stranu
+    // find the total count (1 post) and jump to the last page
     function loadLast() {
         page.loading = true;
         Mobiquo.getThread(page.endpoint, page.topicId, 0, 0,

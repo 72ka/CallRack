@@ -23,7 +23,7 @@ Page {
         page.loading = true;
         var onOk = function (v) {
             page.loading = false;
-            if (v && v.result === false) {          // např. nepřihlášen / bez oprávnění hledat
+            if (v && v.result === false) {          // e.g. not logged in / no permission to search
                 page.error = v.result_text || qsTr("Nelze načíst");
                 return;
             }
@@ -41,7 +41,7 @@ Page {
             }
             if (v && v.total_topic_num)
                 page.total = v.total_topic_num;
-            else                                     // get_latest_topic nemusí vrátit celkový počet
+            else                                     // get_latest_topic may not return a total count
                 page.total = (ts.length < page.pageSize) ? topicModel.count : topicModel.count + 1;
         };
         var onErr = function (e) { page.error = e; page.loading = false; };

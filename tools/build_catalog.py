@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Sestaví publikovatelný feed: catalog.json + rpms/ + icons/ + screenshots/.
+"""Assemble the publishable feed: catalog.json + rpms/ + icons/ + screenshots/.
 
-Projde RPM v --rpms, přečte z hlaviček name/version/arch/size/summary, spáruje
-s metadaty z catalog/apps.yaml (title, category, description, author, homepage,
-screenshots) a zapíše build/public/ s catalog.json a kopiemi souborů.
+Walks the RPMs in --rpms, reads name/version/arch/size/summary from their headers,
+merges them with the metadata from catalog/apps.yaml (title, category, description,
+author, homepage, screenshots) and writes build/public/ with catalog.json and copies
+of the files.
 
-Použití:  python3 tools/build_catalog.py [--rpms build/rpms] [--out build/public]
-Vyžaduje: rpm (env RPM přepíše), python3-yaml; volitelně rpm2cpio+cpio na ikony cizích appek.
+Usage:    python3 tools/build_catalog.py [--rpms build/rpms] [--out build/public]
+Requires: rpm (env RPM overrides), python3-yaml; optionally rpm2cpio+cpio for third-party icons.
 """
 import argparse
 import json
@@ -18,7 +19,7 @@ import sys
 try:
     import yaml
 except ImportError:
-    sys.exit("chybí python3-yaml")
+    sys.exit("python3-yaml is missing")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RPM = os.environ.get("RPM", "rpm")
@@ -37,7 +38,7 @@ def rpm_header(path):
 
 
 def extract_icon(rpm_path, name, dst):
-    # zkusí vytáhnout 128x128 ikonu z RPM (usr/share/icons/hicolor/128x128/apps/<name>.png)
+    # try to pull a 128x128 icon from the RPM (usr/share/icons/hicolor/128x128/apps/<name>.png)
     try:
         import tempfile
         tmp = tempfile.mkdtemp()
@@ -78,7 +79,7 @@ def main():
         m = meta_all.get(name, {})
         shutil.copy(path, os.path.join(out_rpms, f))
 
-        # ikona: nejdřív ze zdrojů vlastní appky, jinak z RPM
+        # icon: prefer the app's own source, otherwise extract from the RPM
         icon_rel = ""
         own_icon = os.path.join(ROOT, "apps", name, "icons", "128x128", name + ".png")
         icon_dst = os.path.join(out_icons, name + ".png")
@@ -87,7 +88,7 @@ def main():
         elif extract_icon(path, name, icon_dst):
             icon_rel = "icons/%s.png" % name
 
-        # screenshoty
+        # screenshots
         shots_rel = []
         for sc in (m.get("screenshots") or []):
             src = os.path.join(ROOT, "screenshots", sc)
@@ -115,7 +116,7 @@ def main():
     catalog.sort(key=lambda a: (a["category"].lower(), a["title"].lower()))
     with open(os.path.join(args.out, "catalog.json"), "w") as fh:
         json.dump({"version": 1, "apps": catalog}, fh, ensure_ascii=False, indent=2)
-    print("catalog.json: %d aplikací -> %s" % (len(catalog), args.out))
+    print("catalog.json: %d app(s) -> %s" % (len(catalog), args.out))
 
 
 if __name__ == "__main__":

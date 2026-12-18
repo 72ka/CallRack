@@ -1,6 +1,6 @@
 .pragma library
 
-// spojí základ feedu s relativní cestou z katalogu
+// join the feed base with a relative path from the catalog
 function url(base, rel) {
     if (!rel) return "";
     if (rel.indexOf("http") === 0) return rel;
@@ -8,7 +8,7 @@ function url(base, rel) {
     return base.replace(/\/+$/, "") + "/" + rel.replace(/^\/+/, "");
 }
 
-// stáhne catalog.json
+// download catalog.json
 function fetchCatalog(base, onOk, onErr) {
     var xhr = new XMLHttpRequest();
     xhr.open("GET", url(base, "catalog.json"));
@@ -28,7 +28,7 @@ function fetchCatalog(base, onOk, onErr) {
     xhr.send();
 }
 
-// seskupí aplikace do kategorií -> [{category, apps:[...]}]
+// group apps by category -> [{category, apps:[...]}]
 function byCategory(apps) {
     var map = {};
     for (var i = 0; i < apps.length; i++) {
