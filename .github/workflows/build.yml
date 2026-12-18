@@ -40,8 +40,12 @@ jobs:
           # the RPMs land in ./out (mersdk needs to write there)
           mkdir -p out && chmod a+rwx out
           # SDK apps = any apps/<name>/ that has a .pro (compiled, built here).
-          APPS=$(for d in apps/*/; do ls "$d"*.pro >/dev/null 2>&1 && basename "$d"; done)
-          echo "SDK apps: $APPS"
+          # Use `if` so a dir without a .pro doesn't trip `bash -e`.
+          APPS=""
+          for d in apps/*/; do
+            if ls "$d"*.pro >/dev/null 2>&1; then APPS="$APPS $(basename "$d")"; fi
+          done
+          echo "SDK apps:$APPS"
           for app in $APPS; do
             echo "::group::build $app"
             # IMPORTANT: build inside the container FS, not the bind mount
