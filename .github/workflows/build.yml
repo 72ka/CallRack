@@ -23,27 +23,31 @@ env:
   SFOS_ARCH: "aarch64"
 
 jobs:
-  # 1) Kompilované appky (C++) – build v Sailfish SDK kontejneru
+  # 1) Kompilované appky (C++) – build v Sailfish SDK přes `docker run`.
+  #    Pozor: NEpoužívat `container:` – starý SDK image má moc starý glibc a
+  #    neumí spustit Node.js (JS akce jako checkout tam selžou s
+  #    "exec .../node: no such file or directory"). Proto checkout/upload běží
+  #    na hostiteli a v kontejneru běží jen `mb2 build`.
   build-client:
     runs-on: ubuntu-latest
-    container:
-      image: coderus/sailfishos-platform-sdk:5.2.0.15
-      options: --privileged
     steps:
       - uses: actions/checkout@v4
-      - name: Build harbour-callrack (aarch64)
+      - name: Build harbour-callrack (aarch64) in Sailfish SDK
         run: |
           set -e
-          echo "== dostupné targety =="; sdk-assistant list 2>/dev/null || true
-          # použij nainstalovaný aarch64 target; jinak sestav z SFOS_RELEASE
-          TARGET=$(sdk-assistant list 2>/dev/null | grep -oE 'SailfishOS-[0-9.]+-aarch64' | head -1)
-          [ -z "$TARGET" ] && TARGET="SailfishOS-${SFOS_RELEASE}-${SFOS_ARCH}"
-          echo "== build target: $TARGET =="
-          cd apps/harbour-callrack
-          mb2 -t "$TARGET" build
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          find RPMS -name '*.rpm' -exec cp {} "$GITHUB_WORKSPACE/out/" \;
-          ls -l "$GITHUB_WORKSPACE/out/"
+          docker run --rm --privileged -v "$PWD:/work" \
+            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} bash -c '
+              set -e
+              echo "== dostupné targety =="; sdk-assistant list 2>/dev/null || true
+              TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
+              [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
+              echo "== build target: $TARGET =="
+              cd /work/apps/harbour-callrack
+              mb2 -t "$TARGET" build
+            '
+          mkdir -p out
+          find apps/harbour-callrack -name '*.rpm' -path '*RPMS*' -exec cp {} out/ \;
+          ls -l out/
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-rpms
