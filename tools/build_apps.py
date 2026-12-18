@@ -54,6 +54,8 @@ FILES_QML = ("/usr/share/@NAME@\n"
              "/usr/share/applications/@NAME@.desktop\n"
              "/usr/share/icons/hicolor/*/apps/@NAME@.png")
 FILES_LAUNCHER = "/usr/share/applications/@NAME@.desktop"
+FILES_LAUNCHER_ICON = (FILES_LAUNCHER +
+                       "\n/usr/share/icons/hicolor/*/apps/@NAME@.png")
 
 
 def render_spec(name, version, summary, license, requires, stage, files):
@@ -102,16 +104,21 @@ def stage_qml(appdir, name, stage, version):
 
 
 def stage_launcher(appdir, name, stage, version, build, meta):
-    """Generate a Type=Link web-shortcut .desktop (icon embedded as data: URI)."""
+    """Generate a Type=Link web-shortcut .desktop. Install the icon as a normal
+    hicolor PNG and reference it by name (Icon=<name>) — lipstick does not show
+    a data: URI icon reliably. Returns True if an icon was installed."""
     appsdir = os.path.join(stage, "usr", "share", "applications")
     os.makedirs(appsdir, exist_ok=True)
     url = build.get("url")
     if not url:
         sys.exit("launcher %s: missing build.url" % name)
     icon_png = os.path.join(appdir, "icons", "128x128", "%s.png" % name)
-    if os.path.isfile(icon_png):
-        data = base64.b64encode(open(icon_png, "rb").read()).decode()
-        icon = "data:image/png;base64," + data
+    has_icon = os.path.isfile(icon_png)
+    if has_icon:
+        dst = os.path.join(stage, "usr", "share", "icons", "hicolor", "128x128", "apps")
+        os.makedirs(dst, exist_ok=True)
+        shutil.copy(icon_png, os.path.join(dst, "%s.png" % name))
+        icon = name
     else:
         icon = build.get("icon", "icon-launcher-browser")
     lines = [
@@ -124,6 +131,7 @@ def stage_launcher(appdir, name, stage, version, build, meta):
     ]
     with open(os.path.join(appsdir, "%s.desktop" % name), "w") as fh:
         fh.write("\n".join(lines) + "\n")
+    return has_icon
 
 
 def build_one(name, meta, outdir):
@@ -140,8 +148,8 @@ def build_one(name, meta, outdir):
         os.makedirs(os.path.join(top, d), exist_ok=True)
 
     if btype == "launcher":
-        stage_launcher(appdir, name, stage, version, build, meta)
-        files = FILES_LAUNCHER
+        has_icon = stage_launcher(appdir, name, stage, version, build, meta)
+        files = FILES_LAUNCHER_ICON if has_icon else FILES_LAUNCHER
     else:
         stage_qml(appdir, name, stage, version)
         files = FILES_QML

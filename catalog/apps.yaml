@@ -97,7 +97,7 @@ george:
   homepage: https://www.george.csas.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.george.csas.cz
 
 csob:
@@ -109,7 +109,7 @@ csob:
   homepage: https://www.csob.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.csob.cz
 
 kb:
@@ -121,7 +121,7 @@ kb:
   homepage: https://www.kb.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.mojebanka.cz
 
 moneta:
@@ -133,7 +133,7 @@ moneta:
   homepage: https://www.moneta.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.moneta.cz
 
 airbank:
@@ -145,7 +145,7 @@ airbank:
   homepage: https://www.airbank.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.airbank.cz
 
 fio:
@@ -157,7 +157,7 @@ fio:
   homepage: https://www.fio.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.fio.cz
 
 raiffeisenbank:
@@ -169,7 +169,7 @@ raiffeisenbank:
   homepage: https://www.rb.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.rb.cz
 
 unicredit:
@@ -181,7 +181,7 @@ unicredit:
   homepage: https://www.unicreditbank.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://onlinebanking.unicreditbank.cz
 
 mbank:
@@ -193,7 +193,7 @@ mbank:
   homepage: https://www.mbank.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.mbank.cz
 
 creditas:
@@ -205,7 +205,7 @@ creditas:
   homepage: https://www.creditas.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.creditas.cz
 
 trinity:
@@ -217,7 +217,7 @@ trinity:
   homepage: https://www.trinitybank.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://ib.trinitybank.cz
 
 bouracka:
@@ -231,5 +231,5 @@ bouracka:
   homepage: https://www.bouracka.cz
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.bouracka.cz/formular
