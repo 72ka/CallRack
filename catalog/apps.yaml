@@ -149,7 +149,7 @@ harbour-quick-launch:
   homepage: https://gitlab.com/dracks/quicklaunchslx
   build:
     type: sdk          # compiled C++ app, built in the Sailfish SDK by CI
-    version: "1.0"
+    version: "1.1"
 
 harbour-papocchio:
   title: Papocchio
@@ -373,7 +373,7 @@ mapy:
   homepage: https://mapy.com
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://mapy.com
 
 gmaps:
@@ -385,7 +385,7 @@ gmaps:
   homepage: https://www.google.com/maps
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.google.com/maps
 
 osm:
@@ -397,5 +397,5 @@ osm:
   homepage: https://www.openstreetmap.org
   build:
     type: launcher
-    version: "1.0"
+    version: "1.1"
     url: https://www.openstreetmap.org

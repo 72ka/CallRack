@@ -64,7 +64,52 @@ Page {
            }
 
            SectionHeader{
+               text: qsTr("Author")
+           }
+           Label {
+               x : Theme.horizontalPageMargin
+               width: parent.width - 2*x
+               wrapMode: Text.WordWrap
+               text: "72ka"
+           }
+           Label {
+               x : Theme.horizontalPageMargin
+               width: parent.width - 2*x
+               wrapMode: Text.WordWrap
+               font.pixelSize: Theme.fontSizeSmall
+               color: Theme.secondaryColor
+               text: qsTr("A fork of the original Quick Launch project by Jaume Singla.")
+           }
+
+           SectionHeader{
                text: qsTr("Sources")
+           }
+
+           BackgroundItem{
+               width: parent.width
+               height: Theme.itemSizeMedium
+               Row{
+                   x : Theme.horizontalPageMargin
+                   width: parent.width - 2*x
+                   height: parent.height
+                   spacing:Theme.paddingMedium
+                   Image {
+                       width: parent.height
+                       height: width
+                       fillMode: Image.PreserveAspectFit
+                       anchors.verticalCenter: parent.verticalCenter
+                       source: "qrc:///icons/git"
+                   }
+                   Label{
+                       width: parent.width - parent.height - parent.spacing
+                       anchors.verticalCenter: parent.verticalCenter
+                       wrapMode: Text.WrapAnywhere
+                       font.pixelSize: Theme.fontSizeSmall
+                       text: "https://github.com/72ka/CallRack"
+                       color: parent.parent.pressed ? Theme.highlightColor : Theme.primaryColor
+                   }
+               }
+               onClicked: Qt.openUrlExternally("https://github.com/72ka/CallRack")
            }
 
            BackgroundItem{

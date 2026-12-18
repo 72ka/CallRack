@@ -6,6 +6,7 @@
 #include <QFile>
 #include <iostream>
 #include <QTranslator>
+#include <QLocale>
 #include <QDebug>
 
 #include "parser.h"
@@ -181,6 +182,10 @@ namespace FileDesktop{
             }
         }
 */
+        // Current UI locale (constructed at runtime, not at static init, so the
+        // app name is shown in the active language, e.g. Name[cs]).
+        QLocale loc;
+
         // bool term;
         QString name;
         QString nonLocalizedName;

@@ -21,9 +21,18 @@ Page {
     }
 
     onStatusChanged: {
-        console.log(status)
         if (status === PageStatus.Active){
             activateFocus()
+        }
+    }
+
+    // Whenever the app becomes active again (after launching or switching to an
+    // app), put the focus back into the search field.
+    Connections {
+        target: Qt.application
+        onStateChanged: {
+            if (Qt.application.state === Qt.ApplicationActive && searchPage.status === PageStatus.Active)
+                activateFocus()
         }
     }
 
@@ -152,11 +161,6 @@ Page {
                             text: name
                             color: pressed ? Theme.secondaryHighlightColor:Theme.highlightColor
                             font.pixelSize: Theme.fontSizeMedium
-                        }
-                        Label{
-                            text: command
-                            color: Theme.secondaryColor
-                            font.pixelSize: Theme.fontSizeSmall
                         }
                     }
                 }
