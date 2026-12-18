@@ -219,3 +219,17 @@ trinity:
     type: launcher
     version: "1.0"
     url: https://ib.trinitybank.cz
+
+bouracka:
+  title: Bouračka
+  category: Utilities
+  summary: Car-accident report form (bouracka.cz) — web launcher
+  description: >
+    Opens the bouracka.cz form for recording a road traffic accident
+    (a digital accident report) in the phone's browser.
+  author: 72ka
+  homepage: https://www.bouracka.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://www.bouracka.cz/formular
