@@ -12,12 +12,23 @@
         <translation>Obnovit</translation>
     </message>
     <message>
+        <source>Community app store for the Commodore Callback. Browse and install free apps with a tap.</source>
+        <translation>Komunitní obchod s aplikacemi pro Commodore Callback. Procházej a instaluj svobodné aplikace jedním ťuknutím.</translation>
+    </message>
+    <message>
         <source>Connection error</source>
         <translation>Chyba připojení</translation>
     </message>
     <message>
         <source>Empty catalog</source>
         <translation>Prázdný katalog</translation>
+    </message>
+</context>
+<context>
+    <name>AppListPage</name>
+    <message>
+        <source>Install</source>
+        <translation>Instalovat</translation>
     </message>
 </context>
 <context>

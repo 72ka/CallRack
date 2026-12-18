@@ -45,7 +45,26 @@ Page {
         anchors.fill: parent
         model: catModel
 
-        header: PageHeader { title: "CallRack" }
+        header: Column {
+            width: page.width
+            PageHeader { title: "CallRack" }
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.iconSizeExtraLarge; height: width
+                fillMode: Image.PreserveAspectFit
+                source: "file:///usr/share/icons/hicolor/172x172/apps/harbour-callrack.png"
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                text: qsTr("Community app store for the Commodore Callback. Browse and install free apps with a tap.")
+            }
+            Item { width: 1; height: Theme.paddingLarge }
+        }
 
         PullDownMenu {
             MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
