@@ -35,21 +35,31 @@ jobs:
       - name: Build harbour-callrack (aarch64) in Sailfish SDK
         run: |
           set -e
-          # kontejner běží jako 'mersdk' (ne jako runner, který složku vlastní),
-          # takže mu dovol zápis do projektu (mb2 vytváří .mb2/ a RPMS/)
-          chmod -R a+rwX apps/harbour-callrack
-          docker run --rm --privileged -v "$PWD:/work" \
-            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} bash -c '
+          # RPM necháme skončit v ./out (mersdk do něj potřebuje zapsat)
+          mkdir -p out && chmod a+rwx out
+          # DŮLEŽITÉ: nestavět v bind-mountu (scratchbox2 tam selže na
+          # ".mb2/wrappers/.inject.sh"). Zdrojáky zkopírujeme dovnitř kontejneru
+          # do /home/mersdk/build a stavíme tam – jako coderus/github-sfos-build.
+          docker run --rm --privileged \
+            -v "$PWD/apps/harbour-callrack:/src:ro" \
+            -v "$PWD/out:/out" \
+            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
+            /bin/bash -lc '
               set -e
               echo "== dostupné targety =="; sdk-assistant list 2>/dev/null || true
               TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
               [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
               echo "== build target: $TARGET =="
-              cd /work/apps/harbour-callrack
-              mb2 -t "$TARGET" build
+              mkdir -p /home/mersdk/build
+              cp -a /src/. /home/mersdk/build/
+              rm -rf /home/mersdk/build/RPMS
+              cd /home/mersdk/build
+              mb2 --target "$TARGET" build
+              # jen hlavní RPM (ne debuginfo/debugsource)
+              for r in RPMS/*.rpm; do
+                case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
+              done
             '
-          mkdir -p out
-          find apps/harbour-callrack -name '*.rpm' -path '*RPMS*' -exec cp {} out/ \;
           ls -l out/
       - uses: actions/upload-artifact@v4
         with:
