@@ -37,21 +37,51 @@ def rpm_header(path):
             "summary": summary.strip()}
 
 
-def extract_icon(rpm_path, name, dst):
-    # try to pull a 128x128 icon from the RPM (usr/share/icons/hicolor/128x128/apps/<name>.png)
+def _extract_rpm(rpm_path, dest):
+    """Unpack an RPM's payload into dest. Try bsdtar (libarchive reads RPMs
+    directly), then rpm2cpio|cpio. Returns True on success."""
     try:
-        import tempfile
-        tmp = tempfile.mkdtemp()
-        cpio = subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet" % rpm_path,
-                              shell=True, cwd=tmp, capture_output=True)
-        for size in ("128x128", "108x108", "86x86", "172x172"):
-            p = os.path.join(tmp, "usr/share/icons/hicolor", size, "apps", name + ".png")
-            if os.path.isfile(p):
-                shutil.copy(p, dst); shutil.rmtree(tmp, ignore_errors=True); return True
-        shutil.rmtree(tmp, ignore_errors=True)
+        r = subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", dest],
+                           capture_output=True)
+        if r.returncode == 0:
+            return True
+    except FileNotFoundError:
+        pass
+    try:
+        r = subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet" % rpm_path,
+                           shell=True, cwd=dest, capture_output=True)
+        if r.returncode == 0:
+            return True
     except Exception:
         pass
     return False
+
+
+def extract_icon(rpm_path, name, dst):
+    # pull the app icon from the RPM (usr/share/icons/hicolor/<size>/apps/<name>.png)
+    import glob
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    try:
+        if not _extract_rpm(rpm_path, tmp):
+            print("  warn: could not unpack %s for its icon" % os.path.basename(rpm_path),
+                  file=sys.stderr)
+            return False
+        base = os.path.join(tmp, "usr/share/icons/hicolor")
+        for size in ("128x128", "108x108", "172x172", "256x256", "86x86"):
+            p = os.path.join(base, size, "apps", name + ".png")
+            if os.path.isfile(p):
+                shutil.copy(p, dst); return True
+        hits = glob.glob(os.path.join(base, "*", "apps", name + ".png"))
+        if hits:
+            shutil.copy(hits[0], dst); return True
+        print("  warn: no icon for %s in the RPM" % name, file=sys.stderr)
+        return False
+    except Exception as e:
+        print("  warn: icon extraction failed for %s: %s" % (name, e), file=sys.stderr)
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def main():
