@@ -107,6 +107,8 @@ jobs:
         run: |
           cp -f README.md build/public/README.md || true
           echo "CallRack feed. catalog.json + repodata/ + rpms/" > build/public/index.txt
+          # stable download URL for the CallRack client itself (latest build)
+          cp -f build/rpms/harbour-callrack-*.aarch64.rpm build/public/harbour-callrack.rpm 2>/dev/null || true
 
       - uses: actions/upload-pages-artifact@v3
         with:
