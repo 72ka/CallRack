@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+  schedule:
+    # once a day: rebuild the feed so new third-party GitHub releases get picked up
+    - cron: '30 4 * * *'
 
 permissions:
   contents: read
