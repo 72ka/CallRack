@@ -69,6 +69,17 @@ In both cases, add the app's metadata (title, category, description, screenshots
 [`catalog/apps.yaml`](catalog/apps.yaml) under your package name. The app icon is taken
 from your RPM automatically.
 
+**Tip — enable update detection:** add an `X-CallRack-Version` key to your app's
+`.desktop` (under `[Desktop Entry]`), matching your app version, e.g.:
+```ini
+[Desktop Entry]
+X-CallRack-Version=1.0
+```
+CallRack reads this from the installed app to tell whether it's up to date. Without it,
+the app still installs fine, but CallRack can only show "Installed" (it can't offer
+"Update") and warns the user that it can't tell the installed version. (Apps built here
+get this key injected automatically.)
+
 ---
 
 ## How it works

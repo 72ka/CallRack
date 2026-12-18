@@ -55,6 +55,10 @@
         <translation>Instalováno</translation>
     </message>
     <message>
+        <source>Installed, but I can't tell its version — tap Install to be sure you have the latest.</source>
+        <translation>Nainstalováno, ale neznám verzi — ťukni Install pro jistotu nejnovější verze.</translation>
+    </message>
+    <message>
         <source>Updating…</source>
         <translation>Aktualizuji…</translation>
     </message>

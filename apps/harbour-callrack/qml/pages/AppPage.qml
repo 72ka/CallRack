@@ -18,6 +18,7 @@ Page {
     property string installedVer: ""
     property string catalogVer: (app.version || "").split("-")[0]
     property bool isInstalled: installedVer !== ""
+    property bool versionUnknown: isInstalled && installedVer === "?"
     property bool canUpdate: isInstalled && installedVer !== "?" && installedVer !== catalogVer
 
     function refresh() {
@@ -69,18 +70,29 @@ Page {
                 }
             }
 
+            Label {
+                visible: page.versionUnknown
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: Theme.fontSizeSmall
+                font.bold: true
+                color: Theme.highlightColor
+                text: qsTr("Installed, but I can't tell its version — tap Install to be sure you have the latest.")
+            }
+
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.paddingMedium
 
                 Button {
-                    visible: !page.isInstalled
+                    visible: !page.isInstalled || page.versionUnknown
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Install")
                     onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
                 }
                 Button {
-                    visible: page.isInstalled
+                    visible: page.isInstalled && !page.versionUnknown
                     enabled: false
                     text: qsTr("Installed")
                 }
