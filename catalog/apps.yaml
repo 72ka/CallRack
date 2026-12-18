@@ -99,3 +99,123 @@ george:
     type: launcher
     version: "1.0"
     url: https://www.george.csas.cz
+
+csob:
+  title: ČSOB
+  category: Banking
+  summary: ČSOB internet banking — web launcher
+  description: Opens ČSOB internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.csob.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.csob.cz
+
+kb:
+  title: Komerční banka
+  category: Banking
+  summary: KB MojeBanka internet banking — web launcher
+  description: Opens Komerční banka's MojeBanka internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.kb.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://www.mojebanka.cz
+
+moneta:
+  title: Moneta Money Bank
+  category: Banking
+  summary: Moneta internet banking — web launcher
+  description: Opens Moneta Money Bank internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.moneta.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.moneta.cz
+
+airbank:
+  title: Air Bank
+  category: Banking
+  summary: Air Bank internet banking — web launcher
+  description: Opens Air Bank internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.airbank.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.airbank.cz
+
+fio:
+  title: Fio banka
+  category: Banking
+  summary: Fio internet banking — web launcher
+  description: Opens Fio banka internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.fio.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.fio.cz
+
+raiffeisenbank:
+  title: Raiffeisenbank
+  category: Banking
+  summary: Raiffeisenbank internet banking — web launcher
+  description: Opens Raiffeisenbank internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.rb.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.rb.cz
+
+unicredit:
+  title: UniCredit Bank
+  category: Banking
+  summary: UniCredit Bank online banking — web launcher
+  description: Opens UniCredit Bank online banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.unicreditbank.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://onlinebanking.unicreditbank.cz
+
+mbank:
+  title: mBank
+  category: Banking
+  summary: mBank internet banking — web launcher
+  description: Opens mBank internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.mbank.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://www.mbank.cz
+
+creditas:
+  title: Banka CREDITAS
+  category: Banking
+  summary: CREDITAS internet banking — web launcher
+  description: Opens Banka CREDITAS internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.creditas.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.creditas.cz
+
+trinity:
+  title: Trinity Bank
+  category: Banking
+  summary: Trinity Bank internet banking — web launcher
+  description: Opens Trinity Bank internet banking in the phone's browser.
+  author: 72ka
+  homepage: https://www.trinitybank.cz
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://ib.trinitybank.cz
