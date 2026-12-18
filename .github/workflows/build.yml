@@ -108,10 +108,13 @@ jobs:
 
       - name: Landing page
         run: |
-          cp -f README.md build/public/README.md || true
-          echo "CallRack feed. catalog.json + repodata/ + rpms/" > build/public/index.txt
           # stable download URL for the CallRack client itself (latest build)
           cp -f build/rpms/harbour-callrack-*.aarch64.rpm build/public/harbour-callrack.rpm 2>/dev/null || true
+          # GitHub Pages landing page (reads catalog.json live) + its assets
+          cp -f site/index.html build/public/index.html
+          cp -f icon.png build/public/icon.png 2>/dev/null || true
+          cp -f screenshot.png build/public/screenshot.png 2>/dev/null || true
+          cp -f README.md build/public/README.md || true
 
       - uses: actions/upload-pages-artifact@v3
         with:

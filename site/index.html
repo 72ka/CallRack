@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallRack — app store for the Commodore Callback 8020</title>
+<meta name="description" content="A free, open, community app store for the Commodore Callback 8020 (Sailfish OS). Browse and install free apps with a tap — no root, no account, no fees.">
+<style>
+  :root{
+    --bg:#0e1020; --bg2:#151834; --card:#1b1f3f; --line:#2b2f55;
+    --fg:#e9eaf6; --muted:#a6a9c8; --accent:#5ad18a; --accent2:#7c6cff;
+    --radius:16px; --maxw:1000px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:linear-gradient(180deg,#0b0d1a,#0e1020 40%); color:var(--fg);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* hero */
+  header.hero{padding:64px 0 36px; text-align:center}
+  .logo{width:132px;height:132px;border-radius:28px;display:block;margin:0 auto 20px;
+    box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  h1{font-size:clamp(34px,6vw,56px); margin:0 0 6px; letter-spacing:-.02em}
+  .tagline{color:var(--muted); font-size:clamp(16px,2.4vw,20px); max-width:620px; margin:0 auto 26px}
+  .badges{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 0 28px}
+  .badge{background:var(--bg2); border:1px solid var(--line); color:var(--muted);
+    padding:6px 12px; border-radius:999px; font-size:13px}
+  .cta{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{display:inline-block; padding:14px 22px; border-radius:12px; font-weight:600; text-decoration:none;
+    border:1px solid transparent}
+  .btn.primary{background:var(--accent); color:#06231a}
+  .btn.ghost{background:transparent; color:var(--fg); border-color:var(--line)}
+  .btn:hover{transform:translateY(-1px)}
+
+  section{padding:40px 0; border-top:1px solid var(--line)}
+  h2{font-size:clamp(24px,3.4vw,32px); margin:0 0 18px}
+  .lead{color:var(--muted); max-width:720px}
+
+  /* install */
+  .cols{display:grid; grid-template-columns:1.3fr .7fr; gap:32px; align-items:start}
+  ol.steps{margin:0; padding-left:22px}
+  ol.steps li{margin:0 0 12px}
+  code{background:var(--bg2); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:13px}
+  .shot{width:100%; max-width:260px; border-radius:18px; border:1px solid var(--line);
+    display:block; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .note{color:var(--muted); font-size:14px; margin-top:14px}
+
+  /* apps */
+  .cat{color:var(--accent2); font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    font-size:13px; margin:26px 0 12px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px}
+  .app{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px;
+    display:flex; gap:14px}
+  .app img{width:56px;height:56px;border-radius:14px;flex:0 0 auto;background:var(--bg2)}
+  .app .meta{min-width:0}
+  .app h3{margin:0 0 2px; font-size:17px}
+  .app .sub{color:var(--muted); font-size:12px; margin:0 0 6px}
+  .app p{margin:0 0 10px; font-size:14px; color:var(--fg)}
+  .app .dl{font-size:13px; text-decoration:none; color:var(--accent)}
+  #status{color:var(--muted)}
+
+  /* dev + footer */
+  .dev ul{color:var(--muted)} .dev li{margin:6px 0}
+  footer{padding:36px 0 60px; color:var(--muted); font-size:14px; text-align:center; border-top:1px solid var(--line)}
+  @media (max-width:720px){ .cols{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img class="logo" src="icon.png" alt="CallRack logo">
+    <h1>CallRack</h1>
+    <p class="tagline">A free, open, community app store for the <strong>Commodore Callback&nbsp;8020</strong> — the keypad phone running Sailfish&nbsp;OS.</p>
+    <div class="badges">
+      <span class="badge">Free &amp; open source</span>
+      <span class="badge">No root</span>
+      <span class="badge">No account · no fees</span>
+      <span class="badge">Community apps</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="harbour-callrack.rpm">Download CallRack</a>
+      <a class="btn ghost" href="https://github.com/72ka/CallRack">View on GitHub</a>
+    </div>
+  </header>
+
+  <section id="install">
+    <h2>Install it (one-time setup)</h2>
+    <div class="cols">
+      <div>
+        <p class="lead">The phone can't install straight from a web link, so the first install is manual — you only do this once. After that, CallRack updates itself and every app from inside the app.</p>
+        <ol class="steps">
+          <li><strong>Allow untrusted software</strong> on the phone (Settings → Untrusted software / Apps).</li>
+          <li><strong>Download</strong> the CallRack package on your computer: <a href="harbour-callrack.rpm">harbour-callrack.rpm</a></li>
+          <li><strong>Connect the phone over USB</strong> and copy that <code>.rpm</code> onto it (e.g. into <em>Downloads</em>).</li>
+          <li>On the phone, open the <strong>Files</strong> app, tap the <code>.rpm</code>, and confirm.</li>
+          <li>Open <strong>CallRack</strong>, browse, and tap <strong>Install</strong> on any app.</li>
+        </ol>
+        <p class="note">To remove an app, long-press it on the home screen — like any other app.</p>
+      </div>
+      <div>
+        <img class="shot" src="screenshot.png" alt="CallRack running on the phone">
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <h2>Apps in the store</h2>
+    <p id="status" class="lead">Loading the catalog…</p>
+    <div id="apps"></div>
+  </section>
+
+  <section class="dev" id="developers">
+    <h2>Developers — add your app</h2>
+    <p class="lead">This is meant to be a community repository of free apps for the Callback&nbsp;8020. If you make something for this phone, please add it so everyone can find it in one place.</p>
+    <ul>
+      <li>It's for <strong>free and open apps</strong>, available to users at no cost.</li>
+      <li><strong>No rules about how you built it</strong> — used an LLM? fully “vibecoded” it? Welcome, as long as it's good and useful on the device.</li>
+      <li>Publish an RPM in your GitHub release and send a pull request — see the <a href="https://github.com/72ka/CallRack#developers--add-your-app">contributor guide</a>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Jan Heřman (72ka) · YouTube: Andrew Tesla · <a href="mailto:2hp@seznam.cz">2hp@seznam.cz</a></p>
+    <p>Not affiliated with Commodore or Jolla. Each listed app keeps its own authorship and license.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var statusEl = document.getElementById('status');
+  var appsEl = document.getElementById('apps');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  fetch('catalog.json', {cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
+  }).then(function(data){
+    var apps = (data && data.apps) || [];
+    if(!apps.length){ statusEl.textContent = 'The catalog is empty right now.'; return; }
+    statusEl.style.display = 'none';
+
+    // group by category
+    var groups = {};
+    apps.forEach(function(a){ var c = a.category || 'Other'; (groups[c]=groups[c]||[]).push(a); });
+    Object.keys(groups).sort().forEach(function(cat){
+      var h = document.createElement('div'); h.className='cat'; h.textContent = cat; appsEl.appendChild(h);
+      var grid = document.createElement('div'); grid.className='grid';
+      groups[cat].forEach(function(a){
+        var card = document.createElement('div'); card.className='app';
+        var icon = a.icon ? esc(a.icon) : '';
+        var dl = a.rpm ? '<a class="dl mono" href="'+esc(a.rpm)+'">↓ download RPM</a>' : '';
+        card.innerHTML =
+          (icon ? '<img src="'+icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">') +
+          '<div class="meta">' +
+            '<h3>'+esc(a.title||a.name)+'</h3>' +
+            '<p class="sub mono">v'+esc(a.version||'')+' · '+esc(a.arch||'')+' · '+esc(a.author||'')+'</p>' +
+            '<p>'+esc(a.summary||a.description||'')+'</p>' + dl +
+          '</div>';
+        grid.appendChild(card);
+      });
+      appsEl.appendChild(grid);
+    });
+  }).catch(function(e){
+    statusEl.textContent = 'Could not load the catalog ('+e.message+'). Browse it in the app instead.';
+  });
+})();
+</script>
+</body>
+</html>
