@@ -9,20 +9,27 @@ you just confirm the system prompt.
 
 ---
 
-## 📲 Install CallRack on your phone
+## 📲 Install CallRack on your phone (one-time setup)
 
-1. **Allow untrusted software** on the phone (Settings → Apps/Untrusted software).
-   CallRack and its apps are community packages, not from the official store, so the
-   phone needs permission to install them.
-2. **Open this link on the phone and install it** (confirm the system dialog):
+The phone can't install directly from a web link, so the **first** install is manual —
+you only do this once.
+
+1. **Allow untrusted software** on the phone (Settings → Untrusted software / Apps).
+   CallRack and its apps are community packages, not from the official store.
+2. **Download the CallRack package** on your computer:
 
    **https://72ka.github.io/CallRack/harbour-callrack.rpm**
 
-3. **Open CallRack**, browse apps by category, and tap **Install** on anything you like.
-   CallRack downloads the app and the system installer finishes it — just confirm.
+3. **Connect the phone with a USB cable** and copy that `.rpm` file onto the phone
+   (for example into *Downloads*).
+4. On the phone, open the **Files** app, tap the `.rpm`, and confirm the installation.
+5. **Open CallRack**, browse apps by category, and tap **Install** on anything you like
+   (it downloads the app and the system installer finishes it — just confirm).
 
-**Updating:** CallRack and every app also appear in the catalog, so you update them the
-same way (install the newer version).
+**After this, CallRack updates itself.** CallRack and every app appear in its own
+catalog, so new versions — **including CallRack's own** — are installed from inside the
+app. No cable needed again.
+
 **Removing:** long-press an app on the home screen, like any other app.
 
 ---
