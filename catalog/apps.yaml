@@ -95,6 +95,17 @@ harbour-foilauth:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-foilauth
 
+harbour-ownkeepass:
+  title: ownKeepass
+  category: Utilities
+  summary: KeePass password manager (.kdbx)
+  description: >
+    Opens and edits KeePass password databases (.kdbx) on the phone. It needs
+    the libgcrypt/libargon2/libsodium crypto libraries; if installing reports a
+    missing libsodium.so.26 or libargon2.so.0, those can be added to the feed.
+  author: jobe-m · SailfishOS Chum
+  homepage: https://github.com/sailfishos-chum/ownkeepass
+
 # --- Web launchers (Type=Link shortcuts opened in the browser) ---
 
 george:

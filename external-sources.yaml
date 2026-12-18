@@ -27,3 +27,7 @@ sources:
   - name: harbour-foilauth
     repo: monich/harbour-foilauth
     asset: "*aarch64.rpm"
+  # ownKeepass has no GitHub-release RPM; pinned from the SailfishOS Chum OBS.
+  # (Needs libgcrypt/libargon2/libsodium at runtime.)
+  - name: harbour-ownkeepass
+    url: https://repo.sailfishos.org/obs/sailfishos:/chum/5.0.0.76_aarch64/aarch64/harbour-ownkeepass-2.0.4-1.5.1.bso.aarch64.rpm
