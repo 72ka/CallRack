@@ -16,6 +16,18 @@
         <translation>Komunitní obchod s aplikacemi pro Commodore Callback.</translation>
     </message>
     <message>
+        <source>Updates available: %1</source>
+        <translation>Dostupné aktualizace: %1</translation>
+    </message>
+    <message>
+        <source>Updates (%1)</source>
+        <translation>Aktualizace (%1)</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Zkontrolovat aktualizace</translation>
+    </message>
+    <message>
         <source>Update CallRack to version %1</source>
         <translation>Aktualizovat CallRack na verzi %1</translation>
     </message>
@@ -26,6 +38,21 @@
     <message>
         <source>Empty catalog</source>
         <translation>Prázdný katalog</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatesPage</name>
+    <message>
+        <source>Updates</source>
+        <translation>Aktualizace</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualizovat</translation>
+    </message>
+    <message>
+        <source>Everything is up to date</source>
+        <translation>Vše je aktuální</translation>
     </message>
 </context>
 <context>

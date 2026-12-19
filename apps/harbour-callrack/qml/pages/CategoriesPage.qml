@@ -22,37 +22,38 @@ Page {
 
     property string feed: cfgFeed.value || "https://72ka.github.io/CallRack"
 
-    // self-update: is a newer CallRack in the catalog than the installed one?
-    property bool updateAvailable: false
-    property string updateVer: ""
-    property string updateRpmUrl: ""
+    // Available updates across all installed apps: [{name,title,from,to,rpm}].
+    // Scales to many apps: one catalog fetch + a cheap local .desktop read each.
+    property var updates: []
 
     Installer {
         id: inst
         onReadyToInstall: Qt.openUrlExternally("file://" + localPath)
     }
 
-    function checkSelfUpdate(apps) {
-        page.updateAvailable = false;
+    function computeUpdates(apps) {
+        var list = [];
         for (var j = 0; j < apps.length; j++) {
-            if (apps[j].name === "harbour-callrack") {
-                var cv = (apps[j].version || "").split("-")[0];
-                var iv = inst.installedVersion("harbour-callrack");
-                if (iv && iv !== "?" && cv && cv !== iv) {
-                    page.updateVer = cv;
-                    page.updateRpmUrl = CallRack.url(page.feed, apps[j].rpm);
-                    page.updateAvailable = true;
-                }
-                break;
-            }
+            var a = apps[j];
+            var iv = inst.installedVersion(a.name);   // "" = not installed, "?" = version unknown
+            if (!iv || iv === "?") continue;
+            var cv = (a.version || "").split("-")[0];
+            if (cv && cv !== iv)
+                list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
+                            rpm: CallRack.url(page.feed, a.rpm) });
         }
+        page.updates = list;
+    }
+
+    function openUpdates() {
+        pageStack.push(Qt.resolvedUrl("UpdatesPage.qml"), { base: page.feed, updates: page.updates });
     }
 
     function reload() {
         page.loading = true; page.error = ""; catModel.clear();
         CallRack.fetchCatalog(page.feed, function (apps) {
             page.allApps = apps;
-            checkSelfUpdate(apps);
+            computeUpdates(apps);
             var groups = CallRack.byCategory(apps);
             for (var i = 0; i < groups.length; i++)
                 catModel.append({ category: groups[i].category, count: groups[i].apps.length });
@@ -93,18 +94,18 @@ Page {
             }
 
             BackgroundItem {
-                visible: page.updateAvailable
+                visible: page.updates.length > 0
                 width: parent.width
-                height: page.updateAvailable ? Theme.itemSizeMedium : 0
-                onClicked: if (page.updateRpmUrl) inst.installUrl(page.updateRpmUrl)
+                height: page.updates.length > 0 ? Theme.itemSizeMedium : 0
+                onClicked: page.openUpdates()
                 Label {
                     anchors.centerIn: parent
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.bold: true
-                    color: parent.highlighted ? Theme.highlightColor : Theme.highlightColor
-                    text: qsTr("Update CallRack to version %1").arg(page.updateVer)
+                    color: Theme.highlightColor
+                    text: qsTr("Updates available: %1").arg(page.updates.length)
                 }
             }
 
@@ -113,7 +114,12 @@ Page {
 
         PullDownMenu {
             MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
-            MenuItem { text: qsTr("Refresh"); onClicked: page.reload() }
+            MenuItem {
+                visible: page.updates.length > 0
+                text: qsTr("Updates (%1)").arg(page.updates.length)
+                onClicked: page.openUpdates()
+            }
+            MenuItem { text: qsTr("Check for updates"); onClicked: page.reload() }
         }
 
         delegate: BackgroundItem {
