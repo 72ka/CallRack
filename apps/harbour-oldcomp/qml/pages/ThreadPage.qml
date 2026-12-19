@@ -85,6 +85,13 @@ Page {
         model: postModel
         spacing: Theme.paddingLarge
 
+        // keypad shortcuts while reading: 3 = bigger font, 6 = smaller font
+        focus: true
+        Keys.onPressed: {
+            if (event.key === Qt.Key_3) { page.biggerFont(); event.accepted = true; }
+            else if (event.key === Qt.Key_6) { page.smallerFont(); event.accepted = true; }
+        }
+
         header: PageHeader {
             title: page.topicTitle
             description: qsTr("Strana %1/%2").arg(page.pageIndex + 1).arg(page.pageCount)

@@ -96,6 +96,7 @@ Page {
                 }
             }
             MenuItem { text: qsTr("Obnovit"); onClicked: page.reload() }
+            MenuItem { text: qsTr("O aplikaci"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
         }
 
         delegate: BackgroundItem {
