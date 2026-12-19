@@ -79,10 +79,9 @@ Page {
                     right: parent.right; rightMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                Label {
+                MarqueeLabel {
                     width: parent.width
                     text: (model.sticky ? "📌 " : "") + model.title
-                    truncationMode: TruncationMode.Fade
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Label {

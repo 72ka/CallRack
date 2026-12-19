@@ -105,7 +105,7 @@ Page {
             height: model.subOnly ? Theme.itemSizeExtraSmall : Theme.itemSizeSmall
             enabled: !model.subOnly
 
-            Label {
+            MarqueeLabel {
                 anchors {
                     left: parent.left
                     leftMargin: Theme.horizontalPageMargin + model.depth * Theme.paddingLarge
@@ -113,7 +113,6 @@ Page {
                     verticalCenter: parent.verticalCenter
                 }
                 text: model.name
-                truncationMode: TruncationMode.Fade
                 color: model.subOnly ? Theme.highlightColor
                                      : (item.highlighted ? Theme.highlightColor : Theme.primaryColor)
                 font.pixelSize: model.subOnly ? Theme.fontSizeExtraSmall : Theme.fontSizeMedium
