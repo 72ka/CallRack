@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
 import "../js/mobiquo.js" as Mobiquo
 
 Page {
@@ -20,6 +21,16 @@ Page {
     readonly property int pageCount: total > 0 ? Math.ceil(total / pageSize) : 1
 
     ListModel { id: postModel }
+
+    // reading font size (persisted)
+    ConfigurationValue {
+        id: cfgFont
+        key: "/apps/harbour-oldcomp/fontSize"
+        defaultValue: Theme.fontSizeSmall
+    }
+    property int fontPx: cfgFont.value
+    function biggerFont() { cfgFont.value = Math.min(Theme.fontSizeExtraLarge, page.fontPx + 3) }
+    function smallerFont() { cfgFont.value = Math.max(Theme.fontSizeExtraSmall, page.fontPx - 3) }
 
     function loadPage(p) {
         if (p < 0) p = 0;
@@ -81,6 +92,8 @@ Page {
         }
 
         PullDownMenu {
+            MenuItem { text: qsTr("Větší písmo"); onClicked: page.biggerFont() }
+            MenuItem { text: qsTr("Menší písmo"); onClicked: page.smallerFont() }
             MenuItem {
                 visible: page.canReply && Mobiquo.session.user !== ""
                 text: qsTr("Odpovědět")
@@ -135,7 +148,7 @@ Page {
                 text: model.content
                 textFormat: Text.RichText
                 wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: page.fontPx
                 onLinkActivated: Qt.openUrlExternally(link)
             }
             Separator {
