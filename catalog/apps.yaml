@@ -19,7 +19,7 @@ harbour-oldcomp:
     - oldcomp-1.png
   build:
     type: noarch-qml          # pure QML, built via rpmbuild (noarch)
-    version: "0.12"
+    version: "0.13"
     requires:
       - sailfishsilica-qt5
       - nemo-qml-plugin-configuration-qt5

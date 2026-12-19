@@ -113,6 +113,7 @@ Page {
                     verticalCenter: parent.verticalCenter
                 }
                 text: model.name
+                active: item.ListView.isCurrentItem || item.highlighted
                 color: model.subOnly ? Theme.highlightColor
                                      : (item.highlighted ? Theme.highlightColor : Theme.primaryColor)
                 font.pixelSize: model.subOnly ? Theme.fontSizeExtraSmall : Theme.fontSizeMedium

@@ -71,6 +71,7 @@ Page {
         }
 
         delegate: BackgroundItem {
+            id: titem
             width: parent.width
             height: Theme.itemSizeMedium
             Column {
@@ -82,6 +83,7 @@ Page {
                 MarqueeLabel {
                     width: parent.width
                     text: (model.sticky ? "📌 " : "") + model.title
+                    active: titem.ListView.isCurrentItem || titem.highlighted
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Label {
