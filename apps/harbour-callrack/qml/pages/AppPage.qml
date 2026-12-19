@@ -67,6 +67,11 @@ Page {
                         text: qsTr("Version ") + (app.version || "") + "  ·  " + (app.arch || "")
                         color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
                     }
+                    Label {
+                        text: app.source === "apk" ? qsTr("Android app (App Support)") : qsTr("Sailfish app")
+                        color: app.source === "apk" ? "#8bc34a" : Theme.secondaryColor
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                    }
                 }
             }
 

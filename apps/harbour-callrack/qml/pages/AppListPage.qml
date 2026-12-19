@@ -46,9 +46,22 @@ Page {
                     right: parent.right; rightMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                Label {
-                    width: parent.width; truncationMode: TruncationMode.Fade
-                    text: modelData.title
+                Row {
+                    width: parent.width
+                    spacing: Theme.paddingSmall
+                    Label {
+                        width: parent.width - (badge.visible ? badge.width + parent.spacing : 0)
+                        truncationMode: TruncationMode.Fade
+                        text: modelData.title
+                    }
+                    Label {
+                        id: badge
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: modelData.source === "apk"
+                        text: "Android"
+                        color: "#8bc34a"
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                    }
                 }
                 Label {
                     width: parent.width; truncationMode: TruncationMode.Fade

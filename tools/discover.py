@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Discover candidate Callback apps on GitHub.
+
+Searches for repositories whose description mentions the Commodore Callback and
+whose latest release ships an aarch64/noarch RPM, and writes a *candidates*
+list. It does NOT add anything to the feed — a human reviews the list and adds
+wanted entries to external-sources.yaml. (Auto-installing arbitrary third-party
+RPMs into a store would be a supply-chain risk.)
+
+Usage:  python3 tools/discover.py [--out build/public/discovered.json]
+Uses GITHUB_TOKEN / GH_TOKEN if set (recommended for the search rate limit).
+"""
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def api(url):
+    headers = {"User-Agent": "CallRack-discover", "Accept": "application/vnd.github+json"}
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok:
+        headers["Authorization"] = "Bearer " + tok
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def existing_repos():
+    repos = set()
+    if not yaml:
+        return repos
+    try:
+        data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
+        for s in data.get("sources") or []:
+            if s.get("repo"):
+                repos.add(s["repo"].lower())
+    except Exception:
+        pass
+    return repos
+
+
+def pick_rpm(assets):
+    rpms = [a for a in assets if a["name"].endswith(".rpm")
+            and "debuginfo" not in a["name"] and "debugsource" not in a["name"]]
+    for a in rpms:
+        if "aarch64" in a["name"]:
+            return a
+    for a in rpms:
+        if "noarch" in a["name"]:
+            return a
+    return rpms[0] if rpms else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "public", "discovered.json"))
+    args = ap.parse_args()
+
+    known = existing_repos()
+    self_repo = os.environ.get("GITHUB_REPOSITORY", "").lower()
+    if self_repo:
+        known.add(self_repo)
+    queries = ['"Commodore Callback" in:description,readme',
+               '"Callback 8020" in:description,readme']
+    found = {}
+    for q in queries:
+        try:
+            d = api("https://api.github.com/search/repositories?per_page=50&q=" +
+                    urllib.parse.quote(q))
+        except Exception as e:
+            print("search failed (%s): %s" % (q, e), file=sys.stderr)
+            continue
+        for r in d.get("items", []):
+            full = r["full_name"]
+            if full.lower() in known or full in found:
+                continue
+            try:
+                rel = api("https://api.github.com/repos/%s/releases/latest" % full)
+            except Exception:
+                continue
+            a = pick_rpm(rel.get("assets") or [])
+            if not a:
+                continue
+            found[full] = {
+                "repo": full,
+                "asset": a["name"],
+                "url": a["browser_download_url"],
+                "version": rel.get("tag_name", ""),
+                "description": r.get("description") or "",
+                "language": r.get("language") or "",
+                "stars": r.get("stargazers_count", 0),
+            }
+            time.sleep(0.2)
+
+    cands = sorted(found.values(), key=lambda c: c["repo"].lower())
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    with open(args.out, "w") as fh:
+        json.dump({"generated": int(time.time()), "candidates": cands}, fh,
+                  ensure_ascii=False, indent=2)
+    print("discovered %d candidate(s) (not in the feed yet):" % len(cands))
+    for c in cands:
+        print("  %-40s %s  [%s]" % (c["repo"], c["asset"], c["language"]))
+
+
+if __name__ == "__main__":
+    main()

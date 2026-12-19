@@ -89,6 +89,14 @@
         <translation>Závislosti: </translation>
     </message>
     <message>
+        <source>Android app (App Support)</source>
+        <translation>Android aplikace (App Support)</translation>
+    </message>
+    <message>
+        <source>Sailfish app</source>
+        <translation>Sailfish aplikace</translation>
+    </message>
+    <message>
         <source>Installed: </source>
         <translation>Nainstalováno: </translation>
     </message>

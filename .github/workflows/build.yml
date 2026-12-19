@@ -124,6 +124,11 @@ jobs:
           cp -f screenshot.png build/public/screenshot.png 2>/dev/null || true
           cp -f README.md build/public/README.md || true
 
+      - name: Discover candidate Callback apps (suggestions only)
+        run: python3 tools/discover.py --out build/public/discovered.json || true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/public
