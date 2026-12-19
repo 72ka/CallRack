@@ -12,8 +12,12 @@
         <translation>Obnovit</translation>
     </message>
     <message>
-        <source>Community app store for the Commodore Callback. Browse and install free apps with a tap.</source>
-        <translation>Komunitní obchod s aplikacemi pro Commodore Callback. Procházej a instaluj svobodné aplikace jedním ťuknutím.</translation>
+        <source>Community app store for the Commodore Callback.</source>
+        <translation>Komunitní obchod s aplikacemi pro Commodore Callback.</translation>
+    </message>
+    <message>
+        <source>Update CallRack to version %1</source>
+        <translation>Aktualizovat CallRack na verzi %1</translation>
     </message>
     <message>
         <source>Connection error</source>

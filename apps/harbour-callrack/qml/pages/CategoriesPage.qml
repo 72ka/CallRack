@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import harbour.callrack 1.0
 import "../js/callrack.js" as CallRack
 
 Page {
@@ -21,10 +22,37 @@ Page {
 
     property string feed: cfgFeed.value || "https://72ka.github.io/CallRack"
 
+    // self-update: is a newer CallRack in the catalog than the installed one?
+    property bool updateAvailable: false
+    property string updateVer: ""
+    property string updateRpmUrl: ""
+
+    Installer {
+        id: inst
+        onReadyToInstall: Qt.openUrlExternally("file://" + localPath)
+    }
+
+    function checkSelfUpdate(apps) {
+        page.updateAvailable = false;
+        for (var j = 0; j < apps.length; j++) {
+            if (apps[j].name === "harbour-callrack") {
+                var cv = (apps[j].version || "").split("-")[0];
+                var iv = inst.installedVersion("harbour-callrack");
+                if (iv && iv !== "?" && cv && cv !== iv) {
+                    page.updateVer = cv;
+                    page.updateRpmUrl = CallRack.url(page.feed, apps[j].rpm);
+                    page.updateAvailable = true;
+                }
+                break;
+            }
+        }
+    }
+
     function reload() {
         page.loading = true; page.error = ""; catModel.clear();
         CallRack.fetchCatalog(page.feed, function (apps) {
             page.allApps = apps;
+            checkSelfUpdate(apps);
             var groups = CallRack.byCategory(apps);
             for (var i = 0; i < groups.length; i++)
                 catModel.append({ category: groups[i].category, count: groups[i].apps.length });
@@ -61,8 +89,25 @@ Page {
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
-                text: qsTr("Community app store for the Commodore Callback. Browse and install free apps with a tap.")
+                text: qsTr("Community app store for the Commodore Callback.")
             }
+
+            BackgroundItem {
+                visible: page.updateAvailable
+                width: parent.width
+                height: page.updateAvailable ? Theme.itemSizeMedium : 0
+                onClicked: if (page.updateRpmUrl) inst.installUrl(page.updateRpmUrl)
+                Label {
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    font.bold: true
+                    color: parent.highlighted ? Theme.highlightColor : Theme.highlightColor
+                    text: qsTr("Update CallRack to version %1").arg(page.updateVer)
+                }
+            }
+
             Item { width: 1; height: Theme.paddingLarge }
         }
 
