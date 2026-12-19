@@ -66,6 +66,33 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Apps from all creators will be added here over time.")
             }
+
+            SectionHeader { text: qsTr("Support") }
+
+            BackgroundItem {
+                width: parent.width
+                height: Theme.itemSizeMedium
+                onClicked: Qt.openUrlExternally("https://paypal.me/andrewtesla")
+                Row {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    height: parent.height
+                    spacing: Theme.paddingMedium
+                    Image {
+                        width: Theme.iconSizeMedium; height: width
+                        anchors.verticalCenter: parent.verticalCenter
+                        fillMode: Image.PreserveAspectFit
+                        source: Qt.resolvedUrl("../img/paypal.svg")
+                        sourceSize.width: Theme.iconSizeMedium
+                        sourceSize.height: Theme.iconSizeMedium
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Donate via PayPal")
+                        color: parent.parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    }
+                }
+            }
         }
         VerticalScrollDecorator {}
     }

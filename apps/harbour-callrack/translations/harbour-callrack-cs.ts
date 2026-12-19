@@ -132,5 +132,13 @@
         <source>Apps from all creators will be added here over time.</source>
         <translation>Postupně sem zařadím aplikace všech tvůrců.</translation>
     </message>
+    <message>
+        <source>Support</source>
+        <translation>Podpořit</translation>
+    </message>
+    <message>
+        <source>Donate via PayPal</source>
+        <translation>Přispět přes PayPal</translation>
+    </message>
 </context>
 </TS>
