@@ -195,17 +195,18 @@ function replyPost(endpoint, forumId, topicId, subject, body, onOk, onErr) {
         onOk, onErr);
 }
 
-// ---------- BBCode -> HTML (for RichText rendering) ----------
-// Post content from the mobiquo API is BBCode, so images and links don't show
-// when fed to a RichText Label as-is. Convert the common tags to HTML and
-// auto-link bare URLs.
-function bbToHtml(s) {
+// ---------- post content rendering ----------
+// Content from the mobiquo API is a mix of HTML (e.g. <br>, smiley <img>) and
+// BBCode ([img], [url], ...). Keep the HTML, convert the BBCode, auto-link bare
+// URLs, and turn [img] into a block-image marker so the UI can render those as
+// separate, width-limited images (text keeps inline smilies).
+var IMG_MARK = "\u0000IMG:";
+
+function prepareHtml(s) {
     if (!s) return "";
     s = String(s);
-    // neutralize stray HTML tags, keep existing entities (&amp; etc.)
-    s = s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    // images
-    s = s.replace(/\[img[^\]]*\]([^\[]+)\[\/img\]/gi, '<img src="$1">');
+    // [img] -> block-image marker (rendered as a separate scaled Image)
+    s = s.replace(/\[img[^\]]*\]\s*([^\[]+?)\s*\[\/img\]/gi, IMG_MARK + "$1\u0000");
     // links
     s = s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi, '<a href="$1">$2</a>');
     s = s.replace(/\[url\]([^\[]+)\[\/url\]/gi, '<a href="$1">$1</a>');
@@ -217,13 +218,27 @@ function bbToHtml(s) {
     s = s.replace(/\[quote(?:=[^\]]*)?\]/gi, '<br><i>» ');
     s = s.replace(/\[\/quote\]/gi, '</i><br>');
     s = s.replace(/\[code\]([\s\S]*?)\[\/code\]/gi, '<tt>$1</tt>');
-    // drop any remaining BBCode tags
+    // drop any remaining BBCode tags (keep HTML intact)
     s = s.replace(/\[\/?[a-z][^\]]*\]/gi, '');
-    // auto-link bare URLs (preceded by start, whitespace or '('; \s covers newlines)
+    // auto-link bare URLs (preceded by start, whitespace or '('; skips attr/text)
     s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)\]]+)/gi, '$1<a href="$2">$2</a>');
-    // newlines
-    s = s.replace(/\r\n|\r|\n/g, '<br>');
     return s;
+}
+
+// Split prepared content into an ordered list of parts:
+//   { t: "text", v: "<html>" }  or  { t: "img", v: "url" }
+function postParts(raw) {
+    var html = prepareHtml(raw);
+    var parts = [];
+    var re = /\u0000IMG:([^\u0000]+)\u0000/g;
+    var last = 0, m;
+    while ((m = re.exec(html)) !== null) {
+        if (m.index > last) parts.push({ t: "text", v: html.substring(last, m.index) });
+        parts.push({ t: "img", v: m[1] });
+        last = re.lastIndex;
+    }
+    if (last < html.length) parts.push({ t: "text", v: html.substring(last) });
+    return parts;
 }
 
 // Shared session state (the network cookie jar keeps the login for this app run).

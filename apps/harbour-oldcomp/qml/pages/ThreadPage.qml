@@ -52,7 +52,7 @@ Page {
                     postModel.append({
                         author: po.post_author_name || "",
                         time: po.post_time || "",
-                        content: Mobiquo.bbToHtml(po.post_content || "")
+                        content: po.post_content || ""
                     });
                 }
                 postView.positionViewAtBeginning();
@@ -128,8 +128,10 @@ Page {
         }
 
         delegate: Column {
+            id: postCol
             width: parent.width
             spacing: Theme.paddingSmall
+            property string rawContent: model.content
 
             Row {
                 x: Theme.horizontalPageMargin
@@ -142,15 +144,42 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
-            Label {
+
+            Column {
+                id: body
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                text: model.content
-                textFormat: Text.RichText
-                wrapMode: Text.Wrap
-                font.pixelSize: page.fontPx
-                onLinkActivated: Qt.openUrlExternally(link)
+                spacing: Theme.paddingSmall
+
+                Repeater {
+                    model: Mobiquo.postParts(postCol.rawContent)
+                    delegate: Item {
+                        width: body.width
+                        height: modelData.t === "img" ? pimg.height : ptxt.height
+                        Label {
+                            id: ptxt
+                            visible: modelData.t === "text"
+                            width: parent.width
+                            text: modelData.t === "text" ? modelData.v : ""
+                            textFormat: Text.RichText
+                            wrapMode: Text.Wrap
+                            font.pixelSize: page.fontPx
+                            onLinkActivated: Qt.openUrlExternally(link)
+                        }
+                        Image {
+                            id: pimg
+                            visible: modelData.t === "img"
+                            source: modelData.t === "img" ? modelData.v : ""
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            // fit to width, scale down only (don't upscale small images)
+                            width: (implicitWidth > 0 && implicitWidth > body.width) ? body.width : implicitWidth
+                            height: implicitWidth > 0 ? width * (implicitHeight / implicitWidth) : 0
+                        }
+                    }
+                }
             }
+
             Separator {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
