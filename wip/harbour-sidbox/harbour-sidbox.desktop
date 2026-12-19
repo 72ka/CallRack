@@ -1,0 +1,13 @@
+[Desktop Entry]
+X-CallRack-Version=0.1
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-sidbox
+Exec=harbour-sidbox
+Name=SIDbox
+
+[X-Sailjail]
+# Audio: needed for QAudioOutput (SID playback).
+Permissions=Audio
+OrganizationName=cz.callrack
+ApplicationName=harbour-sidbox

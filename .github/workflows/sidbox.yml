@@ -1,0 +1,62 @@
+name: Build SIDbox
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wip/harbour-sidbox/**'
+      - '.github/workflows/sidbox.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SFOS_RELEASE: "5.2.0.15"
+  SFOS_ARCH: "aarch64"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build harbour-sidbox (aarch64) in Sailfish SDK
+        run: |
+          mkdir -p out && chmod a+rwx out
+          docker run --rm --privileged \
+            -v "$PWD/wip/harbour-sidbox:/src:ro" \
+            -v "$PWD/out:/out" \
+            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
+            /bin/bash -lc '
+              set -e
+              TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
+              [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
+              echo "== build target: $TARGET =="
+              mkdir -p /home/mersdk/build
+              cp -a /src/. /home/mersdk/build/
+              rm -rf /home/mersdk/build/RPMS
+              cd /home/mersdk/build
+              mb2 --target "$TARGET" build
+              for r in RPMS/*.rpm; do
+                case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
+              done
+            '
+          echo "=== built ==="; ls -l out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sidbox-rpm
+          path: out/*.rpm
+          if-no-files-found: warn
+
+      - name: Publish RPM to a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sidbox
+          name: SIDbox (dev build)
+          body: "Latest SIDbox aarch64 RPM. Install manually (untrusted software enabled)."
+          files: out/*.rpm
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
