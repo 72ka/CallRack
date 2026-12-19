@@ -195,5 +195,36 @@ function replyPost(endpoint, forumId, topicId, subject, body, onOk, onErr) {
         onOk, onErr);
 }
 
+// ---------- BBCode -> HTML (for RichText rendering) ----------
+// Post content from the mobiquo API is BBCode, so images and links don't show
+// when fed to a RichText Label as-is. Convert the common tags to HTML and
+// auto-link bare URLs.
+function bbToHtml(s) {
+    if (!s) return "";
+    s = String(s);
+    // neutralize stray HTML tags, keep existing entities (&amp; etc.)
+    s = s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    // images
+    s = s.replace(/\[img[^\]]*\]([^\[]+)\[\/img\]/gi, '<img src="$1">');
+    // links
+    s = s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi, '<a href="$1">$2</a>');
+    s = s.replace(/\[url\]([^\[]+)\[\/url\]/gi, '<a href="$1">$1</a>');
+    // basic formatting
+    s = s.replace(/\[b\]([\s\S]*?)\[\/b\]/gi, '<b>$1</b>');
+    s = s.replace(/\[i\]([\s\S]*?)\[\/i\]/gi, '<i>$1</i>');
+    s = s.replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>');
+    // quote / code
+    s = s.replace(/\[quote(?:=[^\]]*)?\]/gi, '<br><i>» ');
+    s = s.replace(/\[\/quote\]/gi, '</i><br>');
+    s = s.replace(/\[code\]([\s\S]*?)\[\/code\]/gi, '<tt>$1</tt>');
+    // drop any remaining BBCode tags
+    s = s.replace(/\[\/?[a-z][^\]]*\]/gi, '');
+    // auto-link bare URLs (preceded by start, whitespace or '('; \s covers newlines)
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)\]]+)/gi, '$1<a href="$2">$2</a>');
+    // newlines
+    s = s.replace(/\r\n|\r|\n/g, '<br>');
+    return s;
+}
+
 // Shared session state (the network cookie jar keeps the login for this app run).
 var session = { user: "" };

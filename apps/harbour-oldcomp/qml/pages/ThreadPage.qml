@@ -41,7 +41,7 @@ Page {
                     postModel.append({
                         author: po.post_author_name || "",
                         time: po.post_time || "",
-                        content: po.post_content || ""
+                        content: Mobiquo.bbToHtml(po.post_content || "")
                     });
                 }
                 postView.positionViewAtBeginning();
