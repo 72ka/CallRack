@@ -42,6 +42,9 @@ sources:
   - name: harbour-pitot
     repo: sharks-dev/harbour-pitot
     asset: "*aarch64.rpm"
+  - name: callback-lights-helper
+    repo: hozemigel/callback-lights
+    asset: "*.rpm"
 
   # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass

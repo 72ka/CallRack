@@ -105,6 +105,17 @@ harbour-fire:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-fire
 
+callback-lights-helper:
+  title: Callback Lights
+  category: System
+  summary: Control the 5 Callback LEDs (calls, SMS, charging) per app
+  description: >
+    Choose what the five Commodore Callback 8020 lights do — for calls, SMS,
+    charging and more. Installs a small system helper (no root needed). Pairs
+    with the "Lights" Android app.
+  author: hozemigel
+  homepage: https://github.com/hozemigel/callback-lights
+
 harbour-pitot:
   title: Pitot
   category: Utilities
