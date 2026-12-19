@@ -144,6 +144,43 @@ def main():
             "source": "own" if (m.get("build")) else "external",
         })
 
+    # APK apps: catalog/apps.yaml entries with an `apk:` URL (Android apps
+    # installed via Android App Support). We only link the APK (don't mirror it);
+    # the client downloads it and opens it so apkd installs it. No RPM involved.
+    seen = set(a["name"] for a in catalog)
+    for name, m in (meta_all or {}).items():
+        apk = m.get("apk")
+        if not apk or name in seen:
+            continue
+        icon_rel = ""
+        own_icon = os.path.join(ROOT, "apps", name, "icons", "128x128", name + ".png")
+        if os.path.isfile(own_icon):
+            shutil.copy(own_icon, os.path.join(out_icons, name + ".png"))
+            icon_rel = "icons/%s.png" % name
+        shots_rel = []
+        for sc in (m.get("screenshots") or []):
+            src = os.path.join(ROOT, "screenshots", sc)
+            if os.path.isfile(src):
+                shutil.copy(src, os.path.join(out_shots, sc))
+                shots_rel.append("screenshots/%s" % sc)
+        catalog.append({
+            "name": name,
+            "title": m.get("title", name),
+            "version": str(m.get("version", "")),
+            "arch": "android",
+            "size": 0,
+            "category": m.get("category", "Other"),
+            "summary": m.get("summary", ""),
+            "description": (m.get("description") or m.get("summary") or "").strip(),
+            "author": m.get("author", ""),
+            "homepage": m.get("homepage", ""),
+            "requires": m.get("requires") or [],
+            "icon": icon_rel,
+            "screenshots": shots_rel,
+            "rpm": apk,              # absolute APK URL; the client downloads & opens it
+            "source": "apk",
+        })
+
     catalog.sort(key=lambda a: (a["category"].lower(), a["title"].lower()))
     with open(os.path.join(args.out, "catalog.json"), "w") as fh:
         json.dump({"version": 1, "apps": catalog}, fh, ensure_ascii=False, indent=2)

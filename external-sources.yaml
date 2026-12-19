@@ -45,6 +45,9 @@ sources:
   - name: callback-lights-helper
     repo: hozemigel/callback-lights
     asset: "*.rpm"
+  - name: skald
+    repo: MorganOnBass/Skald
+    asset: "*aarch64.rpm"
 
   # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass

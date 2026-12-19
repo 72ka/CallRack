@@ -84,6 +84,18 @@ harbour-tasks8020:
 
 # --- Third-party native apps (RPM from GitHub Releases) ---
 
+skald:
+  title: Skald
+  category: Multimedia
+  summary: Navidrome / Subsonic music client
+  description: >
+    Streams music from a Navidrome or Subsonic server — browse artists, albums,
+    playlists, search, and play with a queue. Needs your own server.
+  requires:
+    - amber-qml-plugin-mpris (may be needed)
+  author: MorganOnBass
+  homepage: https://github.com/MorganOnBass/Skald
+
 harbour-foilauth:
   title: FoilAuth
   category: Utilities
@@ -425,3 +437,15 @@ libargon2:
   category: Libraries
   summary: Argon2 password hashing — dependency of ownKeepass
   author: SailfishOS Chum
+
+# --- Android apps (APK, installed via Android App Support) ---
+# Add an entry with a direct `apk:` URL (we only link it, don't mirror it).
+# The client downloads the .apk and opens it so apkd installs it. No `build`.
+# Example:
+# app.example:
+#   title: Example
+#   category: Android
+#   summary: ...
+#   author: ...
+#   homepage: https://...
+#   apk: https://.../example.apk

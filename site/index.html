@@ -168,7 +168,7 @@
       groups[cat].forEach(function(a){
         var card = document.createElement('div'); card.className='app';
         var icon = a.icon ? esc(a.icon) : '';
-        var dl = a.rpm ? '<a class="dl mono" href="'+esc(a.rpm)+'">↓ download RPM</a>' : '';
+        var dl = a.rpm ? '<a class="dl mono" href="'+esc(a.rpm)+'">↓ download '+(a.source==='apk'?'APK':'RPM')+'</a>' : '';
         card.innerHTML =
           (icon ? '<img src="'+icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">') +
           '<div class="meta">' +
