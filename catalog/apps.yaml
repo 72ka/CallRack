@@ -200,11 +200,12 @@ harbour-ownkeepass:
   summary: KeePass password manager (.kdbx)
   description: >
     Opens and edits KeePass password databases (.kdbx) on the phone. If the
-    install reports a missing library, it comes from the SailfishOS Chum repo.
+    install reports a missing libsodium/libargon2, install those first from the
+    Libraries category, then install ownKeepass.
   requires:
     - libgcrypt (usually present)
-    - libargon2 (usually present)
-    - libsodium (may be missing)
+    - libargon2 (Libraries)
+    - libsodium (Libraries)
   author: jobe-m · SailfishOS Chum
   homepage: https://github.com/sailfishos-chum/ownkeepass
 
@@ -399,3 +400,17 @@ osm:
     type: launcher
     version: "1.1"
     url: https://www.openstreetmap.org
+
+# --- Libraries (dependencies some apps need) ---
+
+libsodium:
+  title: libsodium
+  category: Libraries
+  summary: Crypto library — dependency of ownKeepass
+  author: SailfishOS Chum
+
+libargon2:
+  title: libargon2
+  category: Libraries
+  summary: Argon2 password hashing — dependency of ownKeepass
+  author: SailfishOS Chum

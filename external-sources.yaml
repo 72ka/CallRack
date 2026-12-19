@@ -58,3 +58,8 @@ sources:
     chum: harbour-ttrss-cnlpete
   - name: harbour-vncscreen
     chum: harbour-vncscreen
+  # libraries (dependencies some apps need, e.g. ownKeepass)
+  - name: libsodium
+    chum: libsodium
+  - name: libargon2
+    chum: libargon2
