@@ -225,6 +225,17 @@ function prepareHtml(s) {
     return s;
 }
 
+// Format a post timestamp (ISO8601, basic or extended) into a human string
+// like "11. 10. 2024 14:23". No timezone math (shows the server's time as-is);
+// unrecognized values are returned unchanged.
+function formatTime(s) {
+    if (!s) return "";
+    s = String(s).trim();
+    var m = s.match(/^(\d{4})-?(\d{2})-?(\d{2})[T ](\d{2}):(\d{2})/);
+    if (!m) return s;
+    return parseInt(m[3], 10) + ". " + parseInt(m[2], 10) + ". " + m[1] + " " + m[4] + ":" + m[5];
+}
+
 // Split prepared content into an ordered list of parts:
 //   { t: "text", v: "<html>" }  or  { t: "img", v: "url" }
 function postParts(raw) {

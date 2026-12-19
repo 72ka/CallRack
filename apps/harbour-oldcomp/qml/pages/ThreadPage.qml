@@ -51,7 +51,7 @@ Page {
                     var po = ps[i];
                     postModel.append({
                         author: po.post_author_name || "",
-                        time: po.post_time || "",
+                        time: Mobiquo.formatTime(po.post_time || ""),
                         content: po.post_content || ""
                     });
                 }
