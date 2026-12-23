@@ -179,6 +179,19 @@ harbour-harmonarium:
   author: IsaakRichards
   homepage: https://github.com/IsaakRichards/Harmonarium
 
+harbour-duofm:
+  title: DuoFM
+  category: Multimedia
+  summary: Music player and FM radio with C64 and Amiga visualizers
+  description: >
+    Plays the music on your SD card two songs at a time with DuoPlay,
+    gapless, paired by artist, album, genre or favourites. Plays the
+    Callback's FM radio with presets. C64 and Amiga themes with
+    visualizers that react to the music and the radio. Made for the
+    D-pad.
+  author: Whiskey Alpha Productions
+  homepage: https://github.com/wjadams2/duofm
+
 skald:
   title: Skald
   category: Multimedia

@@ -63,6 +63,9 @@ sources:
   - name: harbour-balladeer
     repo: IsaakRichards/Balladeer
     asset: "*aarch64.rpm"
+  - name: harbour-duofm
+    repo: wjadams2/duofm
+    asset: "*aarch64.rpm"
 
   # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass
