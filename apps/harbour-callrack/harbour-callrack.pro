@@ -7,7 +7,9 @@ QT += network
 
 # UI translations (source language English). Device locale picks the .qm;
 # SailfishApp::main() installs the translator for harbour-callrack-<lang>.qm.
-TRANSLATIONS += translations/harbour-callrack-cs.ts
+TRANSLATIONS += \
+    translations/harbour-callrack-cs.ts \
+    translations/harbour-callrack-de.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
@@ -27,6 +29,7 @@ DISTFILES += \
     qml/cover/CoverPage.qml \
     rpm/harbour-callrack.spec \
     harbour-callrack.desktop \
-    translations/harbour-callrack-cs.ts
+    translations/harbour-callrack-cs.ts \
+    translations/harbour-callrack-de.ts
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
