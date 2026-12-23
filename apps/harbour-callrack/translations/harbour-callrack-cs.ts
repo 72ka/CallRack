@@ -175,6 +175,14 @@
         <translation>CallRack je domácí repozitář aplikací pro Commodore Callback 8020 (Sailfish OS) — klient obchodu, který prochází katalog a instaluje aplikace jedním ťuknutím.</translation>
     </message>
     <message>
+        <source>Disclaimer</source>
+        <translation>Upozornění</translation>
+    </message>
+    <message>
+        <source>Installing anything from here is at your own risk! These are unofficial apps, not reviewed or endorsed by Commodore or Jolla. The author takes no responsibility for anything.</source>
+        <translation>Instalace čehokoli odtud je na vlastní riziko! Jde o neoficiální aplikace bez kontroly či schválení ze strany Commodore nebo Jolla. Autor nenese za nic žádnou odpovědnost.</translation>
+    </message>
+    <message>
         <source>Author</source>
         <translation>Autor</translation>
     </message>

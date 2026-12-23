@@ -31,6 +31,17 @@ Page {
                 text: qsTr("CallRack is a homebrew app repository for the Commodore Callback 8020 (Sailfish OS) — a store client that browses the catalog and installs apps with one tap.")
             }
 
+            SectionHeader { text: qsTr("Disclaimer") }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                text: qsTr("Installing anything from here is at your own risk! These are unofficial apps, not reviewed or endorsed by Commodore or Jolla. The author takes no responsibility for anything.")
+            }
+
             SectionHeader { text: qsTr("Author") }
 
             Label {
