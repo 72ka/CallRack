@@ -1,10 +1,12 @@
 # SIDbox — live 3-voice SID groove box (reSID + libpulse-simple).
 TARGET = harbour-sidbox
 
-CONFIG += sailfishapp c++14 link_pkgconfig
-PKGCONFIG += libpulse-simple
+CONFIG += sailfishapp c++14
 QMAKE_CXXFLAGS += -pthread
 QMAKE_LFLAGS += -pthread
+# Link sailfishapp explicitly (CONFIG+=link_pkgconfig would drop its auto -l),
+# plus PulseAudio (libpulse-simple). Headers come from pulseaudio-devel.
+LIBS += -lsailfishapp -lpulse-simple -lpulse
 
 INCLUDEPATH += $$PWD
 
