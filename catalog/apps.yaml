@@ -234,6 +234,18 @@ harbour-ownkeepass:
 
 # --- Web launchers (Type=Link shortcuts opened in the browser) ---
 
+gemini:
+  title: Gemini
+  category: Utilities
+  summary: Gemini — web launcher
+  description: Opens the Gemini in the phone's browser.
+  author: 72ka
+  homepage: https://gemini.google.com
+  build:
+    type: launcher
+    version: "1.0"
+    url: https://gemini.google.com
+
 george:
   title: George
   category: Banking
