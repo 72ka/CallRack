@@ -13,6 +13,7 @@ Page {
     property bool busy: false
     property string status: ""
     property string rpmUrl: app.rpm ? CallRack.url(page.base, app.rpm) : ""
+    property string pendingFile: ""   // downloaded file to delete once the installer closes
 
     // "" = not installed, "?" = installed (version unknown), else installed version
     property string installedVer: ""
@@ -30,6 +31,7 @@ Page {
         onReadyToInstall: {
             page.busy = false;
             page.status = qsTr("Opening the installer…");
+            page.pendingFile = localPath;
             Qt.openUrlExternally("file://" + localPath);
         }
         onFailed: {
@@ -39,7 +41,15 @@ Page {
     }
 
     Component.onCompleted: refresh()
-    onStatusChanged: if (status === PageStatus.Active) refresh()   // re-check after returning from the installer
+    onStatusChanged: {
+        if (status === PageStatus.Active) {
+            refresh();                     // re-check after returning from the installer
+            if (pendingFile !== "") {      // installer dismissed: clean up the download
+                inst.removeDownload(pendingFile);
+                pendingFile = "";
+            }
+        }
+    }
 
     SilicaFlickable {
         anchors.fill: parent

@@ -25,13 +25,20 @@ public:
     // build injects).
     Q_INVOKABLE QString installedVersion(const QString &name);
 
+    // Delete a file we downloaded (called after the installer has been dismissed).
+    // For safety it only removes files inside the Downloads directory.
+    Q_INVOKABLE void removeDownload(const QString &path);
+
 signals:
     void downloadProgress(qint64 received, qint64 total);
     void readyToInstall(const QString &localPath);
     void failed(const QString &message);
 
 private:
+    QString downloadsDir() const;
+
     QNetworkAccessManager m_nam;
+    QString m_lastPath;      // previous download, cleaned up on the next install
 };
 
 #endif

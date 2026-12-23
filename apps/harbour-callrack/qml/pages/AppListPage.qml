@@ -10,10 +10,18 @@ Page {
     property string base
     property string category
     property var apps: []
+    property string pendingFile: ""
 
     Installer {
         id: inst
-        onReadyToInstall: Qt.openUrlExternally("file://" + localPath)
+        onReadyToInstall: {
+            page.pendingFile = localPath;
+            Qt.openUrlExternally("file://" + localPath);
+        }
+    }
+
+    onStatusChanged: if (status === PageStatus.Active && pendingFile !== "") {
+        inst.removeDownload(pendingFile); pendingFile = "";
     }
 
     SilicaListView {

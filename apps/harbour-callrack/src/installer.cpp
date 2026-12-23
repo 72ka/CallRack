@@ -10,8 +10,32 @@
 
 Installer::Installer(QObject *parent) : QObject(parent) {}
 
+QString Installer::downloadsDir() const
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty())
+        dir = QDir::homePath() + QStringLiteral("/Downloads");
+    return dir;
+}
+
+void Installer::removeDownload(const QString &path)
+{
+    if (path.isEmpty())
+        return;
+    // only ever delete inside Downloads
+    const QString dir = downloadsDir();
+    if (!path.startsWith(dir + QStringLiteral("/")))
+        return;
+    QFile::remove(path);
+    if (m_lastPath == path)
+        m_lastPath.clear();
+}
+
 void Installer::installUrl(const QString &url)
 {
+    // housekeeping: drop the previous download before fetching a new one
+    removeDownload(m_lastPath);
+
     QNetworkRequest req((QUrl(url)));
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
     req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("CallRack"));
@@ -24,9 +48,7 @@ void Installer::installUrl(const QString &url)
             return;
         }
         // save into Downloads so the system installer (another process) can read it
-        QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-        if (dir.isEmpty())
-            dir = QDir::homePath() + QStringLiteral("/Downloads");
+        QString dir = downloadsDir();
         QDir().mkpath(dir);
         QString name = QUrl(url).fileName();
         if (name.isEmpty())
@@ -41,6 +63,7 @@ void Installer::installUrl(const QString &url)
         f.write(reply->readAll());
         f.close();
         reply->deleteLater();
+        m_lastPath = path;
         emit readyToInstall(path);
     });
 }
