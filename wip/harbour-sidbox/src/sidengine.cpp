@@ -18,24 +18,42 @@ static void sidbox_ar_cb(audioresource_t *, bool acquired, void *user)
 }
 
 // ---- preset patterns (16 steps) ----
+// Melodies are either public-domain classics (the kind C64 games/demos actually
+// used) or original grooves. No copyrighted SID compositions are reproduced.
+//
 // drums: 0=none 1=kick 2=snare 3=hat
 static const int DRUMS[][16] = {
     { 1,0,3,0, 2,0,3,0, 1,0,3,0, 2,0,3,0 },   // four-on-floor
-    { 1,0,0,3, 2,0,1,0, 0,3,1,0, 2,0,3,3 },   // breakbeat-ish
+    { 1,0,0,3, 2,0,1,0, 0,3,1,0, 2,0,3,3 },   // breakbeat
     { 1,3,2,3, 1,3,2,3, 1,3,2,3, 1,3,2,1 },   // busy
+    { 1,0,3,0, 2,0,3,1, 0,0,3,0, 2,0,1,3 },   // electro
+    { 1,3,1,3, 2,3,1,3, 1,3,1,3, 2,3,1,1 },   // techno
+    { 1,0,0,2, 0,0,1,0, 0,1,0,2, 0,0,1,0 },   // hip-hop
+    { 1,0,0,0, 0,0,2,0, 0,0,1,0, 2,0,0,3 },   // half-time
 };
 // bass / lead: MIDI note, 0 = rest
 static const int BASS[][16] = {
     { 36,0,0,0, 36,0,0,36, 43,0,0,0, 41,0,0,0 },
     { 36,0,36,0, 0,36,0,43, 34,0,34,0, 0,41,0,0 },
     { 29,29,0,29, 36,0,29,0, 31,31,0,31, 38,0,31,0 },
+    { 36,0,48,0, 36,0,48,0, 41,0,53,0, 43,0,55,0 },   // octave pop
+    { 36,0,38,0, 40,0,41,0, 43,0,41,0, 40,0,38,0 },   // walking
+    { 0,36,0,36, 0,36,0,36, 0,34,0,34, 0,41,0,41 },   // offbeat
+    { 48,0,55,0, 52,0,55,0, 48,0,55,0, 52,0,55,0 },   // Alberti (for the classics)
 };
 static const int LEAD[][16] = {
-    { 72,0,76,0, 79,0,76,0, 72,0,74,0, 76,0,0,0 },      // arp
-    { 76,76,77,79, 79,77,76,74, 72,72,74,76, 76,74,74,0 }, // Ode to Joy (public domain)
-    { 84,0,83,0, 81,0,79,0, 77,0,79,0, 81,0,83,0 },
+    { 72,0,76,0, 79,0,76,0, 72,0,74,0, 76,0,0,0 },         // arp (original)
+    { 76,76,77,79, 79,77,76,74, 72,72,74,76, 76,74,74,0 }, // Ode to Joy — Beethoven (PD)
+    { 84,0,83,0, 81,0,79,0, 77,0,79,0, 81,0,83,0 },        // arp 2 (original)
+    { 74,67,69,71, 72,74,67,67, 76,72,74,76, 78,79,67,0 }, // Minuet in G — Petzold/Bach (PD)
+    { 79,74,79,74, 79,83,74,0, 67,71,74,79, 79,0,0,0 },    // Eine kleine Nachtmusik — Mozart (PD)
+    { 76,75,76,75, 76,71,74,72, 69,0,72,76, 71,0,0,0 },    // Für Elise — Beethoven (PD)
+    { 69,69,76,76, 81,0,79,76, 74,72,71,69, 71,0,69,0 },   // Scarborough Fair — trad. (PD)
+    { 69,72,76,72, 69,72,76,72, 68,71,75,71, 67,71,74,71 },// minor chip arp (original)
 };
-static const int N_DRUMS = 3, N_BASS = 3, N_LEAD = 3;
+static const int N_DRUMS = int(sizeof(DRUMS) / sizeof(DRUMS[0]));
+static const int N_BASS  = int(sizeof(BASS)  / sizeof(BASS[0]));
+static const int N_LEAD  = int(sizeof(LEAD)  / sizeof(LEAD[0]));
 
 static int noteToFreqN(int midi, double clock) {
     double hz = 440.0 * qPow(2.0, (midi - 69) / 12.0);
