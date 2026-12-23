@@ -8,8 +8,12 @@ Page {
     id: searchPage
     property string searchString
 
+    // On every open/resume: clear the field, reset the filter, and be ready to
+    // type a fresh search.
     function activateFocus(){
-        searchField.selectAll()
+        searchField.text = ""
+        debounce.stop()
+        filterModel.setFilter("")
         searchField.forceActiveFocus()
     }
 
