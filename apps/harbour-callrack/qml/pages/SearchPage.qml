@@ -40,7 +40,9 @@ Page {
             id: searchField
             width: page.width
             placeholderText: qsTr("Search apps")
-            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+            // No input hints: on the keypad, ImhNoPredictiveText breaks multi-tap
+            // composition (repeated taps on a key must cycle its letters, not emit
+            // a new character). Let the field behave like any normal text field.
             onTextChanged: page.search(text)
             Component.onCompleted: forceActiveFocus()
         }

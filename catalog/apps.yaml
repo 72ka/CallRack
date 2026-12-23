@@ -37,7 +37,7 @@ harbour-callrack:
     - callrack-1.png
   build:
     type: sdk          # compiled (C++ installer) - built in the Sailfish SDK / by CI
-    version: "0.17"
+    version: "0.18"
 
 # --- Third-party apps (RPM pulled from each project's GitHub Releases) ---
 # RPM source is defined in external-sources.yaml; no "build" section here.
@@ -94,6 +94,41 @@ tasktemplar:
   author: IsaakRichards
   homepage: https://github.com/IsaakRichards/TaskTemplar
   apk_repo: IsaakRichards/TaskTemplar
+  apk_asset: "*.apk"
+
+aisletunes:
+  title: AisleTunes
+  category: Multimedia
+  summary: One-button Walmart & Sam's Club Radio
+  description: >
+    Plays Walmart and Sam's Club in-store radio, live, with one button.
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/AisleTunes
+  apk_repo: IsaakRichards/AisleTunes
+  apk_asset: "*.apk"
+
+instaban:
+  title: InstaBan
+  category: Internet
+  summary: Instagram Direct messages only — no feed, reels or profiles
+  description: >
+    A locked-down shell around Instagram that allows only Direct messages and
+    notifications — no feed, stories, reels, explore or profile browsing.
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/InstaBan
+  apk_repo: IsaakRichards/InstaBan
+  apk_asset: "*.apk"
+
+sheetstation:
+  title: SheetStation
+  category: Utilities
+  summary: Share files between devices using a Google Sheet as the server
+  description: >
+    Shares files directly between devices with a Google Sheet as the only
+    server. (Android build.)
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/SheetStation
+  apk_repo: IsaakRichards/SheetStation
   apk_asset: "*.apk"
 
 harbour-sailbible:
