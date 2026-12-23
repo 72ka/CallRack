@@ -18,6 +18,37 @@ void AppListFilterModel::sortModel()
     sort(0, Qt::AscendingOrder);
 }
 
+QString AppListFilterModel::fold(const QString &s)
+{
+    // Decompose, drop combining marks (á -> a), then lowercase.
+    const QString d = s.normalized(QString::NormalizationForm_D);
+    QString out;
+    out.reserve(d.size());
+    for (const QChar c : d) {
+        const QChar::Category cat = c.category();
+        if (cat == QChar::Mark_NonSpacing || cat == QChar::Mark_SpacingCombining
+            || cat == QChar::Mark_Enclosing)
+            continue;
+        out.append(c);
+    }
+    return out.toLower();
+}
+
+void AppListFilterModel::setFilter(const QString &text)
+{
+    m_needle = fold(text.trimmed());
+    invalidateFilter();
+}
+
+bool AppListFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
+{
+    if (m_needle.isEmpty())
+        return true;
+    const QModelIndex idx = sourceModel()->index(sourceRow, 0, sourceParent);
+    const QString name = sourceModel()->data(idx, FDRName).toString();
+    return fold(name).contains(m_needle);
+}
+
 
 void AppListFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
 {

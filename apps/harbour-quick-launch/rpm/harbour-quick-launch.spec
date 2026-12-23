@@ -9,7 +9,7 @@ Name:       harbour-quick-launch
 # << macros
 
 Summary:    Quick Launch Applications
-Version:    1.2
+Version:    1.3
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3

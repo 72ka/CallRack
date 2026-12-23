@@ -27,7 +27,7 @@ Page {
     Timer {
         id: debounce
         interval: 550
-        onTriggered: filterModel.setFilterFixedString(searchField.text)
+        onTriggered: filterModel.setFilter(searchField.text)
     }
 
     onStatusChanged: {

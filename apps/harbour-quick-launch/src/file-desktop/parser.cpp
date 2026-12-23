@@ -7,6 +7,7 @@
 #include <iostream>
 #include <QTranslator>
 #include <QLocale>
+#include <QTranslator>
 #include <QDebug>
 
 #include "parser.h"
@@ -201,6 +202,31 @@ namespace FileDesktop{
         name = xdgStringEscape(getLocalizedKey("Name", entryMap, loc));
         if (name.isNull())
             return false;
+
+        // Sailfish/Jolla apps don't localize via Name[xx]; they point to a
+        // translation catalog + message id (X-Nemo-Translation-* or the older
+        // X-MeeGo-Translation-*). Honor it so the list shows e.g. "Hodiny"
+        // instead of "Clock". Falls back to the name above on any miss.
+        {
+            auto val = [&](const QString &k) -> QString {
+                auto it = entryMap.find(k);
+                return it != entryMap.end() ? it->second : QString();
+            };
+            QString catalog = val("X-Nemo-Translation-Catalog");
+            QString key     = val("X-Nemo-Translation-Key-Name");
+            if (catalog.isEmpty()) catalog = val("X-MeeGo-Translation-Catalog");
+            if (key.isEmpty())     key     = val("X-MeeGo-Translation-Translation");
+            if (!catalog.isEmpty() && !key.isEmpty()) {
+                QTranslator tr;
+                const QString dir = QStringLiteral("/usr/share/translations");
+                if (tr.load(loc, catalog, QStringLiteral("-"), dir)
+                    || tr.load(loc, catalog, QStringLiteral("_"), dir)) {
+                    const QString t = tr.translate(nullptr, key.toUtf8().constData());
+                    if (!t.isEmpty())
+                        name = t;
+                }
+            }
+        }
 
         // Try to get the exec key, skip if not existant
         if ((entryIterator = entryMap.find("Exec")) != entryMap.end())
