@@ -84,6 +84,36 @@ harbour-tasks8020:
 
 # --- Third-party native apps (RPM from GitHub Releases) ---
 
+harbour-coachman:
+  title: Coachman
+  category: Car
+  summary: Android Auto projection for Sailfish
+  description: >
+    Projects Android Auto to the phone over USB. Installs a system service
+    (coachman-usbd) during install — no root needed. Advanced/experimental.
+  requires:
+    - libpulse, OpenSSL 3, systemd (usually present)
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/Coachman
+
+harbour-sailchess8020:
+  title: SailChess
+  category: Games
+  summary: Chess against the computer, full-width board
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/SailChess8020
+
+harbour-harmonarium:
+  title: Harmonarium
+  category: Reading
+  summary: EPUB reader with a Google Sheets reading tracker
+  description: >
+    EPUB reader and reading tracker synced through Google Sheets.
+  requires:
+    - qtmozembed / Sailfish webview (usually present)
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/Harmonarium
+
 skald:
   title: Skald
   category: Multimedia

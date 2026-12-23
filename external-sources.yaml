@@ -48,6 +48,15 @@ sources:
   - name: skald
     repo: MorganOnBass/Skald
     asset: "*aarch64.rpm"
+  - name: harbour-coachman
+    repo: IsaakRichards/Coachman
+    asset: "*aarch64.rpm"
+  - name: harbour-sailchess8020
+    repo: IsaakRichards/SailChess8020
+    asset: "*.rpm"
+  - name: harbour-harmonarium
+    repo: IsaakRichards/Harmonarium
+    asset: "*aarch64.rpm"
 
   # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass
