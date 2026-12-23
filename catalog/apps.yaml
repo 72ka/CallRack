@@ -225,14 +225,28 @@ harbour-fire:
   author: Slava Monich
   homepage: https://github.com/monich/harbour-fire
 
-callback-lights-helper:
+callback-lights:
   title: Callback Lights
   category: System
-  summary: Control the 5 Callback LEDs (calls, SMS, charging) per app
+  summary: Choose what the 5 Callback lights do, per app
   description: >
     Choose what the five Commodore Callback 8020 lights do — for calls, SMS,
-    charging and more. Installs a small system helper (no root needed). Pairs
-    with the "Lights" Android app.
+    charging and more, per app. No root needed. This is the Android app;
+    it needs the "Callback Lights (helper)" service, also in CallRack.
+  requires:
+    - callback-lights-helper (install it too)
+  author: hozemigel
+  homepage: https://github.com/hozemigel/callback-lights
+  apk_repo: hozemigel/callback-lights
+  apk_asset: "*.apk"
+
+callback-lights-helper:
+  title: Callback Lights (helper)
+  category: System
+  summary: Backend service for Callback Lights (no root needed)
+  description: >
+    The system helper that lets "Callback Lights" drive the five LEDs without
+    root. Install this together with the Callback Lights app.
   author: hozemigel
   homepage: https://github.com/hozemigel/callback-lights
 
