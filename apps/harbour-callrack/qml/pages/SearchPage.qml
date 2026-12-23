@@ -16,7 +16,7 @@ Page {
     }
 
     // AND over whitespace-separated terms; case-insensitive substring match.
-    function search(q) {
+    function doSearch(q) {
         q = (q || "").trim().toLowerCase();
         if (q === "") { page.results = []; return; }
         var terms = q.split(/\s+/);
@@ -31,21 +31,40 @@ Page {
         page.results = out;
     }
 
-    SilicaListView {
-        id: list
-        anchors.fill: parent
-        model: page.results
+    // Debounce: wait until typing settles before filtering. On a hardware keypad
+    // each multi-tap (e.g. "2" ×3 = "c") must cycle within the IME timeout;
+    // filtering on every keystroke would relayout the view and commit the
+    // half-typed letter early, so the next tap started a new character.
+    Timer {
+        id: debounce
+        interval: 550
+        onTriggered: page.doSearch(searchField.text)
+    }
 
-        header: SearchField {
+    function focusField() { searchField.forceActiveFocus() }
+    Component.onCompleted: focusField()
+    onStatusChanged: if (status === PageStatus.Active) focusField()
+
+    // The search field lives OUTSIDE the list, so recomputing results never
+    // relayouts or steals focus from it (that was the other half of the bug).
+    Column {
+        id: top
+        width: page.width
+        z: 1
+        PageHeader { title: qsTr("Search") }
+        SearchField {
             id: searchField
             width: page.width
             placeholderText: qsTr("Search apps")
-            // No input hints: on the keypad, ImhNoPredictiveText breaks multi-tap
-            // composition (repeated taps on a key must cycle its letters, not emit
-            // a new character). Let the field behave like any normal text field.
-            onTextChanged: page.search(text)
-            Component.onCompleted: forceActiveFocus()
+            onTextChanged: debounce.restart()
         }
+    }
+
+    SilicaListView {
+        id: list
+        anchors { top: top.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        clip: true
+        model: page.results
 
         delegate: ListItem {
             width: ListView.view.width

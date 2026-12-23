@@ -20,6 +20,16 @@ Page {
         onTriggered: activateFocus()
     }
 
+    // Debounce the filter: wait until typing settles. On a hardware keypad each
+    // multi-tap (e.g. "2" ×3 = "c") must cycle within the IME timeout; filtering
+    // on every keystroke relayouts the list and commits the half-typed letter
+    // early, so the next tap started a new character instead of cycling.
+    Timer {
+        id: debounce
+        interval: 550
+        onTriggered: filterModel.setFilterFixedString(searchField.text)
+    }
+
     onStatusChanged: {
         if (status === PageStatus.Active){
             activateFocus()
@@ -53,8 +63,27 @@ Page {
 
     }
 
-    SilicaFlickable {
-        anchors.fill: parent
+    // The search field lives OUTSIDE the list, so re-filtering never relayouts
+    // or steals focus from it (the other half of the multi-tap bug).
+    Column {
+        id: top
+        width: searchPage.width
+        z: 1
+
+        SearchField {
+            id: searchField
+            width: parent.width
+            focus: true
+            placeholderText: qsTr("Search")
+            onTextChanged: debounce.restart()
+        }
+    }
+
+    SilicaListView {
+        id: view
+
+        anchors { top: top.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        clip: true
 
         PullDownMenu {
             MenuItem {
@@ -63,110 +92,74 @@ Page {
             }
         }
 
-        Column {
-            id: headerContainer
+        model: AppListFilterModel {
+            id: filterModel
 
-            width: searchPage.width
-
-            SearchField {
-                id: searchField
-                width: parent.width
-                focus: true
-
-               onTextChanged: {
-                   if (!searchField.activeFocus){
-                       searchField.forceActiveFocus()
-                   }
-
-                   filterModel.setFilterFixedString(text)
-               }
+            sourceModel: AppListModel{
+                id: appDb
             }
         }
 
-        SilicaListView {
-            id: view
+        currentIndex: -1
 
-            anchors.fill: parent
+        delegate: ListItem {
+            id: delegate
 
-            model: AppListFilterModel {
-                id: filterModel
+            width: parent.width
+            contentHeight: Theme.itemSizeLarge
 
-                sourceModel: AppListModel{
-                    id: appDb
-                }
+            onClicked: function (){
+                launcher.launchApplication()
+                __silica_applicationwindow_instance.deactivate()
+                timeout.restart()
             }
 
-            currentIndex: -1
-
-            header: Item {
-                id: header
-                width: headerContainer.width
-                height: headerContainer.height
-                Component.onCompleted: headerContainer.parent = header
+            LauncherItem {
+                id: launcher
+                filePath: path
             }
 
-            delegate: ListItem {
-                id: delegate
+            Row {
+                width: parent.width - 2 * x
+                x: Theme.horizontalPageMargin
+                height: parent.height
+                anchors.verticalCenter: parent.verticalCenter
+                Image {
+                    id: appIcon
 
-                width: parent.width
-                contentHeight: Theme.itemSizeLarge
-
-                onClicked: function (){
-                    // filterModel.execute(appId);
-                    launcher.launchApplication()
-                    __silica_applicationwindow_instance.deactivate()
-                    timeout.restart()
-                    // timeout.start()
-                    // activateFocus()
-                    // pageStack.push(Qt.resolvedUrl("LaunchPage.qml"), { appIcon: icon, appName: name})
-                }
-
-                LauncherItem {
-                    id: launcher
-                    filePath: path
-                }
-
-                Row {
-                    width: parent.width - 2 * x
-                    x: Theme.horizontalPageMargin
-                    height: parent.height
+                    height: parent.height - 2 * Theme.paddingSmall
+                    width: parent.height - 2 * Theme.paddingSmall
                     anchors.verticalCenter: parent.verticalCenter
-                    Image {
-                        id: appIcon
 
-                        height: parent.height - 2 * Theme.paddingSmall
-                        width: parent.height - 2 * Theme.paddingSmall
-                        anchors.verticalCenter: parent.verticalCenter
+                    source: icon
+                }
+                Item {
+                    id: spacer
 
-                        source: icon
-                    }
-                    Item {
-                        id: spacer
+                    width:Theme.paddingMedium
+                    height:1
 
-                        width:Theme.paddingMedium
-                        height:1
+                }
+                Column{
+                    id: data
 
-                    }
-                    Column{
-                        id: data
+                    width: parent.width - appIcon.width
 
-                        width: parent.width - appIcon.width
+                    anchors.verticalCenter: appIcon.verticalCenter
 
-                        anchors.verticalCenter: appIcon.verticalCenter
-
-                        Label{
-                            id: text
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: name
-                            color: pressed ? Theme.secondaryHighlightColor:Theme.highlightColor
-                            font.pixelSize: Theme.fontSizeMedium
-                        }
+                    Label{
+                        id: text
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: name
+                        color: pressed ? Theme.secondaryHighlightColor:Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeMedium
                     }
                 }
             }
         }
+
+        VerticalScrollDecorator {}
     }
 
 }
-

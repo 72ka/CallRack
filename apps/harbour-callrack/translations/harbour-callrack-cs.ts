@@ -62,6 +62,10 @@
 <context>
     <name>SearchPage</name>
     <message>
+        <source>Search</source>
+        <translation>Hledat</translation>
+    </message>
+    <message>
         <source>Search apps</source>
         <translation>Hledat aplikace</translation>
     </message>
