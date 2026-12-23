@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="pl" sourcelanguage="en">
+<context>
+    <name>CategoriesPage</name>
+    <message>
+        <source>About</source>
+        <translation>O aplikacji</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Odśwież</translation>
+    </message>
+    <message>
+        <source>Community app store for the Commodore Callback.</source>
+        <translation>Społecznościowy sklep z aplikacjami dla Commodore Callback.</translation>
+    </message>
+    <message>
+        <source>Updates available: %1</source>
+        <translation>Dostępne aktualizacje: %1</translation>
+    </message>
+    <message>
+        <source>Updates (%1)</source>
+        <translation>Aktualizacje (%1)</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Sprawdź aktualizacje</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Szukaj</translation>
+    </message>
+    <message>
+        <source>Update CallRack to version %1</source>
+        <translation>Zaktualizuj CallRack do wersji %1</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Błąd połączenia</translation>
+    </message>
+    <message>
+        <source>Empty catalog</source>
+        <translation>Pusty katalog</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatesPage</name>
+    <message>
+        <source>Updates</source>
+        <translation>Aktualizacje</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualizuj</translation>
+    </message>
+    <message>
+        <source>Everything is up to date</source>
+        <translation>Wszystko jest aktualne</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <source>Search</source>
+        <translation>Szukaj</translation>
+    </message>
+    <message>
+        <source>Search apps</source>
+        <translation>Szukaj aplikacji</translation>
+    </message>
+    <message>
+        <source>Type a name, keyword, category or author</source>
+        <translation>Wpisz nazwę, słowo kluczowe, kategorię lub autora</translation>
+    </message>
+</context>
+<context>
+    <name>AppListPage</name>
+    <message>
+        <source>Install</source>
+        <translation>Zainstaluj</translation>
+    </message>
+</context>
+<context>
+    <name>AppPage</name>
+    <message>
+        <source>Downloading…</source>
+        <translation>Pobieranie…</translation>
+    </message>
+    <message>
+        <source>Opening the installer…</source>
+        <translation>Otwieranie instalatora…</translation>
+    </message>
+    <message>
+        <source>After the download, confirm the installation in the system dialog. It requires “untrusted software” enabled in Settings. To remove an app, long-press it on the home screen.</source>
+        <translation>Po pobraniu potwierdź instalację w oknie systemowym. Wymaga włączonego „niezaufanego oprogramowania” w Ustawieniach. Aby usunąć aplikację, przytrzymaj ją na ekranie głównym.</translation>
+    </message>
+    <message>
+        <source>Version </source>
+        <translation>Wersja </translation>
+    </message>
+    <message>
+        <source>Author: </source>
+        <translation>Autor: </translation>
+    </message>
+    <message>
+        <source>Requires: </source>
+        <translation>Wymaga: </translation>
+    </message>
+    <message>
+        <source>Android app (App Support)</source>
+        <translation>Aplikacja Android (App Support)</translation>
+    </message>
+    <message>
+        <source>Sailfish app</source>
+        <translation>Aplikacja Sailfish</translation>
+    </message>
+    <message>
+        <source>Installed: </source>
+        <translation>Zainstalowano: </translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Instalowanie…</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Zainstaluj</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Zainstalowano</translation>
+    </message>
+    <message>
+        <source>Installed, but I can't tell its version — tap Install to be sure you have the latest.</source>
+        <translation>Zainstalowano, ale nie znam wersji — dotknij Zainstaluj, aby mieć pewność, że masz najnowszą.</translation>
+    </message>
+    <message>
+        <source>Updating…</source>
+        <translation>Aktualizowanie…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualizuj</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>Usuwanie…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gotowe</translation>
+    </message>
+    <message>
+        <source>Error: </source>
+        <translation>Błąd: </translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Opis</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>O aplikacji</translation>
+    </message>
+    <message>
+        <source>CallRack is a homebrew app repository for the Commodore Callback 8020 (Sailfish OS) — a store client that browses the catalog and installs apps with one tap.</source>
+        <translation>CallRack to amatorskie repozytorium aplikacji dla Commodore Callback 8020 (Sailfish OS) — klient sklepu, który przegląda katalog i instaluje aplikacje jednym dotknięciem.</translation>
+    </message>
+    <message>
+        <source>Disclaimer</source>
+        <translation>Zastrzeżenie</translation>
+    </message>
+    <message>
+        <source>Installing anything from here is at your own risk! These are unofficial apps, not reviewed or endorsed by Commodore or Jolla. The author takes no responsibility for anything.</source>
+        <translation>Instalacja czegokolwiek stąd odbywa się na własne ryzyko! To nieoficjalne aplikacje, niesprawdzone ani niezatwierdzone przez Commodore ani Jolla. Autor nie ponosi żadnej odpowiedzialności.</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <source>YouTube channel:</source>
+        <translation>Kanał YouTube:</translation>
+    </message>
+    <message>
+        <source>Plans</source>
+        <translation>Plany</translation>
+    </message>
+    <message>
+        <source>Apps from all creators will be added here over time.</source>
+        <translation>Z czasem będą tu dodawane aplikacje wszystkich twórców.</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Wesprzyj</translation>
+    </message>
+    <message>
+        <source>Donate via PayPal</source>
+        <translation>Wpłać przez PayPal</translation>
+    </message>
+</context>
+</TS>

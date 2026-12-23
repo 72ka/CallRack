@@ -9,7 +9,8 @@ QT += network
 # SailfishApp::main() installs the translator for harbour-callrack-<lang>.qm.
 TRANSLATIONS += \
     translations/harbour-callrack-cs.ts \
-    translations/harbour-callrack-de.ts
+    translations/harbour-callrack-de.ts \
+    translations/harbour-callrack-pl.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
@@ -30,6 +31,7 @@ DISTFILES += \
     rpm/harbour-callrack.spec \
     harbour-callrack.desktop \
     translations/harbour-callrack-cs.ts \
-    translations/harbour-callrack-de.ts
+    translations/harbour-callrack-de.ts \
+    translations/harbour-callrack-pl.ts
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
