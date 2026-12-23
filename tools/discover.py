@@ -62,6 +62,29 @@ def pick_rpm(assets):
     return rpms[0] if rpms else None
 
 
+def write_markdown(path, cands):
+    """Issue body: a stable marker + a table of candidates (empty-safe)."""
+    out = ["<!-- callrack-discover -->", ""]
+    if not cands:
+        out.append("No new Commodore Callback apps were found in the latest run.")
+    else:
+        out.append("These Commodore Callback apps ship an RPM release on GitHub and "
+                   "are **not in the feed yet**. Review each and, for the ones you "
+                   "want, add an entry to `external-sources.yaml` + `catalog/apps.yaml`.")
+        out.append("")
+        out.append("| Repo | Asset | Version | Lang | Description |")
+        out.append("|---|---|---|---|---|")
+        for c in cands:
+            desc = (c.get("description") or "").replace("|", "\\|").replace("\n", " ")
+            out.append("| [%s](https://github.com/%s) | `%s` | %s | %s | %s |" % (
+                c["repo"], c["repo"], c["asset"], c.get("version", ""),
+                c.get("language", ""), desc[:120]))
+    out += ["", "_Opened/updated automatically by the daily discovery job. "
+            "Adding apps is a manual review step (supply-chain safety)._"]
+    with open(path, "w") as fh:
+        fh.write("\n".join(out) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "public", "discovered.json"))
@@ -108,6 +131,7 @@ def main():
     with open(args.out, "w") as fh:
         json.dump({"generated": int(time.time()), "candidates": cands}, fh,
                   ensure_ascii=False, indent=2)
+    write_markdown(os.path.splitext(args.out)[0] + ".md", cands)
     print("discovered %d candidate(s) (not in the feed yet):" % len(cands))
     for c in cands:
         print("  %-40s %s  [%s]" % (c["repo"], c["asset"], c["language"]))

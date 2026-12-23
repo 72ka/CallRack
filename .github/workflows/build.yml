@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -130,6 +131,27 @@ jobs:
         run: python3 tools/discover.py --out build/public/discovered.json || true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Surface the candidates as a single, reused GitHub issue (notification),
+      # not a new issue each day. Only on scheduled/manual runs so ordinary pushes
+      # don't keep editing it. Adding apps stays a manual review step.
+      - name: Open/update the discovery issue
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MD=build/public/discovered.md
+          [ -f "$MD" ] || exit 0
+          COUNT=$(python3 -c "import json;print(len(json.load(open('build/public/discovered.json')).get('candidates',[])))")
+          if [ "$COUNT" -eq 0 ]; then echo "no candidates; leaving the issue alone"; exit 0; fi
+          TITLE="CallRack: new Callback apps discovered"
+          NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" \
+                --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -n1)
+          if [ -n "$NUM" ]; then
+            gh issue edit "$NUM" --title "$TITLE" --body-file "$MD" && echo "updated issue #$NUM"
+          else
+            gh issue create --title "$TITLE" --body-file "$MD"
+          fi
 
       - uses: actions/upload-pages-artifact@v3
         with:
