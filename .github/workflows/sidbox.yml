@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   SFOS_RELEASE: "5.2.0.15"
@@ -44,19 +44,12 @@ jobs:
             '
           echo "=== built ==="; ls -l out/
 
+      # SIDbox is a separate app, not part of CallRack, so its RPM is published
+      # only as a build artifact of this run (download it from the Actions page),
+      # never as a Release of the CallRack repo. The repo's Releases stay for
+      # CallRack itself.
       - uses: actions/upload-artifact@v4
         with:
           name: sidbox-rpm
           path: out/*.rpm
           if-no-files-found: warn
-
-      - name: Publish RPM to a GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: sidbox
-          name: SIDbox (dev build)
-          body: "Latest SIDbox aarch64 RPM. Install manually (untrusted software enabled)."
-          files: out/*.rpm
-          fail_on_unmatched_files: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
