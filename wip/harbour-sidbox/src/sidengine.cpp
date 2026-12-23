@@ -2,28 +2,13 @@
 
 #include <QAudioOutput>
 #include <QAudioFormat>
+#include <QAudioDeviceInfo>
+#include <QTimer>
 #include <QtMath>
+#include <QDebug>
 #include <cstring>
 
 using namespace reSID;
-
-// ---- audio stream: QAudioOutput pulls PCM from here ----
-class SidStream : public QIODevice
-{
-public:
-    explicit SidStream(SidEngine *e) : m_eng(e) { open(QIODevice::ReadOnly); }
-    qint64 readData(char *data, qint64 maxlen) override {
-        int frames = int(maxlen / 2);
-        if (frames <= 0) return 0;
-        m_eng->render(reinterpret_cast<short *>(data), frames);
-        return qint64(frames) * 2;
-    }
-    qint64 writeData(const char *, qint64) override { return 0; }
-    qint64 bytesAvailable() const override { return 0x7fffffff; }
-    bool isSequential() const override { return true; }
-private:
-    SidEngine *m_eng;
-};
 
 // ---- preset patterns (16 steps) ----
 // drums: 0=none 1=kick 2=snare 3=hat
@@ -73,30 +58,78 @@ void SidEngine::recomputeTiming()
 void SidEngine::start()
 {
     if (m_playing) return;
-    if (!m_audio) {
-        QAudioFormat fmt;
-        fmt.setSampleRate(m_rate);
-        fmt.setChannelCount(1);
-        fmt.setSampleSize(16);
-        fmt.setCodec("audio/pcm");
-        fmt.setByteOrder(QAudioFormat::LittleEndian);
-        fmt.setSampleType(QAudioFormat::SignedInt);
-        m_audio = new QAudioOutput(fmt, this);
-        m_stream = new SidStream(this);
+
+    QAudioFormat fmt;
+    fmt.setSampleRate(m_rate);
+    fmt.setChannelCount(1);
+    fmt.setSampleSize(16);
+    fmt.setCodec("audio/pcm");
+    fmt.setByteOrder(QAudioFormat::LittleEndian);
+    fmt.setSampleType(QAudioFormat::SignedInt);
+
+    const QAudioDeviceInfo dev = QAudioDeviceInfo::defaultOutputDevice();
+    qWarning() << "SIDbox: outputs=" << QAudioDeviceInfo::availableDevices(QAudio::AudioOutput).size()
+               << "default=" << dev.deviceName()
+               << "formatSupported=" << dev.isFormatSupported(fmt);
+    if (dev.isNull())
+        qWarning() << "SIDbox: NO audio output backend (QtMultimedia audio plugin missing?)";
+    if (!dev.isFormatSupported(fmt)) {
+        const QAudioFormat near = dev.nearestFormat(fmt);
+        qWarning() << "SIDbox: nearestFormat rate=" << near.sampleRate()
+                   << "ch=" << near.channelCount() << "bits=" << near.sampleSize()
+                   << "type=" << near.sampleType();
     }
+
+    // (re)create the output each start so a changed default device is picked up
+    if (m_audio) { m_audio->stop(); m_audio->deleteLater(); m_audio = nullptr; }
+    m_audio = new QAudioOutput(fmt, this);
+    connect(m_audio, &QAudioOutput::stateChanged, this, [this](QAudio::State s) {
+        qWarning() << "SIDbox: audio state=" << s << "error=" << m_audio->error();
+    });
+
     m_sid.reset();
     m_sid.write(24, 0x0f);
     m_step = -1;
     m_samplesLeft = 0;
     m_gatedOff = false;
-    m_audio->start(m_stream);
+
+    // Push mode: QAudioOutput gives us a device to write to, and a timer tops it
+    // up while there is room. (Pull mode / QIODevice::readData is unreliable on
+    // the Sailfish gstreamer backend.)
+    m_out = m_audio->start();
+    qWarning() << "SIDbox: started, bufferSize=" << m_audio->bufferSize()
+               << "periodSize=" << m_audio->periodSize()
+               << "state=" << m_audio->state() << "error=" << m_audio->error();
+    if (!m_pump) {
+        m_pump = new QTimer(this);
+        m_pump->setInterval(15);
+        connect(m_pump, &QTimer::timeout, this, &SidEngine::pump);
+    }
+    m_pump->start();
+    pump();   // prime the buffer immediately
+
     m_playing = true;
     emit playingChanged();
 }
 
+void SidEngine::pump()
+{
+    if (!m_audio || !m_out)
+        return;
+    int freeBytes = m_audio->bytesFree();
+    if (freeBytes < 2)
+        return;
+    freeBytes &= ~1;                       // whole 16-bit frames
+    QByteArray buf(freeBytes, Qt::Uninitialized);
+    render(reinterpret_cast<short *>(buf.data()), freeBytes / 2);
+    m_out->write(buf.constData(), buf.size());
+}
+
 void SidEngine::stop()
 {
+    if (m_pump) m_pump->stop();
     if (m_audio) m_audio->stop();
+    m_out = nullptr;
     for (int v = 0; v < 3; ++v) silence(v);
     if (m_playing) { m_playing = false; emit playingChanged(); }
 }
