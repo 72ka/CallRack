@@ -20,7 +20,7 @@ Page {
         anchors.fill: parent
         model: page.apps
 
-        header: PageHeader { title: page.category }
+        header: PageHeader { title: qsTranslate("Categories", page.category) }
 
         delegate: ListItem {
             width: ListView.view.width

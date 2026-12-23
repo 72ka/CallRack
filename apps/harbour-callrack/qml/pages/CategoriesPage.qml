@@ -134,7 +134,7 @@ Page {
                     left: parent.left; leftMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                text: model.category
+                text: qsTranslate("Categories", model.category)
                 color: highlighted ? Theme.highlightColor : Theme.primaryColor
             }
             Label {

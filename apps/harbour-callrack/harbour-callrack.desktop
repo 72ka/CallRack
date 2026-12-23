@@ -1,5 +1,5 @@
 [Desktop Entry]
-X-CallRack-Version=0.22
+X-CallRack-Version=0.23
 Type=Application
 X-Nemo-Application-Type=silica-qt5
 Exec=harbour-callrack

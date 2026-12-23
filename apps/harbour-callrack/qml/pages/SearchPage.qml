@@ -102,7 +102,8 @@ Page {
                 }
                 Label {
                     width: parent.width; truncationMode: TruncationMode.Fade
-                    text: (modelData.category || "") + (modelData.summary ? "  ·  " + modelData.summary : "")
+                    text: (modelData.category ? qsTranslate("Categories", modelData.category) : "")
+                          + (modelData.summary ? "  ·  " + modelData.summary : "")
                     color: Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeExtraSmall
                 }
