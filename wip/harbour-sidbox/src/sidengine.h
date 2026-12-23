@@ -2,6 +2,7 @@
 #define SIDENGINE_H
 
 #include <QObject>
+#include <QString>
 #include <QMutex>
 #include <atomic>
 #include <thread>
@@ -9,10 +10,12 @@
 
 struct pa_simple;   // PulseAudio simple API (opaque)
 
-// Live 3-voice SID groove box: voice 1 = drums, voice 2 = bass, voice 3 = lead.
-// reSID generates the audio; a simple 16-step sequencer writes SID registers in
-// real time. A dedicated audio thread renders PCM and writes it to PulseAudio
-// (libpulse-simple); m_lock guards the SID + sequencer state shared with the GUI.
+// Live SID dance/trance groove box. Voice 1 = drums, voice 2 = bass (plays the
+// root of the current chord), voice 3 = lead (arpeggiates the current chord).
+// Three chords (keys 4/5/6) form a chord set; the D-pad cycles chord sets.
+// reSID generates the audio; a 16-step sequencer writes SID registers in real
+// time. A dedicated audio thread renders PCM to PulseAudio (libpulse-simple);
+// m_lock guards the SID + sequencer state shared with the GUI.
 class SidEngine : public QObject
 {
     Q_OBJECT
@@ -24,7 +27,10 @@ class SidEngine : public QObject
     Q_PROPERTY(bool lead READ lead NOTIFY tracksChanged)
     Q_PROPERTY(int drumPattern READ drumPattern NOTIFY patternsChanged)
     Q_PROPERTY(int bassPattern READ bassPattern NOTIFY patternsChanged)
-    Q_PROPERTY(int leadPattern READ leadPattern NOTIFY patternsChanged)
+    Q_PROPERTY(int chord READ chord NOTIFY chordChanged)             // active chord 0..2
+    Q_PROPERTY(int chordSet READ chordSet NOTIFY chordChanged)
+    Q_PROPERTY(QString chordSetName READ chordSetName NOTIFY chordChanged)
+    Q_PROPERTY(QString chordNames READ chordNames NOTIFY chordChanged) // "Am  F  G"
 public:
     explicit SidEngine(QObject *parent = nullptr);
     ~SidEngine();
@@ -37,14 +43,19 @@ public:
     bool lead() const { return m_active[2]; }
     int drumPattern() const { return m_pat[0]; }
     int bassPattern() const { return m_pat[1]; }
-    int leadPattern() const { return m_pat[2]; }
+    int chord() const { return m_chord; }
+    int chordSet() const { return m_chordSet; }
+    QString chordSetName() const;
+    QString chordNames() const;
 
     Q_INVOKABLE void start();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void toggleTrack(int t);    // 0=drums 1=bass 2=lead
-    Q_INVOKABLE void cyclePattern(int t);
+    Q_INVOKABLE void cyclePattern(int t);   // 0=drums 1=bass
     Q_INVOKABLE void changeBpm(int delta);
     Q_INVOKABLE void panic();
+    Q_INVOKABLE void setChord(int i);       // 0..2 (keys 4/5/6)
+    Q_INVOKABLE void cycleChordSet(int dir);// D-pad left/right (-1/+1)
 
     // called by the audio stream (GUI thread)
     void render(short *out, int frames);
@@ -58,6 +69,7 @@ signals:
     void stepChanged();
     void tracksChanged();
     void patternsChanged();
+    void chordChanged();
 
 private:
     void recomputeTiming();
@@ -88,7 +100,10 @@ private:
     bool m_gatedOff = false;
     bool m_playing = false;
     bool m_active[3] = { true, true, true };
-    int m_pat[3] = { 0, 0, 0 };
+    int m_pat[2] = { 0, 0 };     // [0]=drum pattern, [1]=bass pattern
+    int m_chord = 0;             // active chord in the set (0..2)
+    int m_chordSet = 0;          // which chord set
+    int m_arpPos = 0;            // lead arpeggio position
 };
 
 #endif // SIDENGINE_H

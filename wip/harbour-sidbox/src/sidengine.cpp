@@ -17,43 +17,41 @@ static void sidbox_ar_cb(audioresource_t *, bool acquired, void *user)
     static_cast<SidEngine *>(user)->handleResource(acquired);
 }
 
-// ---- preset patterns (16 steps) ----
-// Melodies are either public-domain classics (the kind C64 games/demos actually
-// used) or original grooves. No copyrighted SID compositions are reproduced.
-//
-// drums: 0=none 1=kick 2=snare 3=hat
+// ---- preset patterns (16 steps), dance/trance. All original. ----
+// drums: 0=none 1=kick 2=snare/clap 3=hat
 static const int DRUMS[][16] = {
     { 1,0,3,0, 2,0,3,0, 1,0,3,0, 2,0,3,0 },   // four-on-floor
-    { 1,0,0,3, 2,0,1,0, 0,3,1,0, 2,0,3,3 },   // breakbeat
-    { 1,3,2,3, 1,3,2,3, 1,3,2,3, 1,3,2,1 },   // busy
-    { 1,0,3,0, 2,0,3,1, 0,0,3,0, 2,0,1,3 },   // electro
-    { 1,3,1,3, 2,3,1,3, 1,3,1,3, 2,3,1,1 },   // techno
-    { 1,0,0,2, 0,0,1,0, 0,1,0,2, 0,0,1,0 },   // hip-hop
-    { 1,0,0,0, 0,0,2,0, 0,0,1,0, 2,0,0,3 },   // half-time
+    { 1,3,3,3, 2,3,3,3, 1,3,3,3, 2,3,3,3 },   // trance (rolling hats)
+    { 1,0,3,0, 1,0,3,0, 1,0,3,0, 1,2,3,3 },   // house
+    { 1,3,2,3, 1,3,2,3, 1,3,2,3, 1,3,2,1 },   // hard/driving
+    { 1,0,0,0, 2,0,0,0, 1,0,0,0, 2,0,3,3 },   // breakdown (sparse)
 };
-// bass / lead: MIDI note, 0 = rest
+// bass rhythm (plays the current chord's root): 0=rest 1=root 2=root+octave
 static const int BASS[][16] = {
-    { 36,0,0,0, 36,0,0,36, 43,0,0,0, 41,0,0,0 },
-    { 36,0,36,0, 0,36,0,43, 34,0,34,0, 0,41,0,0 },
-    { 29,29,0,29, 36,0,29,0, 31,31,0,31, 38,0,31,0 },
-    { 36,0,48,0, 36,0,48,0, 41,0,53,0, 43,0,55,0 },   // octave pop
-    { 36,0,38,0, 40,0,41,0, 43,0,41,0, 40,0,38,0 },   // walking
-    { 0,36,0,36, 0,36,0,36, 0,34,0,34, 0,41,0,41 },   // offbeat
-    { 48,0,55,0, 52,0,55,0, 48,0,55,0, 52,0,55,0 },   // Alberti (for the classics)
-};
-static const int LEAD[][16] = {
-    { 72,0,76,0, 79,0,76,0, 72,0,74,0, 76,0,0,0 },         // arp (original)
-    { 76,76,77,79, 79,77,76,74, 72,72,74,76, 76,74,74,0 }, // Ode to Joy — Beethoven (PD)
-    { 84,0,83,0, 81,0,79,0, 77,0,79,0, 81,0,83,0 },        // arp 2 (original)
-    { 74,67,69,71, 72,74,67,67, 76,72,74,76, 78,79,67,0 }, // Minuet in G — Petzold/Bach (PD)
-    { 79,74,79,74, 79,83,74,0, 67,71,74,79, 79,0,0,0 },    // Eine kleine Nachtmusik — Mozart (PD)
-    { 76,75,76,75, 76,71,74,72, 69,0,72,76, 71,0,0,0 },    // Für Elise — Beethoven (PD)
-    { 69,69,76,76, 81,0,79,76, 74,72,71,69, 71,0,69,0 },   // Scarborough Fair — trad. (PD)
-    { 69,72,76,72, 69,72,76,72, 68,71,75,71, 67,71,74,71 },// minor chip arp (original)
+    { 0,1,0,1, 0,1,0,1, 0,1,0,1, 0,1,0,1 },   // offbeat (classic trance)
+    { 1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1 },   // rolling
+    { 1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0 },   // on the beat
+    { 2,0,1,0, 0,1,0,1, 2,0,1,0, 0,1,0,1 },   // syncopated (+oct accents)
 };
 static const int N_DRUMS = int(sizeof(DRUMS) / sizeof(DRUMS[0]));
 static const int N_BASS  = int(sizeof(BASS)  / sizeof(BASS[0]));
-static const int N_LEAD  = int(sizeof(LEAD)  / sizeof(LEAD[0]));
+
+// ---- chord sets: each set has 3 chords (keys 4/5/6), 3 notes each (MIDI). ----
+// Minor-key trance progressions. The D-pad cycles sets.
+struct ChordSet { const char *name; const char *names[3]; int notes[3][3]; };
+static const ChordSet CHORD_SETS[] = {
+    { "A minor", { "Am", "F", "G" },
+      { { 57,60,64 }, { 53,57,60 }, { 55,59,62 } } },
+    { "D minor", { "Dm", "Bb", "C" },
+      { { 50,53,57 }, { 46,50,53 }, { 48,52,55 } } },
+    { "E minor", { "Em", "C", "D" },
+      { { 52,55,59 }, { 48,52,55 }, { 50,54,57 } } },
+    { "F minor", { "Fm", "Db", "Eb" },
+      { { 53,56,60 }, { 49,53,56 }, { 51,55,58 } } },
+    { "G minor", { "Gm", "Eb", "F" },
+      { { 55,58,62 }, { 51,55,58 }, { 53,57,60 } } },
+};
+static const int N_SETS = int(sizeof(CHORD_SETS) / sizeof(CHORD_SETS[0]));
 
 static int noteToFreqN(int midi, double clock) {
     double hz = 440.0 * qPow(2.0, (midi - 69) / 12.0);
@@ -103,6 +101,7 @@ void SidEngine::openAudio()
         m_step = -1;
         m_samplesLeft = 0;
         m_gatedOff = false;
+        m_arpPos = 0;
     }
 
     // Play raw PCM straight to PulseAudio (QtMultimedia's QAudioOutput is
@@ -196,13 +195,42 @@ void SidEngine::toggleTrack(int t)
 
 void SidEngine::cyclePattern(int t)
 {
-    if (t < 0 || t > 2) return;
+    if (t < 0 || t > 1) return;      // 0=drums 1=bass (lead is the chord arp)
     {
         QMutexLocker lk(&m_lock);
-        int n = (t == 0) ? N_DRUMS : (t == 1 ? N_BASS : N_LEAD);
+        int n = (t == 0) ? N_DRUMS : N_BASS;
         m_pat[t] = (m_pat[t] + 1) % n;
     }
     emit patternsChanged();
+}
+
+void SidEngine::setChord(int i)
+{
+    if (i < 0 || i > 2) return;
+    { QMutexLocker lk(&m_lock); m_chord = i; }
+    emit chordChanged();
+}
+
+void SidEngine::cycleChordSet(int dir)
+{
+    {
+        QMutexLocker lk(&m_lock);
+        m_chordSet = (m_chordSet + (dir >= 0 ? 1 : N_SETS - 1)) % N_SETS;
+    }
+    emit chordChanged();
+}
+
+QString SidEngine::chordSetName() const
+{
+    return QString::fromLatin1(CHORD_SETS[m_chordSet].name);
+}
+
+QString SidEngine::chordNames() const
+{
+    const ChordSet &cs = CHORD_SETS[m_chordSet];
+    return QString::fromLatin1(cs.names[0]) + "   "
+         + QString::fromLatin1(cs.names[1]) + "   "
+         + QString::fromLatin1(cs.names[2]);
 }
 
 void SidEngine::changeBpm(int delta)
@@ -265,17 +293,25 @@ void SidEngine::doStep()
         else if (d == 3)  writeVoice(0, 0x81, noteToFreqN(84, m_clock), 0x00, 0x00); // hat (noise)
         else              silence(0);
     }
-    // bass on voice 2 (sawtooth)
+    const int (*ch)[3] = CHORD_SETS[m_chordSet].notes;   // 3 chords of 3 notes
+    const int *cn = ch[m_chord];                         // active chord's notes
+
+    // bass on voice 2 (sawtooth): plays the current chord's root, two octaves down
     if (m_active[1]) {
-        int n = BASS[m_pat[1]][m_step];
-        if (n > 0) writeVoice(1, 0x21, noteToFreqN(n, m_clock), 0x09, 0xa8);
-        else       m_sid.write(1 * 7 + 4, 0x00);
+        int r = BASS[m_pat[1]][m_step];
+        if (r > 0) {
+            int root = cn[0] - 24 + (r == 2 ? 12 : 0);   // r==2 = root + octave accent
+            writeVoice(1, 0x21, noteToFreqN(root, m_clock), 0x09, 0xa8);
+        } else {
+            m_sid.write(1 * 7 + 4, 0x00);
+        }
     }
-    // lead on voice 3 (pulse)
+    // lead on voice 3 (pulse): arpeggiate the current chord over two octaves
     if (m_active[2]) {
-        int n = LEAD[m_pat[2]][m_step];
-        if (n > 0) writeVoice(2, 0x41, noteToFreqN(n, m_clock), 0x18, 0xc9);
-        else       m_sid.write(2 * 7 + 4, 0x00);
+        int idx = m_arpPos % 6;
+        int note = cn[idx % 3] + (idx >= 3 ? 12 : 0) + 12;  // one octave up from the chord
+        writeVoice(2, 0x41, noteToFreqN(note, m_clock), 0x08, 0x58);
+        m_arpPos++;
     }
     emit stepChanged();
 }
