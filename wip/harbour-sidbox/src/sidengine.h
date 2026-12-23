@@ -11,7 +11,8 @@ struct pa_simple;   // PulseAudio simple API (opaque)
 
 // Live 3-voice SID groove box: voice 1 = drums, voice 2 = bass, voice 3 = lead.
 // reSID generates the audio; a simple 16-step sequencer writes SID registers in
-// real time. Everything runs on the GUI thread (QAudioOutput pull), so no locks.
+// real time. A dedicated audio thread renders PCM and writes it to PulseAudio
+// (libpulse-simple); m_lock guards the SID + sequencer state shared with the GUI.
 class SidEngine : public QObject
 {
     Q_OBJECT

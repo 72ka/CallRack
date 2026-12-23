@@ -1,4 +1,4 @@
-# SIDbox — live 3-voice SID groove box (reSID + QtMultimedia).
+# SIDbox — live 3-voice SID groove box (reSID + libpulse-simple).
 TARGET = harbour-sidbox
 
 CONFIG += sailfishapp c++14 link_pkgconfig
