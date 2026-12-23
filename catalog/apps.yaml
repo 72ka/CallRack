@@ -267,7 +267,7 @@ harbour-quick-launch:
   homepage: https://gitlab.com/dracks/quicklaunchslx
   build:
     type: sdk          # compiled C++ app, built in the Sailfish SDK by CI
-    version: "1.3"
+    version: "1.4"
 
 harbour-papocchio:
   title: Papocchio
@@ -450,7 +450,7 @@ mbank:
   homepage: https://www.mbank.cz
   build:
     type: launcher
-    version: "1.3"
+    version: "1.4"
     url: https://online.mbank.cz/connect/Login
 
 creditas:

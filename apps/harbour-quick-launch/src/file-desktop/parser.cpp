@@ -213,9 +213,13 @@ namespace FileDesktop{
                 return it != entryMap.end() ? it->second : QString();
             };
             QString catalog = val("X-Nemo-Translation-Catalog");
-            QString key     = val("X-Nemo-Translation-Key-Name");
             if (catalog.isEmpty()) catalog = val("X-MeeGo-Translation-Catalog");
-            if (key.isEmpty())     key     = val("X-MeeGo-Translation-Translation");
+            // The message id lives in one of these (Jolla apps mostly use
+            // X-MeeGo-Logical-Id, e.g. clock-ap-name).
+            QString key = val("X-Nemo-Translation-Key-Name");
+            if (key.isEmpty()) key = val("X-MeeGo-Translation-Translation");
+            if (key.isEmpty()) key = val("X-MeeGo-Logical-Id");
+            if (key.isEmpty()) key = val("X-Nemo-Logical-Id");
             if (!catalog.isEmpty() && !key.isEmpty()) {
                 QTranslator tr;
                 const QString dir = QStringLiteral("/usr/share/translations");
