@@ -84,6 +84,24 @@ harbour-tasks8020:
 
 # --- Third-party native apps (RPM from GitHub Releases) ---
 
+harbour-sailbible:
+  title: SailBible
+  category: Reading
+  summary: King James Bible with the One Year reading plan
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/SailBible
+
+harbour-balladeer:
+  title: Balladeer
+  category: Multimedia
+  summary: YouTube Music client (OpenTune port)
+  description: >
+    Streams YouTube Music — a port of OpenTune.
+  requires:
+    - pyotherside (Python/QML bridge; may be needed)
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/Balladeer
+
 harbour-coachman:
   title: Coachman
   category: Car

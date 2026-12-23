@@ -57,6 +57,12 @@ sources:
   - name: harbour-harmonarium
     repo: IsaakRichards/Harmonarium
     asset: "*aarch64.rpm"
+  - name: harbour-sailbible
+    repo: IsaakRichards/SailBible
+    asset: "*.rpm"
+  - name: harbour-balladeer
+    repo: IsaakRichards/Balladeer
+    asset: "*aarch64.rpm"
 
   # --- Chum OBS (no GitHub-release RPM; resolver finds the newest build) ---
   - name: harbour-ownkeepass
