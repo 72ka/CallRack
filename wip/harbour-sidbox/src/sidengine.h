@@ -2,11 +2,12 @@
 #define SIDENGINE_H
 
 #include <QObject>
-#include <QIODevice>
+#include <QMutex>
+#include <atomic>
+#include <thread>
 #include "resid/sid.h"
 
-QT_FORWARD_DECLARE_CLASS(QAudioOutput)
-QT_FORWARD_DECLARE_CLASS(QTimer)
+struct pa_simple;   // PulseAudio simple API (opaque)
 
 // Live 3-voice SID groove box: voice 1 = drums, voice 2 = bass, voice 3 = lead.
 // reSID generates the audio; a simple 16-step sequencer writes SID registers in
@@ -61,12 +62,13 @@ private:
     void writeVoice(int v, int ctrl, int freqN, int ad, int sr, int pw = 0x800);
     void silence(int v);
     void produce(short *out, int n);
-    void pump();                 // push-mode: feed PCM while the device has room
+    void audioLoop();            // worker thread: generate PCM, write to PulseAudio
 
     reSID::SID m_sid;
-    QAudioOutput *m_audio = nullptr;
-    QIODevice *m_out = nullptr;   // device returned by QAudioOutput::start() (push)
-    QTimer *m_pump = nullptr;
+    pa_simple *m_pa = nullptr;   // PulseAudio playback stream
+    std::thread m_thread;
+    std::atomic<bool> m_running{false};
+    QMutex m_lock;               // guards m_sid + sequencer state (GUI vs audio thread)
 
     double m_clock = 985248.0;   // PAL
     int m_rate = 44100;

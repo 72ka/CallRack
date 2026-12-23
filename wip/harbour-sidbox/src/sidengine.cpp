@@ -1,12 +1,11 @@
 #include "sidengine.h"
 
-#include <QAudioOutput>
-#include <QAudioFormat>
-#include <QAudioDeviceInfo>
-#include <QTimer>
 #include <QtMath>
 #include <QDebug>
 #include <cstring>
+
+#include <pulse/simple.h>
+#include <pulse/error.h>
 
 using namespace reSID;
 
@@ -57,108 +56,106 @@ void SidEngine::recomputeTiming()
 
 void SidEngine::start()
 {
-    if (m_playing) return;
+    if (m_running.load()) return;
 
-    QAudioFormat fmt;
-    fmt.setSampleRate(m_rate);
-    fmt.setChannelCount(1);
-    fmt.setSampleSize(16);
-    fmt.setCodec("audio/pcm");
-    fmt.setByteOrder(QAudioFormat::LittleEndian);
-    fmt.setSampleType(QAudioFormat::SignedInt);
-
-    const QAudioDeviceInfo dev = QAudioDeviceInfo::defaultOutputDevice();
-    qWarning() << "SIDbox: outputs=" << QAudioDeviceInfo::availableDevices(QAudio::AudioOutput).size()
-               << "default=" << dev.deviceName()
-               << "formatSupported=" << dev.isFormatSupported(fmt);
-    if (dev.isNull())
-        qWarning() << "SIDbox: NO audio output backend (QtMultimedia audio plugin missing?)";
-    if (!dev.isFormatSupported(fmt)) {
-        const QAudioFormat near = dev.nearestFormat(fmt);
-        qWarning() << "SIDbox: nearestFormat rate=" << near.sampleRate()
-                   << "ch=" << near.channelCount() << "bits=" << near.sampleSize()
-                   << "type=" << near.sampleType();
+    {
+        QMutexLocker lk(&m_lock);
+        m_sid.reset();
+        m_sid.write(24, 0x0f);
+        m_step = -1;
+        m_samplesLeft = 0;
+        m_gatedOff = false;
     }
 
-    // (re)create the output each start so a changed default device is picked up
-    if (m_audio) { m_audio->stop(); m_audio->deleteLater(); m_audio = nullptr; }
-    m_audio = new QAudioOutput(fmt, this);
-    connect(m_audio, &QAudioOutput::stateChanged, this, [this](QAudio::State s) {
-        qWarning() << "SIDbox: audio state=" << s << "error=" << m_audio->error();
-    });
-
-    m_sid.reset();
-    m_sid.write(24, 0x0f);
-    m_step = -1;
-    m_samplesLeft = 0;
-    m_gatedOff = false;
-
-    // Push mode: QAudioOutput gives us a device to write to, and a timer tops it
-    // up while there is room. (Pull mode / QIODevice::readData is unreliable on
-    // the Sailfish gstreamer backend.)
-    m_out = m_audio->start();
-    qWarning() << "SIDbox: started, bufferSize=" << m_audio->bufferSize()
-               << "periodSize=" << m_audio->periodSize()
-               << "state=" << m_audio->state() << "error=" << m_audio->error();
-    if (!m_pump) {
-        m_pump = new QTimer(this);
-        m_pump->setInterval(15);
-        connect(m_pump, &QTimer::timeout, this, &SidEngine::pump);
+    // Play raw PCM straight to PulseAudio (QtMultimedia's QAudioOutput is
+    // unreliable on this device). libpulse-simple is always present.
+    pa_sample_spec ss;
+    ss.format = PA_SAMPLE_S16LE;
+    ss.rate = quint32(m_rate);
+    ss.channels = 1;
+    int err = 0;
+    m_pa = pa_simple_new(nullptr, "SIDbox", PA_STREAM_PLAYBACK, nullptr,
+                         "music", &ss, nullptr, nullptr, &err);
+    if (!m_pa) {
+        qWarning() << "SIDbox: pa_simple_new failed:" << pa_strerror(err);
+        return;
     }
-    m_pump->start();
-    pump();   // prime the buffer immediately
+
+    m_running = true;
+    m_thread = std::thread([this]() { audioLoop(); });
 
     m_playing = true;
     emit playingChanged();
 }
 
-void SidEngine::pump()
+void SidEngine::audioLoop()
 {
-    if (!m_audio || !m_out)
-        return;
-    int freeBytes = m_audio->bytesFree();
-    if (freeBytes < 2)
-        return;
-    freeBytes &= ~1;                       // whole 16-bit frames
-    QByteArray buf(freeBytes, Qt::Uninitialized);
-    render(reinterpret_cast<short *>(buf.data()), freeBytes / 2);
-    m_out->write(buf.constData(), buf.size());
+    const int CHUNK = 1024;            // frames (~23 ms at 44.1 kHz)
+    short buf[1024];
+    while (m_running.load()) {
+        {
+            QMutexLocker lk(&m_lock);
+            render(buf, CHUNK);
+        }
+        int err = 0;
+        if (pa_simple_write(m_pa, buf, size_t(CHUNK) * sizeof(short), &err) < 0) {
+            qWarning() << "SIDbox: pa_simple_write failed:" << pa_strerror(err);
+            break;
+        }
+    }
 }
 
 void SidEngine::stop()
 {
-    if (m_pump) m_pump->stop();
-    if (m_audio) m_audio->stop();
-    m_out = nullptr;
-    for (int v = 0; v < 3; ++v) silence(v);
+    m_running = false;
+    if (m_thread.joinable())
+        m_thread.join();
+    if (m_pa) {
+        pa_simple_free(m_pa);
+        m_pa = nullptr;
+    }
+    {
+        QMutexLocker lk(&m_lock);
+        for (int v = 0; v < 3; ++v) silence(v);
+    }
     if (m_playing) { m_playing = false; emit playingChanged(); }
 }
 
 void SidEngine::toggleTrack(int t)
 {
     if (t < 0 || t > 2) return;
-    m_active[t] = !m_active[t];
-    if (!m_active[t]) silence(t);
+    {
+        QMutexLocker lk(&m_lock);
+        m_active[t] = !m_active[t];
+        if (!m_active[t]) silence(t);
+    }
     emit tracksChanged();
 }
 
 void SidEngine::cyclePattern(int t)
 {
     if (t < 0 || t > 2) return;
-    int n = (t == 0) ? N_DRUMS : (t == 1 ? N_BASS : N_LEAD);
-    m_pat[t] = (m_pat[t] + 1) % n;
+    {
+        QMutexLocker lk(&m_lock);
+        int n = (t == 0) ? N_DRUMS : (t == 1 ? N_BASS : N_LEAD);
+        m_pat[t] = (m_pat[t] + 1) % n;
+    }
     emit patternsChanged();
 }
 
 void SidEngine::changeBpm(int delta)
 {
-    m_bpm = qBound(60, m_bpm + delta, 220);
-    recomputeTiming();
+    {
+        QMutexLocker lk(&m_lock);
+        m_bpm = qBound(60, m_bpm + delta, 220);
+        recomputeTiming();
+    }
     emit bpmChanged();
 }
 
 void SidEngine::panic()
 {
+    QMutexLocker lk(&m_lock);
     for (int v = 0; v < 3; ++v) silence(v);
 }
 

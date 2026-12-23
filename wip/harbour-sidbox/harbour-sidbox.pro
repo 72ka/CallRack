@@ -1,8 +1,10 @@
 # SIDbox — live 3-voice SID groove box (reSID + QtMultimedia).
 TARGET = harbour-sidbox
 
-CONFIG += sailfishapp c++14
-QT += multimedia
+CONFIG += sailfishapp c++14 link_pkgconfig
+PKGCONFIG += libpulse-simple
+QMAKE_CXXFLAGS += -pthread
+QMAKE_LFLAGS += -pthread
 
 INCLUDEPATH += $$PWD
 
