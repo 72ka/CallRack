@@ -593,20 +593,8 @@ callback-scenes:
     Switch Sailfish OS ambiences with the Callback 8020's D-pad, OK and number
     keys, create new ambiences from pictures on the phone or microSD card, and
     schedule automatic time-of-day ambience changes with systemd user timers
-    (including a Commodore Day/Night preset). Fully offline.
-  requires:
-    - ambience-commodore-classics (optional, adds the Commodore Classics scenes)
-  author: Steve Hebert
-  homepage: https://github.com/raishey/callback-scenes
-
-ambience-commodore-classics:
-  title: Commodore Classics Ambience Pack
-  category: Graphics
-  summary: Retro C64, VIC-20, PET and Amiga ambiences
-  description: >
-    Eight classic Commodore-inspired Sailfish OS ambiences: C64 BASIC Blue,
-    C64 PETSCII Night, VIC-20 Cyan Classic, PET Green and White Phosphor, and
-    Amiga Workbench 1.3, Copper Bars and Boing Grid. Works with Callback Scenes
-    or the built-in ambience settings.
+    (including a Commodore Day/Night preset). Fully offline. The 8 Commodore
+    Classics ambiences (C64, VIC-20, PET and Amiga) are bundled right inside
+    the package.
   author: Steve Hebert
   homepage: https://github.com/raishey/callback-scenes
