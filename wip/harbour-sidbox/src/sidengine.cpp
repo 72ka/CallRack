@@ -36,7 +36,10 @@ static int noteToFreqN(int midi, double clock) {
 
 SidEngine::SidEngine(QObject *parent) : QObject(parent)
 {
-    m_sid.set_chip_model(MOS8580);
+    // MOS6581: the 8580 DAC/waveform tables come out empty in this vendored
+    // reSID build (plain-C++ fallback), so 8580 produced pure silence. 6581 is
+    // the classic SID sound and works.
+    m_sid.set_chip_model(MOS6581);
     m_sid.set_sampling_parameters(m_clock, SAMPLE_FAST, double(m_rate));
     m_sid.reset();
     m_sid.write(24, 0x0f);           // volume max, no filter

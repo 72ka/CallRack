@@ -1,6 +1,6 @@
 Name:       harbour-sidbox
 Summary:    SID groove box
-Version:    0.3
+Version:    0.4
 Release:    1
 License:    GPLv3
 URL:        https://github.com/72ka/CallRack
