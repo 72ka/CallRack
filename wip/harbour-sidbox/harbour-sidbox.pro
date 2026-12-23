@@ -6,7 +6,7 @@ QMAKE_CXXFLAGS += -pthread
 QMAKE_LFLAGS += -pthread
 # Link sailfishapp explicitly (CONFIG+=link_pkgconfig would drop its auto -l),
 # plus PulseAudio (libpulse-simple). Headers come from pulseaudio-devel.
-LIBS += -lsailfishapp -lpulse-simple -lpulse
+LIBS += -lsailfishapp -lpulse-simple -lpulse -laudioresource
 
 INCLUDEPATH += $$PWD
 

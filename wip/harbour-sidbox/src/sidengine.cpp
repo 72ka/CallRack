@@ -6,8 +6,16 @@
 
 #include <pulse/simple.h>
 #include <pulse/error.h>
+#include <audioresource.h>
 
 using namespace reSID;
+
+// libaudioresource C callback -> forward to the engine (runs on the GUI thread
+// via the glib default context, which Qt's event loop pumps).
+static void sidbox_ar_cb(audioresource_t *, bool acquired, void *user)
+{
+    static_cast<SidEngine *>(user)->handleResource(acquired);
+}
 
 // ---- preset patterns (16 steps) ----
 // drums: 0=none 1=kick 2=snare 3=hat
@@ -44,9 +52,18 @@ SidEngine::SidEngine(QObject *parent) : QObject(parent)
     m_sid.reset();
     m_sid.write(24, 0x0f);           // volume max, no filter
     recomputeTiming();
+
+    // Acquire the "media" audio resource while playing, or PulseAudio corks our
+    // stream under the Sailjail policy (silent from the launcher, fine from a
+    // terminal). Same reason DuoFM depends on libaudioresource.
+    m_ar = audioresource_init(AUDIO_RESOURCE_MEDIA, sidbox_ar_cb, this);
 }
 
-SidEngine::~SidEngine() { stop(); }
+SidEngine::~SidEngine()
+{
+    stop();
+    if (m_ar) { audioresource_free(static_cast<audioresource_t *>(m_ar)); m_ar = nullptr; }
+}
 
 void SidEngine::recomputeTiming()
 {
@@ -57,7 +74,7 @@ void SidEngine::recomputeTiming()
     m_tail = qMin(m_samplesPerStep / 4, m_rate / 40); // short gap to retrigger
 }
 
-void SidEngine::start()
+void SidEngine::openAudio()
 {
     if (m_running.load()) return;
 
@@ -86,9 +103,40 @@ void SidEngine::start()
 
     m_running = true;
     m_thread = std::thread([this]() { audioLoop(); });
+}
 
-    m_playing = true;
-    emit playingChanged();
+void SidEngine::closeAudio()
+{
+    m_running = false;
+    if (m_thread.joinable())
+        m_thread.join();
+    if (m_pa) {
+        pa_simple_free(m_pa);
+        m_pa = nullptr;
+    }
+    {
+        QMutexLocker lk(&m_lock);
+        for (int v = 0; v < 3; ++v) silence(v);
+    }
+}
+
+void SidEngine::handleResource(bool acquired)
+{
+    if (acquired) {
+        if (m_wantPlay) openAudio();
+    } else {
+        closeAudio();     // resource lost (e.g. an incoming call): pause audio
+    }
+}
+
+void SidEngine::start()
+{
+    if (m_wantPlay) return;
+    m_wantPlay = true;
+    if (m_ar)
+        audioresource_acquire(static_cast<audioresource_t *>(m_ar));  // un-corks the stream under the policy
+    openAudio();                                                      // start playing right away
+    if (!m_playing) { m_playing = true; emit playingChanged(); }
 }
 
 void SidEngine::audioLoop()
@@ -110,17 +158,10 @@ void SidEngine::audioLoop()
 
 void SidEngine::stop()
 {
-    m_running = false;
-    if (m_thread.joinable())
-        m_thread.join();
-    if (m_pa) {
-        pa_simple_free(m_pa);
-        m_pa = nullptr;
-    }
-    {
-        QMutexLocker lk(&m_lock);
-        for (int v = 0; v < 3; ++v) silence(v);
-    }
+    m_wantPlay = false;
+    closeAudio();
+    if (m_ar)
+        audioresource_release(static_cast<audioresource_t *>(m_ar));
     if (m_playing) { m_playing = false; emit playingChanged(); }
 }
 

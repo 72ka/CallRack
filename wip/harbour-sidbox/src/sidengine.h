@@ -49,6 +49,9 @@ public:
     // called by the audio stream (GUI thread)
     void render(short *out, int frames);
 
+    // called from the libaudioresource C callback (GUI thread)
+    void handleResource(bool acquired);
+
 signals:
     void playingChanged();
     void bpmChanged();
@@ -64,12 +67,16 @@ private:
     void silence(int v);
     void produce(short *out, int n);
     void audioLoop();            // worker thread: generate PCM, write to PulseAudio
+    void openAudio();            // open PulseAudio + start the worker thread
+    void closeAudio();           // stop the worker thread + close PulseAudio
 
     reSID::SID m_sid;
     pa_simple *m_pa = nullptr;   // PulseAudio playback stream
     std::thread m_thread;
     std::atomic<bool> m_running{false};
     QMutex m_lock;               // guards m_sid + sequencer state (GUI vs audio thread)
+    void *m_ar = nullptr;        // audioresource_t* (acquire playback under Sailjail policy)
+    bool m_wantPlay = false;     // user intends to play (audio starts once resource granted)
 
     double m_clock = 985248.0;   // PAL
     int m_rate = 44100;

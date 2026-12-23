@@ -1,6 +1,6 @@
 Name:       harbour-sidbox
 Summary:    SID groove box
-Version:    0.4
+Version:    0.5
 Release:    1
 License:    GPLv3
 URL:        https://github.com/72ka/CallRack
@@ -14,6 +14,7 @@ BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  pkgconfig(Qt5Gui)
 BuildRequires:  pkgconfig(libpulse-simple)
+BuildRequires:  pkgconfig(audioresource)
 BuildRequires:  desktop-file-utils
 
 %description
