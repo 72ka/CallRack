@@ -6,7 +6,7 @@
 
 #include <pulse/simple.h>
 #include <pulse/error.h>
-#include <audioresource.h>
+#include <audioresource/audioresource.h>
 
 using namespace reSID;
 
