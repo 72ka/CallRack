@@ -110,6 +110,8 @@ jobs:
 
       - name: Assemble feed (catalog.json + rpms/ + icons/ + screenshots/)
         run: python3 tools/build_catalog.py --rpms build/rpms --out build/public
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate zypper repo metadata
         run: createrepo_c build/public

@@ -43,16 +43,17 @@ def _api_get(url):
         return json.load(r)
 
 
-def resolve_latest_asset(repo, pattern):
-    """Return (filename, download_url) of the best RPM in the repo's latest release."""
+def resolve_latest_asset(repo, pattern, exts=(".rpm",)):
+    """Return (filename, download_url) of the best asset in the repo's latest release."""
     data = _api_get("https://api.github.com/repos/%s/releases/latest" % repo)
-    assets = [a for a in (data.get("assets") or []) if a["name"].endswith(".rpm")]
+    assets = [a for a in (data.get("assets") or []) if a["name"].endswith(tuple(exts))]
     if pattern:
         assets = [a for a in assets if fnmatch.fnmatch(a["name"], pattern)]
     if not assets:
-        raise RuntimeError("no matching .rpm asset in the latest release of %s" % repo)
+        raise RuntimeError("no matching %s asset in the latest release of %s"
+                           % ("/".join(exts), repo))
     def rank(name):
-        if "aarch64" in name:
+        if "aarch64" in name or "arm64" in name:
             return 0
         if "noarch" in name:
             return 1

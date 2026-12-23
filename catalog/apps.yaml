@@ -84,6 +84,18 @@ harbour-tasks8020:
 
 # --- Third-party native apps (RPM from GitHub Releases) ---
 
+tasktemplar:
+  title: TaskTemplar
+  category: Productivity
+  summary: Time management & automation (Android app)
+  description: >
+    An Android app for defending your time and automating your busywork.
+    Installs via Android App Support — first APK test for CallRack.
+  author: IsaakRichards
+  homepage: https://github.com/IsaakRichards/TaskTemplar
+  apk_repo: IsaakRichards/TaskTemplar
+  apk_asset: "*.apk"
+
 harbour-sailbible:
   title: SailBible
   category: Reading

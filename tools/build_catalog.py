@@ -150,6 +150,16 @@ def main():
     seen = set(a["name"] for a in catalog)
     for name, m in (meta_all or {}).items():
         apk = m.get("apk")
+        # or resolve the newest .apk from a GitHub release (auto-updating)
+        if not apk and m.get("apk_repo"):
+            try:
+                import fetch_external as fe
+                _, apk = fe.resolve_latest_asset(
+                    m["apk_repo"], m.get("apk_asset", "*.apk"), exts=(".apk",))
+            except Exception as e:
+                sys.stderr.write("APK resolve failed for %s (%s): %s\n"
+                                 % (name, m.get("apk_repo"), e))
+                apk = None
         if not apk or name in seen:
             continue
         icon_rel = ""
