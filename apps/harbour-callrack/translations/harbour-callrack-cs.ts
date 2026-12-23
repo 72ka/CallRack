@@ -28,6 +28,10 @@
         <translation>Zkontrolovat aktualizace</translation>
     </message>
     <message>
+        <source>Search</source>
+        <translation>Hledat</translation>
+    </message>
+    <message>
         <source>Update CallRack to version %1</source>
         <translation>Aktualizovat CallRack na verzi %1</translation>
     </message>
@@ -53,6 +57,17 @@
     <message>
         <source>Everything is up to date</source>
         <translation>Vše je aktuální</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <source>Search apps</source>
+        <translation>Hledat aplikace</translation>
+    </message>
+    <message>
+        <source>Type a name, keyword, category or author</source>
+        <translation>Zadej název, klíčové slovo, kategorii nebo autora</translation>
     </message>
 </context>
 <context>

@@ -120,6 +120,11 @@ Page {
                 onClicked: page.openUpdates()
             }
             MenuItem { text: qsTr("Check for updates"); onClicked: page.reload() }
+            MenuItem {
+                text: qsTr("Search")
+                onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
+                           { base: page.feed, apps: page.allApps })
+            }
         }
 
         delegate: BackgroundItem {
