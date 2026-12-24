@@ -151,8 +151,10 @@ Page {
     }
 
     SilicaListView {
+        id: catList
         anchors.fill: parent
         model: catModel
+        currentIndex: -1          // don't auto-highlight/scroll onto the first category
 
         header: Column {
             width: page.width
@@ -160,6 +162,8 @@ Page {
             // hero: logo + name/tagline + search / refresh
             Item {
                 width: parent.width; height: Theme.itemSizeLarge + Theme.paddingMedium
+                // open focused on the search icon, scrolled to the very top
+                Component.onCompleted: { catList.positionViewAtBeginning(); searchBtn.forceActiveFocus(); }
                 Image {
                     id: logo
                     anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
@@ -175,6 +179,7 @@ Page {
                 }
                 IconButton {
                     id: searchBtn
+                    focus: true       // initial keypad focus = the search magnifier
                     anchors { right: refreshBtn.left; verticalCenter: parent.verticalCenter }
                     icon.source: "image://theme/icon-m-search"
                     onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
