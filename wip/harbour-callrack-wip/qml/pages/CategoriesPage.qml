@@ -130,7 +130,7 @@ Page {
                           right: pill.visible ? pill.left : parent.right; rightMargin: Theme.paddingMedium
                           verticalCenter: parent.verticalCenter }
                 text: row.rowLabel; truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                font.pixelSize: Theme.fontSizeLarge
                 color: row.hl ? Theme.highlightColor : Theme.primaryColor
             }
             Rectangle {
@@ -190,7 +190,7 @@ Page {
                     }
                     Label {
                         width: parent.width; truncationMode: TruncationMode.Fade
-                        text: qsTr("Community app store for the Commodore Callback.")
+                        text: qsTr("Community store")
                         color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
                     }
                 }
@@ -282,7 +282,7 @@ Page {
                           right: dpill.left; rightMargin: Theme.paddingMedium
                           verticalCenter: parent.verticalCenter }
                 text: CatNames.name(model.category); truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                font.pixelSize: Theme.fontSizeLarge
                 color: d.hl ? Theme.highlightColor : Theme.primaryColor
             }
             Rectangle {

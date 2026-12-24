@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Categories</source>
+        <translation>Categorías</translation>
+    </message>
+    <message>
         <source>About</source>
         <translation>Acerca de</translation>
     </message>
@@ -12,8 +16,8 @@
         <translation>Actualizar</translation>
     </message>
     <message>
-        <source>Community app store for the Commodore Callback.</source>
-        <translation>Tienda de aplicaciones comunitaria para el Commodore Callback.</translation>
+        <source>Community store</source>
+        <translation>Tienda comunitaria</translation>
     </message>
     <message>
         <source>Updates available: %1</source>

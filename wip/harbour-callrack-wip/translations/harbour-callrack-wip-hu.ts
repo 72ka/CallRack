@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Categories</source>
+        <translation>Kategóriák</translation>
+    </message>
+    <message>
         <source>About</source>
         <translation>Névjegy</translation>
     </message>
@@ -12,8 +16,8 @@
         <translation>Frissítés</translation>
     </message>
     <message>
-        <source>Community app store for the Commodore Callback.</source>
-        <translation>Közösségi alkalmazásbolt a Commodore Callbackhez.</translation>
+        <source>Community store</source>
+        <translation>Közösségi bolt</translation>
     </message>
     <message>
         <source>Updates available: %1</source>
