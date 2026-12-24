@@ -35,8 +35,6 @@ DISTFILES += \
     qml/harbour-callrack.qml \
     qml/qmldir \
     qml/CatNames.qml \
-    qml/Style.qml \
-    qml/TintIcon.qml \
     qml/js/callrack.js \
     qml/pages/CategoriesPage.qml \
     qml/pages/AppListPage.qml \
