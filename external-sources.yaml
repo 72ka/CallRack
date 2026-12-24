@@ -101,6 +101,9 @@ sources:
   - name: harbour-retrotunes
     repo: booth0189/Callback-RetroTunes
     asset: "*.rpm"
+  - name: harbour-chime
+    repo: briancalderon/harbourchime
+    asset: "*aarch64.rpm"
 
   # --- itch.io (free downloads whose terms allow redistribution) ---
   - name: harbour-eliza8020

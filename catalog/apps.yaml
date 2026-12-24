@@ -6,6 +6,16 @@
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
 
+harbour-chime:
+  title: Chime
+  category: Utilities
+  summary: Hourly chime for Sailfish
+  description: >
+    Plays a chime on the hour. Simple and configurable — a little clock
+    companion for the Callback.
+  author: briancalderon
+  homepage: https://github.com/briancalderon/harbourchime
+
 harbour-retrotunes:
   title: RetroTunes
   category: Multimedia
