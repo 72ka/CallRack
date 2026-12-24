@@ -104,7 +104,7 @@ Page {
         BackgroundItem {
             id: row
             width: parent ? parent.width : 0
-            height: Theme.itemSizeLarge
+            height: Theme.itemSizeSmall
             property string rowKey
             property string rowLabel
             property int rowCount: -1
@@ -257,7 +257,7 @@ Page {
         delegate: BackgroundItem {
             id: d
             width: parent.width
-            height: Theme.itemSizeLarge
+            height: Theme.itemSizeSmall
             property bool hl: highlighted || ListView.isCurrentItem
             onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
                        { base: page.feed, category: model.category, apps: page.appsFor(model.category) })
