@@ -65,6 +65,9 @@
   .app .sub{color:var(--muted); font-size:12px; margin:0 0 6px}
   .app p{margin:0 0 10px; font-size:14px; color:var(--fg)}
   .app .dl{font-size:13px; text-decoration:none; color:var(--accent)}
+  .app .shots{display:flex; gap:8px; overflow-x:auto; margin:4px 0 10px; padding-bottom:4px}
+  .app .shots a{flex:0 0 auto; line-height:0}
+  .app .shots img{height:160px; border-radius:10px; border:1px solid var(--line); background:var(--bg2)}
   #status{color:var(--muted)}
 
   /* search + collapsible categories */
@@ -196,12 +199,17 @@
         var card = document.createElement('div'); card.className = 'app';
         var icon = a.icon ? esc(a.icon) : '';
         var dl = a.rpm ? '<a class="dl mono" href="'+esc(a.rpm)+'">↓ download '+(a.source==='apk'?'APK':'RPM')+'</a>' : '';
+        var shots = (a.screenshots && a.screenshots.length)
+          ? '<div class="shots">' + a.screenshots.map(function(s){
+              return '<a href="'+esc(s)+'" target="_blank" rel="noopener"><img src="'+esc(s)+'" alt="" loading="lazy"></a>';
+            }).join('') + '</div>'
+          : '';
         card.innerHTML =
           (icon ? '<img src="'+icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">') +
           '<div class="meta">' +
             '<h3>'+esc(a.title||a.name)+'</h3>' +
             '<p class="sub mono">v'+esc(a.version||'')+' · '+esc(a.arch||'')+' · '+esc(a.author||'')+'</p>' +
-            '<p>'+esc(a.summary||a.description||'')+'</p>' +
+            '<p>'+esc(a.summary||a.description||'')+'</p>' + shots +
             ((a.requires && a.requires.length) ? '<p class="sub mono">needs: '+esc(a.requires.join(', '))+'</p>' : '') + dl +
           '</div>';
         grid.appendChild(card);

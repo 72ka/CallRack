@@ -120,7 +120,11 @@ harbour-callrack:
   author: 72ka
   homepage: https://github.com/72ka/CallRack
   screenshots:
-    - callrack-1.png
+    - harbour-callrack-1.png
+    - harbour-callrack-2.png
+    - harbour-callrack-3.png
+    - harbour-callrack-4.png
+    - harbour-callrack-5.png
   build:
     type: sdk          # compiled (C++ installer) - built in the Sailfish SDK / by CI
     version: "0.27"
