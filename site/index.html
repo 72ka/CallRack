@@ -67,6 +67,22 @@
   .app .dl{font-size:13px; text-decoration:none; color:var(--accent)}
   #status{color:var(--muted)}
 
+  /* search + collapsible categories */
+  .search{width:100%; padding:13px 16px; margin:0 0 20px; border-radius:12px;
+    background:var(--bg2); border:1px solid var(--line); color:var(--fg); font-size:16px}
+  .search:focus{outline:none; border-color:var(--accent2)}
+  details.catbox{border:1px solid var(--line); border-radius:12px; margin:0 0 12px; overflow:hidden; background:var(--bg2)}
+  details.catbox>summary{cursor:pointer; padding:14px 16px; font-weight:700; color:var(--accent2);
+    text-transform:uppercase; letter-spacing:.06em; font-size:13px; list-style:none;
+    display:flex; justify-content:space-between; align-items:center; gap:10px}
+  details.catbox>summary::-webkit-details-marker{display:none}
+  details.catbox>summary:hover{background:var(--card)}
+  details.catbox>summary .chev{color:var(--muted); font-weight:400; transition:transform .2s}
+  details.catbox[open]>summary .chev{transform:rotate(90deg)}
+  details.catbox .count{color:var(--muted); font-weight:600; font-size:12px; margin-left:auto}
+  details.catbox .grid{padding:4px 16px 16px}
+  #noresults{display:none}
+
   /* dev + footer */
   .dev ul{color:var(--muted)} .dev li{margin:6px 0}
   footer{padding:36px 0 60px; color:var(--muted); font-size:14px; text-align:center; border-top:1px solid var(--line)}
@@ -114,8 +130,10 @@
 
   <section id="apps">
     <h2>Apps in the store</h2>
+    <input id="search" class="search" type="search" placeholder="Search all apps — name, keyword, category or author…" autocomplete="off">
     <p id="status" class="lead">Loading the catalog…</p>
     <div id="apps"></div>
+    <p id="noresults" class="lead">No apps match your search.</p>
   </section>
 
   <section class="dev" id="developers">
@@ -149,6 +167,9 @@
 (function(){
   var statusEl = document.getElementById('status');
   var appsEl = document.getElementById('apps');
+  var searchEl = document.getElementById('search');
+  var noResEl = document.getElementById('noresults');
+  var boxes = [];   // {details, cards:[{el, hay}]}
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
@@ -162,11 +183,17 @@
     // group by category
     var groups = {};
     apps.forEach(function(a){ var c = a.category || 'Other'; (groups[c]=groups[c]||[]).push(a); });
+
     Object.keys(groups).sort().forEach(function(cat){
-      var h = document.createElement('div'); h.className='cat'; h.textContent = cat; appsEl.appendChild(h);
-      var grid = document.createElement('div'); grid.className='grid';
+      var det = document.createElement('details'); det.className = 'catbox';
+      var sum = document.createElement('summary');
+      sum.innerHTML = '<span class="chev">▸</span>' + esc(cat) +
+        '<span class="count">' + groups[cat].length + '</span>';
+      det.appendChild(sum);
+      var grid = document.createElement('div'); grid.className = 'grid';
+      var cards = [];
       groups[cat].forEach(function(a){
-        var card = document.createElement('div'); card.className='app';
+        var card = document.createElement('div'); card.className = 'app';
         var icon = a.icon ? esc(a.icon) : '';
         var dl = a.rpm ? '<a class="dl mono" href="'+esc(a.rpm)+'">↓ download '+(a.source==='apk'?'APK':'RPM')+'</a>' : '';
         card.innerHTML =
@@ -178,12 +205,40 @@
             ((a.requires && a.requires.length) ? '<p class="sub mono">needs: '+esc(a.requires.join(', '))+'</p>' : '') + dl +
           '</div>';
         grid.appendChild(card);
+        var hay = [a.title,a.summary,a.description,a.category,a.author,a.name]
+                    .join(' ').toLowerCase();
+        cards.push({ el: card, hay: hay });
       });
-      appsEl.appendChild(grid);
+      det.appendChild(grid);
+      appsEl.appendChild(det);
+      boxes.push({ details: det, cards: cards });
     });
+
+    searchEl.addEventListener('input', function(){ applySearch(searchEl.value); });
   }).catch(function(e){
     statusEl.textContent = 'Could not load the catalog ('+e.message+'). Browse it in the app instead.';
   });
+
+  // Filter across the whole catalog. Empty query: all categories shown, collapsed.
+  // Non-empty: matching categories auto-expand and show only matching apps.
+  function applySearch(q){
+    q = (q||'').trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var anyVisible = false;
+    boxes.forEach(function(b){
+      var vis = 0;
+      b.cards.forEach(function(c){
+        var ok = true;
+        for(var i=0;i<terms.length;i++){ if(c.hay.indexOf(terms[i])<0){ ok=false; break; } }
+        c.el.style.display = ok ? '' : 'none';
+        if(ok) vis++;
+      });
+      b.details.style.display = vis ? '' : 'none';
+      b.details.open = q ? vis > 0 : false;
+      if(vis) anyVisible = true;
+    });
+    noResEl.style.display = (q && !anyVisible) ? 'block' : 'none';
+  }
 })();
 </script>
 </body>
