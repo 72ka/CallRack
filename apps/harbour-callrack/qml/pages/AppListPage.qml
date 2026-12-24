@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import harbour.callrack 1.0
+import ".."
 import "../js/callrack.js" as CallRack
 
 Page {
@@ -28,7 +29,7 @@ Page {
         anchors.fill: parent
         model: page.apps
 
-        header: PageHeader { title: qsTranslate("Categories", page.category) }
+        header: PageHeader { title: CatNames.name(page.category) }
 
         delegate: ListItem {
             width: ListView.view.width

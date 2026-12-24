@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import ".."
 import "../js/callrack.js" as CallRack
 
 Page {
@@ -102,7 +103,7 @@ Page {
                 }
                 Label {
                     width: parent.width; truncationMode: TruncationMode.Fade
-                    text: (modelData.category ? qsTranslate("Categories", modelData.category) : "")
+                    text: (modelData.category ? CatNames.name(modelData.category) : "")
                           + (modelData.summary ? "  ·  " + modelData.summary : "")
                     color: Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeExtraSmall

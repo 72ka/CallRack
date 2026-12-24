@@ -208,7 +208,7 @@
     </message>
 </context>
 <context>
-    <name>Categories</name>
+    <name>CatNames</name>
     <message>
         <source>Banking</source>
         <translation>Bankovnictví</translation>

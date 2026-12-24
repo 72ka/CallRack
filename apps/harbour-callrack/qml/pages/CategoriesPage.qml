@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import harbour.callrack 1.0
+import ".."
 import "../js/callrack.js" as CallRack
 
 Page {
@@ -134,7 +135,7 @@ Page {
                     left: parent.left; leftMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                text: qsTranslate("Categories", model.category)
+                text: CatNames.name(model.category)
                 color: highlighted ? Theme.highlightColor : Theme.primaryColor
             }
             Label {
