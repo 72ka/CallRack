@@ -98,6 +98,10 @@ sources:
     repo: raishey/callback-scenes
     asset: "callback-scenes-*aarch64.rpm"
 
+  - name: harbour-retrotunes
+    repo: booth0189/Callback-RetroTunes
+    asset: "*.rpm"
+
   # --- itch.io (free downloads whose terms allow redistribution) ---
   - name: harbour-eliza8020
     itch: wdsteve/eliza-8020

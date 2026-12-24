@@ -6,6 +6,19 @@
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
 
+harbour-retrotunes:
+  title: RetroTunes
+  category: Multimedia
+  summary: Retro music player with cassette animation and C64/amber/phosphor themes
+  description: >
+    A retro music player for the Callback — spinning cassette, chunky pixel
+    covers, and C64, amber, green-phosphor and LCD themes. Made for the buttons;
+    uses the outer display.
+  requires:
+    - gstreamer / QtMultimedia (usually present)
+  author: booth0189
+  homepage: https://github.com/booth0189/Callback-RetroTunes
+
 harbour-eliza8020:
   title: ELIZA 8020
   category: Fun
