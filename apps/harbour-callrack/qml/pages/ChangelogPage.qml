@@ -49,26 +49,39 @@ Page {
 
         delegate: ListItem {
             width: ListView.view.width
-            contentHeight: Theme.itemSizeMedium
+            contentHeight: dcol.height + 2 * Theme.paddingMedium
             property bool known: !!page.byName[modelData.name]
             enabled: known
             onClicked: if (known) pageStack.push(Qt.resolvedUrl("AppPage.qml"),
                        { base: page.base, app: page.byName[modelData.name] })
 
-            Label {
-                id: tag
-                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                width: Theme.itemSizeSmall
-                text: page.tagText(modelData.change)
-                color: page.tagColor(modelData.change)
-                font.pixelSize: Theme.fontSizeExtraSmall
-                font.bold: true
-            }
             Column {
+                id: dcol
                 anchors {
-                    left: tag.right; leftMargin: Theme.paddingMedium
-                    right: dateL.left; rightMargin: Theme.paddingMedium
+                    left: parent.left; leftMargin: Theme.horizontalPageMargin
+                    right: parent.right; rightMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
+                }
+                spacing: 2
+
+                // top line: change tag (left) + date (right)
+                Item {
+                    width: parent.width
+                    height: tag.height
+                    Label {
+                        id: tag
+                        anchors.left: parent.left
+                        text: page.tagText(modelData.change)
+                        color: page.tagColor(modelData.change)
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        font.bold: true
+                    }
+                    Label {
+                        anchors.right: parent.right
+                        text: modelData.date || ""
+                        color: Theme.secondaryColor
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                    }
                 }
                 Label {
                     width: parent.width; truncationMode: TruncationMode.Fade
@@ -81,12 +94,6 @@ Page {
                     text: page.detail(modelData)
                     color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
                 }
-            }
-            Label {
-                id: dateL
-                anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                text: modelData.date || ""
-                color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
             }
         }
 
