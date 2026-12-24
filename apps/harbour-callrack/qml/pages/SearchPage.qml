@@ -43,8 +43,16 @@ Page {
     }
 
     function focusField() { searchField.forceActiveFocus() }
+    // Refocus once the page-push transition has settled (a plain forceActiveFocus
+    // during the transition gets dropped), so the keypad is always on the field.
+    Timer { id: refocusTimer; interval: 400; onTriggered: focusField() }
     Component.onCompleted: focusField()
-    onStatusChanged: if (status === PageStatus.Active) focusField()
+    onStatusChanged: if (status === PageStatus.Active) { focusField(); refocusTimer.start() }
+    // ...and when the app itself becomes active again while this page is on top.
+    Connections {
+        target: Qt.application
+        onActiveChanged: if (Qt.application.active && page.status === PageStatus.Active) focusField()
+    }
 
     // The search field lives OUTSIDE the list, so recomputing results never
     // relayouts or steals focus from it (that was the other half of the bug).
@@ -56,6 +64,7 @@ Page {
         SearchField {
             id: searchField
             width: page.width
+            focus: true
             placeholderText: qsTr("Search apps")
             onTextChanged: debounce.restart()
         }
