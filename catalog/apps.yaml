@@ -583,3 +583,20 @@ libargon2:
 #   author: ...
 #   homepage: https://...
 #   apk: https://.../example.apk
+# --- Callback Scenes (RPM from GitHub Releases) ---
+
+callback-scenes:
+  title: Callback Scenes
+  category: System
+  summary: Keypad-first ambience switcher, creator and scheduler
+  description: >
+    Switch Sailfish OS ambiences with the Callback 8020's D-pad, OK and number
+    keys, create new ambiences from pictures on the phone or microSD card, and
+    schedule automatic time-of-day ambience changes with systemd user timers
+    (including a Commodore Day/Night preset). Fully offline. Includes 21
+    bundled ambiences right inside the package: 8 Commodore Classics (C64,
+    VIC-20, PET and Amiga), 8 Retro Computing systems (NeXTcube, SGI Indigo,
+    ZX Spectrum, BeBox, Sun SPARCstation, Atari Falcon, PC-98 and PDP-11), and
+    5 Cray Supercomputers.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/callback-scenes
