@@ -43,6 +43,10 @@
         <source>Empty catalog</source>
         <translation>Lege catalogus</translation>
     </message>
+    <message>
+        <source>Changelog</source>
+        <translation>Wijzigingen</translation>
+    </message>
 </context>
 <context>
     <name>UpdatesPage</name>
@@ -222,6 +226,10 @@
         <source>Donate via PayPal</source>
         <translation>Doneren via PayPal</translation>
     </message>
+    <message>
+        <source>Version </source>
+        <translation>Versie </translation>
+    </message>
 </context>
 <context>
     <name>CatNames</name>
@@ -308,6 +316,33 @@
     <message>
         <source>Ambiences</source>
         <translation>Ambiances</translation>
+    </message>
+</context>
+<context>
+    <name>ChangelogPage</name>
+    <message>
+        <source>Changelog</source>
+        <translation>Wijzigingen</translation>
+    </message>
+    <message>
+        <source>Added</source>
+        <translation>Toegevoegd</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Verwijderd</translation>
+    </message>
+    <message>
+        <source>Updated</source>
+        <translation>Bijgewerkt</translation>
+    </message>
+    <message>
+        <source>No changes yet</source>
+        <translation>Nog geen wijzigingen</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Verbindingsfout</translation>
     </message>
 </context>
 </TS>

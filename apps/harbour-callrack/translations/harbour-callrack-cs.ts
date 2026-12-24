@@ -43,6 +43,10 @@
         <source>Empty catalog</source>
         <translation>Prázdný katalog</translation>
     </message>
+    <message>
+        <source>Changelog</source>
+        <translation>Seznam změn</translation>
+    </message>
 </context>
 <context>
     <name>UpdatesPage</name>
@@ -222,6 +226,10 @@
         <source>Donate via PayPal</source>
         <translation>Přispět přes PayPal</translation>
     </message>
+    <message>
+        <source>Version </source>
+        <translation>Verze </translation>
+    </message>
 </context>
 <context>
     <name>CatNames</name>
@@ -308,6 +316,33 @@
     <message>
         <source>Ambiences</source>
         <translation>Ambience</translation>
+    </message>
+</context>
+<context>
+    <name>ChangelogPage</name>
+    <message>
+        <source>Changelog</source>
+        <translation>Seznam změn</translation>
+    </message>
+    <message>
+        <source>Added</source>
+        <translation>Přidáno</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Odebráno</translation>
+    </message>
+    <message>
+        <source>Updated</source>
+        <translation>Aktualizováno</translation>
+    </message>
+    <message>
+        <source>No changes yet</source>
+        <translation>Zatím žádné změny</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Chyba připojení</translation>
     </message>
 </context>
 </TS>

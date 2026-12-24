@@ -43,6 +43,10 @@
         <source>Empty catalog</source>
         <translation>Pusty katalog</translation>
     </message>
+    <message>
+        <source>Changelog</source>
+        <translation>Dziennik zmian</translation>
+    </message>
 </context>
 <context>
     <name>UpdatesPage</name>
@@ -222,6 +226,10 @@
         <source>Donate via PayPal</source>
         <translation>Wpłać przez PayPal</translation>
     </message>
+    <message>
+        <source>Version </source>
+        <translation>Wersja </translation>
+    </message>
 </context>
 <context>
     <name>CatNames</name>
@@ -308,6 +316,33 @@
     <message>
         <source>Ambiences</source>
         <translation>Klimaty</translation>
+    </message>
+</context>
+<context>
+    <name>ChangelogPage</name>
+    <message>
+        <source>Changelog</source>
+        <translation>Dziennik zmian</translation>
+    </message>
+    <message>
+        <source>Added</source>
+        <translation>Dodano</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Usunięto</translation>
+    </message>
+    <message>
+        <source>Updated</source>
+        <translation>Zaktualizowano</translation>
+    </message>
+    <message>
+        <source>No changes yet</source>
+        <translation>Brak zmian</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Błąd połączenia</translation>
     </message>
 </context>
 </TS>

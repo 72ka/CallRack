@@ -1,9 +1,13 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import harbour.callrack 1.0
 
 Page {
     id: page
     allowedOrientations: Orientation.All
+
+    Installer { id: inst }
+    property string appVersion: inst.installedVersion("harbour-callrack")
 
     SilicaFlickable {
         anchors.fill: parent
@@ -21,6 +25,13 @@ Page {
                 text: "CallRack"
                 font.pixelSize: Theme.fontSizeExtraLarge
                 color: Theme.highlightColor
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                visible: page.appVersion !== "" && page.appVersion !== "?"
+                text: qsTr("Version ") + page.appVersion
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
             }
 
             Label {

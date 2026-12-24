@@ -116,6 +116,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Changelog (added / removed / updated apps)
+        run: python3 tools/build_changelog.py --catalog build/public/catalog.json
+             --feed https://72ka.github.io/CallRack --out build/public/changelog.json || true
+
       - name: Generate zypper repo metadata
         run: createrepo_c build/public
 

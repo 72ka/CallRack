@@ -188,6 +188,11 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
                            { base: page.feed, apps: page.allApps })
             }
+            MenuItem {
+                text: qsTr("Changelog")
+                onClicked: pageStack.push(Qt.resolvedUrl("ChangelogPage.qml"),
+                           { base: page.feed, apps: page.allApps })
+            }
         }
 
         delegate: BackgroundItem {

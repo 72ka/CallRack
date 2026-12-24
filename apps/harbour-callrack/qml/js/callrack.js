@@ -28,6 +28,26 @@ function fetchCatalog(base, onOk, onErr) {
     xhr.send();
 }
 
+// download changelog.json -> list of change entries (newest first)
+function fetchChangelog(base, onOk, onErr) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url(base, "changelog.json"));
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== XMLHttpRequest.DONE) return;
+        if (xhr.status === 200 || xhr.status === 0) {
+            try {
+                var data = JSON.parse(xhr.responseText);
+                onOk(data.entries || []);
+            } catch (e) {
+                if (onErr) onErr("Invalid changelog");
+            }
+        } else {
+            if (onErr) onErr("HTTP " + xhr.status);
+        }
+    };
+    xhr.send();
+}
+
 // group apps by category -> [{category, apps:[...]}]
 function byCategory(apps) {
     var map = {};
