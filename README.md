@@ -173,6 +173,29 @@ the app still installs fine, but CallRack can only show "Installed" (it can't of
 "Update") and warns the user that it can't tell the installed version. (Apps built here
 get this key injected automatically.)
 
+### Content / data packs (no launcher) — ambiences, dictionaries, libraries
+
+CallRack isn't only for launchable apps. **Launcher-less packages are welcome** — e.g.
+Sailfish **ambience/theme packs** (`.ambience` + wallpapers under `/usr/share/ambience/`,
+picked up by the Ambiences switcher and by apps like Callback Scenes), keypad
+dictionaries, or shared libraries. They install the same no-root way (the system
+installer writes to `/usr/share/…` as root). Put them in a fitting category — e.g.
+**`Ambiences`** or **`Libraries`** — in `catalog/apps.yaml`.
+
+Because such a pack ships **no `.desktop`**, CallRack can't read an `X-CallRack-Version`,
+so by default it shows **Install** only (no "Update" badge) — which is fine for packs
+that rarely change. If you *do* want update detection, ship a tiny **hidden** desktop
+marker at `/usr/share/applications/<pkg>.desktop` carrying the version and no launcher:
+```ini
+[Desktop Entry]
+Type=Application
+NoDisplay=true
+Name=<Your Pack>
+X-CallRack-Version=1.0
+```
+CallRack then detects it as installed, reads the version, and offers updates — without
+adding any icon to the home screen.
+
 ---
 
 ## How it works

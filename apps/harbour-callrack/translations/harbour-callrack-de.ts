@@ -305,5 +305,9 @@
         <source>Installed</source>
         <translation>Installiert</translation>
     </message>
+    <message>
+        <source>Ambiences</source>
+        <translation>Ambiente</translation>
+    </message>
 </context>
 </TS>

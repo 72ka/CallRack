@@ -305,5 +305,9 @@
         <source>Installed</source>
         <translation>Nainstalované</translation>
     </message>
+    <message>
+        <source>Ambiences</source>
+        <translation>Ambience</translation>
+    </message>
 </context>
 </TS>
