@@ -1,1 +1,2 @@
 singleton CatNames 1.0 CatNames.qml
+singleton Style 1.0 Style.qml
