@@ -142,6 +142,26 @@ In both cases, add the app's metadata (title, category, description, screenshots
 [`catalog/apps.yaml`](catalog/apps.yaml) under your package name. The app icon is taken
 from your RPM automatically.
 
+### Add screenshots (shown on the app's page)
+Please include a few — they're displayed, swipeable, on your app's page in CallRack.
+
+1. Put the image files in the repo's top-level [`screenshots/`](screenshots/) folder,
+   e.g. `screenshots/harbour-yourapp-1.png`.
+2. List them under your app in [`catalog/apps.yaml`](catalog/apps.yaml):
+   ```yaml
+   harbour-yourapp:
+     title: Your App
+     # …
+     screenshots:
+       - harbour-yourapp-1.png
+       - harbour-yourapp-2.png
+   ```
+
+Tips: **PNG or JPG**, real captures from the device (it's **480×640**, portrait), name
+them after your package so they don't clash, and keep them a sensible size (a few hundred
+KB each). You can list as many as you like; they appear in the order given. A
+**`changelog:`** field in the same entry is shown as "What's new".
+
 **Tip — enable update detection:** add an `X-CallRack-Version` key to your app's
 `.desktop` (under `[Desktop Entry]`), matching your app version, e.g.:
 ```ini
