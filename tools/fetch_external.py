@@ -120,31 +120,60 @@ def resolve_chum(pkg, arch=None):
     raise RuntimeError("no Chum RPM found for %s" % pkg)
 
 
+_ITCH_UA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+
+
 def resolve_itch(game, pattern, exts=(".rpm",)):
     """Return (filename, download_url) for the best matching upload on an itch.io
-    page. `game` is "user/slug". Works for free downloads with no API key: scrape
-    the page for the CSRF token and the upload ids, then POST to get a signed URL.
-    That URL is short-lived (~60 s), so the caller must download it right away."""
+    page. `game` is "user/slug". Works for free downloads with no API key. The
+    signed URL is short-lived (~60 s), so the caller must download it right away.
+
+    itch no longer inlines the upload list on the game page; it is now on a
+    tokenised download page reached via POST /download_url. We handle both."""
     if "/" not in game:
         raise RuntimeError("itch source must be 'user/game', got %r" % game)
     user, slug = game.split("/", 1)
     base = "https://%s.itch.io/%s" % (user, slug)
     cj = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    opener.addheaders = [("User-Agent", "CallRack-itch")]
+    opener.addheaders = [("User-Agent", _ITCH_UA)]
 
-    with opener.open(base, timeout=60) as r:          # 1) game page (sets a cookie)
-        html = r.read().decode("utf-8", "ignore")
-    m = re.search(r'csrf_token"\s+value="([^"]+)"', html)
-    if not m:
+    def get(url):
+        with opener.open(url, timeout=60) as r:
+            return r.read().decode("utf-8", "ignore")
+
+    def post(url, csrf):
+        body = urllib.parse.urlencode({"csrf_token": csrf}).encode()
+        req = urllib.request.Request(url, data=body, headers={
+            "User-Agent": _ITCH_UA, "Accept": "application/json",
+            "X-Requested-With": "XMLHttpRequest"})
+        with opener.open(req, timeout=60) as r:
+            return json.load(r)
+
+    def csrf_of(html):
+        m = re.search(r'csrf_token"\s+value="([^"]+)"', html)
+        return m.group(1) if m else None
+
+    def uploads_of(html):
+        out = []
+        for mm in re.finditer(r'data-upload_id="(\d+)"', html):
+            seg = html[mm.start():mm.start() + 400]
+            fn = re.search(r'title="([^"]+)"', seg)
+            out.append((mm.group(1), fn.group(1) if fn else ""))
+        return out
+
+    html = get(base)
+    csrf = csrf_of(html)
+    if not csrf:
         raise RuntimeError("no csrf_token on %s" % base)
-    csrf = m.group(1)
-
-    uploads = []                                      # 2) (upload_id, filename)
-    for mm in re.finditer(r'data-upload_id="(\d+)"', html):
-        seg = html[mm.start():mm.start() + 400]
-        fn = re.search(r'title="([^"]+)"', seg)
-        uploads.append((mm.group(1), fn.group(1) if fn else ""))
+    uploads = uploads_of(html)
+    if not uploads:                                   # new flow: tokenised download page
+        dl = post(base + "/download_url", csrf).get("url")
+        if not dl:
+            raise RuntimeError("itch gave no download_url for %s" % game)
+        html2 = get(dl)
+        csrf = csrf_of(html2) or csrf
+        uploads = uploads_of(html2)
 
     def ok(name):
         return name.endswith(tuple(exts)) and (not pattern or fnmatch.fnmatch(name, pattern))
@@ -157,15 +186,7 @@ def resolve_itch(game, pattern, exts=(".rpm",)):
     cand.sort(key=lambda x: rank(x[1]))
     uid, fname = cand[0]
 
-    body = urllib.parse.urlencode({"csrf_token": csrf}).encode()   # 3) signed URL
-    req = urllib.request.Request(
-        base + "/file/" + uid + "?source=game_download",
-        data=body,
-        headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
-                 "User-Agent": "CallRack-itch"})
-    with opener.open(req, timeout=60) as r:
-        j = json.load(r)
-    url = j.get("url")
+    url = post(base + "/file/" + uid + "?source=game_download", csrf).get("url")
     if not url:
         raise RuntimeError("itch returned no url for %s upload %s" % (game, uid))
     return fname, url
@@ -179,7 +200,10 @@ def main():
     data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
     sources = data.get("sources") or []
     print("Fetching third-party RPMs: %d item(s)" % len(sources))
+    ok = 0
+    failed = []
     for s in sources:
+        who = s.get("name") or s.get("repo") or s.get("chum") or s.get("itch") or s.get("url")
         try:
             if s.get("repo"):
                 fname, url = resolve_latest_asset(s["repo"], s.get("asset"))
@@ -194,9 +218,14 @@ def main():
             with _http(url) as r, open(dst, "wb") as f:
                 f.write(r.read())
             print("  %s <- %s" % (fname, url))
+            ok += 1
         except Exception as e:
-            print("  ERROR %s: %s" % (s.get("repo") or s.get("url"), e), file=sys.stderr)
-            sys.exit(1)
+            # One flaky third-party source (an itch page change, a rate limit,
+            # a yanked release) must not sink the whole feed. Skip it and go on.
+            print("  SKIP %s: %s" % (who, e), file=sys.stderr)
+            failed.append(who)
+    print("Fetched %d/%d; skipped %d%s"
+          % (ok, len(sources), len(failed), (": " + ", ".join(failed)) if failed else ""))
 
 
 if __name__ == "__main__":
