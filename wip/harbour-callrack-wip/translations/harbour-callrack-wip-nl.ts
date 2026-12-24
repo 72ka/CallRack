@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="nl" sourcelanguage="en">
+<context>
+    <name>CategoriesPage</name>
+    <message>
+        <source>About</source>
+        <translation>Over</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>Community app store for the Commodore Callback.</source>
+        <translation>Community-appwinkel voor de Commodore Callback.</translation>
+    </message>
+    <message>
+        <source>Updates available: %1</source>
+        <translation>Updates beschikbaar: %1</translation>
+    </message>
+    <message>
+        <source>Updates (%1)</source>
+        <translation>Updates (%1)</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Controleren op updates</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Zoeken</translation>
+    </message>
+    <message>
+        <source>Update CallRack to version %1</source>
+        <translation>CallRack bijwerken naar versie %1</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Verbindingsfout</translation>
+    </message>
+    <message>
+        <source>Empty catalog</source>
+        <translation>Lege catalogus</translation>
+    </message>
+    <message>
+        <source>Changelog</source>
+        <translation>Wijzigingen</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatesPage</name>
+    <message>
+        <source>Updates</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Bijwerken</translation>
+    </message>
+    <message>
+        <source>Everything is up to date</source>
+        <translation>Alles is up-to-date</translation>
+    </message>
+    <message>
+        <source>Update all</source>
+        <translation>Alles bijwerken</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <source>Search</source>
+        <translation>Zoeken</translation>
+    </message>
+    <message>
+        <source>Search apps</source>
+        <translation>Apps zoeken</translation>
+    </message>
+    <message>
+        <source>Type a name, keyword, category or author</source>
+        <translation>Typ een naam, trefwoord, categorie of auteur</translation>
+    </message>
+</context>
+<context>
+    <name>AppListPage</name>
+    <message>
+        <source>Install</source>
+        <translation>Installeren</translation>
+    </message>
+</context>
+<context>
+    <name>AppPage</name>
+    <message>
+        <source>Downloading…</source>
+        <translation>Downloaden…</translation>
+    </message>
+    <message>
+        <source>Opening the installer…</source>
+        <translation>Installatieprogramma openen…</translation>
+    </message>
+    <message>
+        <source>After the download, confirm the installation in the system dialog. It requires “untrusted software” enabled in Settings. To remove an app, long-press it on the home screen.</source>
+        <translation>Bevestig na het downloaden de installatie in het systeemdialoog. Hiervoor moet “niet-vertrouwde software” aanstaan in Instellingen. Een app verwijder je door hem op het startscherm lang ingedrukt te houden.</translation>
+    </message>
+    <message>
+        <source>Version </source>
+        <translation>Versie </translation>
+    </message>
+    <message>
+        <source>Author: </source>
+        <translation>Auteur: </translation>
+    </message>
+    <message>
+        <source>Requires: </source>
+        <translation>Vereist: </translation>
+    </message>
+    <message>
+        <source>Android app (App Support)</source>
+        <translation>Android-app (App Support)</translation>
+    </message>
+    <message>
+        <source>Sailfish app</source>
+        <translation>Sailfish-app</translation>
+    </message>
+    <message>
+        <source>Installed: </source>
+        <translation>Geïnstalleerd: </translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Installeren…</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Installeren</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>Installed, but I can't tell its version — tap Install to be sure you have the latest.</source>
+        <translation>Geïnstalleerd, maar de versie is onbekend — tik op Installeren om zeker de nieuwste te hebben.</translation>
+    </message>
+    <message>
+        <source>Updating…</source>
+        <translation>Bijwerken…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Bijwerken</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>Verwijderen…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Klaar</translation>
+    </message>
+    <message>
+        <source>Error: </source>
+        <translation>Fout: </translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Beschrijving</translation>
+    </message>
+    <message>
+        <source>Add to favorites</source>
+        <translation>Aan favorieten toevoegen</translation>
+    </message>
+    <message>
+        <source>Remove from favorites</source>
+        <translation>Uit favorieten verwijderen</translation>
+    </message>
+    <message>
+        <source>What's new</source>
+        <translation>Wat is er nieuw</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Over</translation>
+    </message>
+    <message>
+        <source>CallRack is a homebrew app repository for the Commodore Callback 8020 (Sailfish OS) — a store client that browses the catalog and installs apps with one tap.</source>
+        <translation>CallRack is een homebrew-apprepository voor de Commodore Callback 8020 (Sailfish OS) — een winkelclient die de catalogus doorbladert en apps met één tik installeert.</translation>
+    </message>
+    <message>
+        <source>Disclaimer</source>
+        <translation>Disclaimer</translation>
+    </message>
+    <message>
+        <source>Installing anything from here is at your own risk! These are unofficial apps, not reviewed or endorsed by Commodore or Jolla. The author takes no responsibility for anything.</source>
+        <translation>Alles installeren vanaf hier is op eigen risico! Dit zijn onofficiële apps, niet gecontroleerd of goedgekeurd door Commodore of Jolla. De auteur neemt geen enkele verantwoordelijkheid.</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Auteur</translation>
+    </message>
+    <message>
+        <source>YouTube channel:</source>
+        <translation>YouTube-kanaal:</translation>
+    </message>
+    <message>
+        <source>Plans</source>
+        <translation>Plannen</translation>
+    </message>
+    <message>
+        <source>Apps from all creators will be added here over time.</source>
+        <translation>Na verloop van tijd worden hier apps van alle makers toegevoegd.</translation>
+    </message>
+    <message>
+        <source>Support</source>
+        <translation>Steunen</translation>
+    </message>
+    <message>
+        <source>Donate via PayPal</source>
+        <translation>Doneren via PayPal</translation>
+    </message>
+    <message>
+        <source>Version </source>
+        <translation>Versie </translation>
+    </message>
+</context>
+<context>
+    <name>CatNames</name>
+    <message>
+        <source>Banking</source>
+        <translation>Bankieren</translation>
+    </message>
+    <message>
+        <source>Car</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Fun</source>
+        <translation>Plezier</translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation>Spellen</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Grafisch</translation>
+    </message>
+    <message>
+        <source>Internet</source>
+        <translation>Internet</translation>
+    </message>
+    <message>
+        <source>Libraries</source>
+        <translation>Bibliotheken</translation>
+    </message>
+    <message>
+        <source>Maps</source>
+        <translation>Kaarten</translation>
+    </message>
+    <message>
+        <source>Multimedia</source>
+        <translation>Multimedia</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Netwerk</translation>
+    </message>
+    <message>
+        <source>Productivity</source>
+        <translation>Productiviteit</translation>
+    </message>
+    <message>
+        <source>Reading</source>
+        <translation>Lezen</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>Wetenschap</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Systeem</translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation>Reizen</translation>
+    </message>
+    <message>
+        <source>Utilities</source>
+        <translation>Hulpprogramma's</translation>
+    </message>
+    <message>
+        <source>Weather</source>
+        <translation>Weer</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Overig</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>Favorieten</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>Ambiences</source>
+        <translation>Ambiances</translation>
+    </message>
+</context>
+<context>
+    <name>ChangelogPage</name>
+    <message>
+        <source>Changelog</source>
+        <translation>Wijzigingen</translation>
+    </message>
+    <message>
+        <source>Added</source>
+        <translation>Toegevoegd</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Verwijderd</translation>
+    </message>
+    <message>
+        <source>Updated</source>
+        <translation>Bijgewerkt</translation>
+    </message>
+    <message>
+        <source>No changes yet</source>
+        <translation>Nog geen wijzigingen</translation>
+    </message>
+    <message>
+        <source>Connection error</source>
+        <translation>Verbindingsfout</translation>
+    </message>
+</context>
+</TS>

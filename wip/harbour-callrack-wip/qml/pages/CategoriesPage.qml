@@ -1,0 +1,313 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
+import harbour.callrack 1.0
+import ".."
+import "../js/callrack.js" as CallRack
+
+Page {
+    id: page
+    allowedOrientations: Orientation.All
+
+    property bool loading: true
+    property string error: ""
+
+    ConfigurationValue {
+        id: cfgFeed
+        key: "/apps/harbour-callrack-wip/feed"
+        defaultValue: "https://72ka.github.io/CallRack"
+    }
+    ConfigurationValue {
+        id: cfgFav
+        key: "/apps/harbour-callrack-wip/favorites"    // comma-separated app names
+        defaultValue: ""
+    }
+    property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
+    property int favCount: favoriteApps().length
+    property int installedCount: 0
+
+    ListModel { id: catModel }
+    property var allApps: []
+
+    property string feed: cfgFeed.value || "https://72ka.github.io/CallRack"
+
+    // Available updates across all installed apps: [{name,title,from,to,rpm}].
+    // Scales to many apps: one catalog fetch + a cheap local .desktop read each.
+    property var updates: []
+
+    Installer {
+        id: inst
+        onReadyToInstall: Qt.openUrlExternally("file://" + localPath)
+    }
+
+    function computeUpdates(apps) {
+        var list = [];
+        for (var j = 0; j < apps.length; j++) {
+            var a = apps[j];
+            var iv = inst.installedVersion(a.name);   // "" = not installed, "?" = version unknown
+            if (!iv || iv === "?") continue;
+            var cv = (a.version || "").split("-")[0];
+            if (cv && cv !== iv)
+                list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
+                            rpm: CallRack.url(page.feed, a.rpm), sha256: a.sha256 || "" });
+        }
+        page.updates = list;
+    }
+
+    function openUpdates() {
+        pageStack.push(Qt.resolvedUrl("UpdatesPage.qml"), { base: page.feed, updates: page.updates });
+    }
+
+    function reload() {
+        page.loading = true; page.error = ""; catModel.clear();
+        CallRack.fetchCatalog(page.feed, function (apps) {
+            page.allApps = apps;
+            computeUpdates(apps);
+            var groups = CallRack.byCategory(apps);
+            for (var i = 0; i < groups.length; i++)
+                catModel.append({ category: groups[i].category, count: groups[i].apps.length });
+            page.installedCount = installedApps().length;
+            page.loading = false;
+        }, function (e) { page.error = e; page.loading = false; });
+    }
+
+    function appsFor(cat) {
+        var out = [];
+        for (var i = 0; i < allApps.length; i++)
+            if ((allApps[i].category || "Other") === cat) out.push(allApps[i]);
+        return out;
+    }
+
+    function favoriteApps() {
+        var out = [];
+        for (var i = 0; i < allApps.length; i++)
+            if (favNames.indexOf(allApps[i].name) >= 0) out.push(allApps[i]);
+        return out;
+    }
+    function installedApps() {
+        var out = [];
+        for (var i = 0; i < allApps.length; i++)
+            if (inst.installedVersion(allApps[i].name) !== "") out.push(allApps[i]);
+        return out;
+    }
+
+    Component.onCompleted: reload()
+    // Refresh installed/update state when returning (e.g. after installing).
+    onStatusChanged: if (status === PageStatus.Active && !loading && allApps.length) {
+        installedCount = installedApps().length;
+        computeUpdates(allApps);
+    }
+
+    // reusable store row: tinted line icon + bold label + count pill
+    Component {
+        id: storeRow
+        BackgroundItem {
+            id: row
+            width: parent ? parent.width : 0
+            height: Theme.itemSizeLarge
+            property string rowKey
+            property string rowLabel
+            property int rowCount: -1
+            property bool hl: highlighted || ListView.isCurrentItem
+
+            Rectangle {   // selected background tint (keypad focus / press)
+                anchors.fill: parent; visible: row.hl
+                color: Theme.rgba(Theme.highlightColor, 0.12)
+            }
+            Rectangle {   // left accent bar
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: Theme.paddingSmall / 2; visible: row.hl; color: Theme.highlightColor
+            }
+            TintIcon {
+                id: ic
+                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                width: Theme.iconSizeMedium; height: width
+                src: Style.icon(row.rowKey)
+                tint: Theme.highlightColor
+            }
+            Label {
+                anchors { left: ic.right; leftMargin: Theme.paddingLarge
+                          right: pill.visible ? pill.left : parent.right; rightMargin: Theme.paddingMedium
+                          verticalCenter: parent.verticalCenter }
+                text: row.rowLabel; truncationMode: TruncationMode.Fade
+                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                color: row.hl ? Theme.highlightColor : Theme.primaryColor
+            }
+            Rectangle {
+                id: pill; visible: row.rowCount >= 0
+                anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                height: cnt.implicitHeight + Theme.paddingSmall
+                width: Math.max(height + Theme.paddingSmall, cnt.implicitWidth + Theme.paddingLarge)
+                radius: height / 2; color: "transparent"
+                border.width: 1
+                border.color: Theme.rgba(Theme.highlightColor, row.hl ? 0.9 : 0.4)
+                Label {
+                    id: cnt; anchors.centerIn: parent; text: row.rowCount
+                    color: row.hl ? Theme.highlightColor : Theme.secondaryColor
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+        }
+    }
+
+    SilicaListView {
+        anchors.fill: parent
+        model: catModel
+
+        header: Column {
+            width: page.width
+
+            // hero: logo + name/tagline + search / refresh
+            Item {
+                width: parent.width; height: Theme.itemSizeLarge + Theme.paddingMedium
+                Image {
+                    id: logo
+                    anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                    width: Theme.iconSizeMedium; height: width
+                    fillMode: Image.PreserveAspectFit
+                    source: "file:///usr/share/icons/hicolor/128x128/apps/harbour-callrack-wip.png"
+                }
+                IconButton {
+                    id: refreshBtn
+                    anchors { right: parent.right; rightMargin: Theme.paddingSmall; verticalCenter: parent.verticalCenter }
+                    icon.source: "image://theme/icon-m-refresh"
+                    onClicked: page.reload()
+                }
+                IconButton {
+                    id: searchBtn
+                    anchors { right: refreshBtn.left; verticalCenter: parent.verticalCenter }
+                    icon.source: "image://theme/icon-m-search"
+                    onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
+                               { base: page.feed, apps: page.allApps })
+                }
+                Column {
+                    anchors { left: logo.right; leftMargin: Theme.paddingMedium
+                              right: searchBtn.left; rightMargin: Theme.paddingMedium
+                              verticalCenter: parent.verticalCenter }
+                    Label {
+                        text: "CallRack WIP"; color: Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeLarge
+                    }
+                    Label {
+                        width: parent.width; truncationMode: TruncationMode.Fade
+                        text: qsTr("Community app store for the Commodore Callback.")
+                        color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
+                    }
+                }
+            }
+
+            // special rows
+            Loader {
+                width: parent.width; active: page.favCount > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "favorites";
+                    item.rowLabel = CatNames.name("Favorites");
+                    item.rowCount = Qt.binding(function () { return page.favCount; });
+                    item.clicked.connect(function () {
+                        pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                            { base: page.feed, category: "Favorites", apps: page.favoriteApps() });
+                    });
+                }
+            }
+            Loader {
+                width: parent.width; active: page.installedCount > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "installed";
+                    item.rowLabel = CatNames.name("Installed");
+                    item.rowCount = Qt.binding(function () { return page.installedCount; });
+                    item.clicked.connect(function () {
+                        pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                            { base: page.feed, category: "Installed", apps: page.installedApps() });
+                    });
+                }
+            }
+            Loader {
+                width: parent.width; active: page.updates.length > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "updates";
+                    item.rowLabel = CatNames.name("Updates");
+                    item.rowCount = Qt.binding(function () { return page.updates.length; });
+                    item.clicked.connect(function () { page.openUpdates(); });
+                }
+            }
+
+            SectionHeader { text: qsTr("Categories") }
+        }
+
+        PullDownMenu {
+            MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
+            MenuItem {
+                visible: page.updates.length > 0
+                text: qsTr("Updates (%1)").arg(page.updates.length)
+                onClicked: page.openUpdates()
+            }
+            MenuItem { text: qsTr("Check for updates"); onClicked: page.reload() }
+            MenuItem {
+                text: qsTr("Search")
+                onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
+                           { base: page.feed, apps: page.allApps })
+            }
+            MenuItem {
+                text: qsTr("Changelog")
+                onClicked: pageStack.push(Qt.resolvedUrl("ChangelogPage.qml"),
+                           { base: page.feed, apps: page.allApps })
+            }
+        }
+
+        delegate: BackgroundItem {
+            id: d
+            width: parent.width
+            height: Theme.itemSizeLarge
+            property bool hl: highlighted || ListView.isCurrentItem
+            onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                       { base: page.feed, category: model.category, apps: page.appsFor(model.category) })
+
+            Rectangle {
+                anchors.fill: parent; visible: d.hl
+                color: Theme.rgba(Theme.highlightColor, 0.12)
+            }
+            Rectangle {
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: Theme.paddingSmall / 2; visible: d.hl; color: Theme.highlightColor
+            }
+            TintIcon {
+                id: dic
+                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                width: Theme.iconSizeMedium; height: width
+                src: Style.icon(model.category)
+                tint: Theme.highlightColor
+            }
+            Label {
+                anchors { left: dic.right; leftMargin: Theme.paddingLarge
+                          right: dpill.left; rightMargin: Theme.paddingMedium
+                          verticalCenter: parent.verticalCenter }
+                text: CatNames.name(model.category); truncationMode: TruncationMode.Fade
+                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                color: d.hl ? Theme.highlightColor : Theme.primaryColor
+            }
+            Rectangle {
+                id: dpill
+                anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                height: dcnt.implicitHeight + Theme.paddingSmall
+                width: Math.max(height + Theme.paddingSmall, dcnt.implicitWidth + Theme.paddingLarge)
+                radius: height / 2; color: "transparent"
+                border.width: 1
+                border.color: Theme.rgba(Theme.highlightColor, d.hl ? 0.9 : 0.4)
+                Label {
+                    id: dcnt; anchors.centerIn: parent; text: model.count
+                    color: d.hl ? Theme.highlightColor : Theme.secondaryColor
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+        }
+
+        ViewPlaceholder {
+            enabled: !page.loading && catModel.count === 0
+            text: page.error ? qsTr("Connection error") : qsTr("Empty catalog")
+            hintText: page.error
+        }
+        VerticalScrollDecorator {}
+    }
+
+    BusyIndicator { anchors.centerIn: parent; size: BusyIndicatorSize.Large; running: page.loading }
+}

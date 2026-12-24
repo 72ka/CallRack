@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="2" y="2" width="124" height="124" rx="26" ry="26" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+  <!-- back P (light blue) -->
+  <path d="M46 34 H74 a21 21 0 0 1 0 42 H58 V100 H46 Z" fill="#009cde"/>
+  <!-- front P (dark blue), offset -->
+  <path d="M38 28 H66 a21 21 0 0 1 0 42 H50 V94 H38 Z" fill="#003087"/>
+</svg>

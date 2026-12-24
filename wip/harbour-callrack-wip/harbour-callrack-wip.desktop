@@ -1,0 +1,13 @@
+[Desktop Entry]
+X-CallRack-Version=0.35
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Exec=harbour-callrack-wip
+Icon=harbour-callrack-wip
+Name=CallRack WIP
+
+[X-Sailjail]
+# Network (download RPMs) + Downloads (hand the RPM to the system installer).
+Permissions=Internet;Downloads
+OrganizationName=cz.callrack
+ApplicationName=harbour-callrack-wip

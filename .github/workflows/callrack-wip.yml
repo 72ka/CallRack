@@ -1,0 +1,55 @@
+name: Build CallRack WIP
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wip/harbour-callrack-wip/**'
+      - '.github/workflows/callrack-wip.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SFOS_RELEASE: "5.2.0.15"
+  SFOS_ARCH: "aarch64"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build harbour-callrack-wip (aarch64) in Sailfish SDK
+        run: |
+          mkdir -p out && chmod a+rwx out
+          docker run --rm --privileged \
+            -v "$PWD/wip/harbour-callrack-wip:/src:ro" \
+            -v "$PWD/out:/out" \
+            coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
+            /bin/bash -lc '
+              set -e
+              TARGET=$(sdk-assistant list 2>/dev/null | grep -oE "SailfishOS-[0-9.]+-'"${SFOS_ARCH}"'" | head -1)
+              [ -z "$TARGET" ] && TARGET="SailfishOS-'"${SFOS_RELEASE}"'-'"${SFOS_ARCH}"'"
+              echo "== build target: $TARGET =="
+              mkdir -p /home/mersdk/build
+              cp -a /src/. /home/mersdk/build/
+              rm -rf /home/mersdk/build/RPMS
+              cd /home/mersdk/build
+              mb2 --target "$TARGET" build
+              for r in RPMS/*.rpm; do
+                case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
+              done
+            '
+          echo "=== built ==="; ls -l out/
+
+      # The redesigned CallRack client, packaged as harbour-callrack-wip so it
+      # installs ALONGSIDE the stable harbour-callrack for a side-by-side look.
+      # Published only as a build artifact of this run (download from the Actions
+      # page); never a Release and never in the feed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: callrack-wip-rpm
+          path: out/*.rpm
+          if-no-files-found: warn
