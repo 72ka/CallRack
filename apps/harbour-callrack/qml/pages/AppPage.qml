@@ -15,6 +15,7 @@ Page {
     property string status: ""
     property string rpmUrl: app.rpm ? CallRack.url(page.base, app.rpm) : ""
     property string pendingFile: ""   // downloaded file to delete once the installer closes
+    property var shotUrls: (app.screenshots || []).map(function (s) { return CallRack.url(page.base, s); })
 
     // "" = not installed, "?" = installed (version unknown), else installed version
     property string installedVer: ""
@@ -188,6 +189,11 @@ Page {
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     source: CallRack.url(page.base, modelData)
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: pageStack.push(Qt.resolvedUrl("FullscreenImage.qml"),
+                                   { shots: page.shotUrls, index: index })
+                    }
                 }
             }
 

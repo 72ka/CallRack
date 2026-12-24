@@ -29,6 +29,7 @@ DISTFILES += \
     qml/pages/AppPage.qml \
     qml/pages/AboutPage.qml \
     qml/pages/UpdatesPage.qml \
+    qml/pages/FullscreenImage.qml \
     qml/cover/CoverPage.qml \
     rpm/harbour-callrack.spec \
     harbour-callrack.desktop \
