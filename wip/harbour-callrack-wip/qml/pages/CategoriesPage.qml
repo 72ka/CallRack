@@ -121,7 +121,7 @@ Page {
             TintIcon {
                 id: ic
                 anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                width: Theme.iconSizeMedium; height: width
+                width: Theme.iconSizeSmallPlus; height: width
                 src: Style.icon(row.rowKey)
                 tint: Theme.highlightColor
             }
@@ -130,7 +130,7 @@ Page {
                           right: pill.visible ? pill.left : parent.right; rightMargin: Theme.paddingMedium
                           verticalCenter: parent.verticalCenter }
                 text: row.rowLabel; truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: Theme.fontSizeMedium
                 color: row.hl ? Theme.highlightColor : Theme.primaryColor
             }
             Rectangle {
@@ -273,7 +273,7 @@ Page {
             TintIcon {
                 id: dic
                 anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                width: Theme.iconSizeMedium; height: width
+                width: Theme.iconSizeSmallPlus; height: width
                 src: Style.icon(model.category)
                 tint: Theme.highlightColor
             }
@@ -282,7 +282,7 @@ Page {
                           right: dpill.left; rightMargin: Theme.paddingMedium
                           verticalCenter: parent.verticalCenter }
                 text: CatNames.name(model.category); truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: Theme.fontSizeMedium
                 color: d.hl ? Theme.highlightColor : Theme.primaryColor
             }
             Rectangle {
