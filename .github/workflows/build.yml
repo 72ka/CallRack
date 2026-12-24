@@ -9,7 +9,7 @@ on:
     - cron: '30 4 * * *'
 
 permissions:
-  contents: read
+  contents: write     # also publish the CallRack client to a Release
   pages: write
   id-token: write
   issues: write
@@ -126,6 +126,20 @@ jobs:
           cp -f icon.png build/public/icon.png 2>/dev/null || true
           cp -f screenshot.png build/public/screenshot.png 2>/dev/null || true
           cp -f README.md build/public/README.md || true
+
+      # Keep a single rolling Release that always holds the current CallRack client.
+      # Not on the daily schedule (that would just re-upload the same build).
+      - name: Publish the CallRack client to a Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: callrack
+          name: CallRack (latest client)
+          body: "The current CallRack client RPM. Install it once manually (enable untrusted software), then CallRack updates itself and every app from inside the app."
+          files: build/rpms/harbour-callrack-*.aarch64.rpm
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Discover candidate Callback apps (suggestions only)
         run: python3 tools/discover.py --out build/public/discovered.json || true
