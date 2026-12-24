@@ -87,7 +87,7 @@ sources:
     chum: libsodium
   - name: libargon2
     chum: libargon2
-  # --- Callback Scenes (GitHub releases; bundles the Commodore Classics ambiences) ---
+  # --- Callback Scenes (GitHub releases; bundles 21 retro & Cray ambiences) ---
   - name: callback-scenes
     repo: raishey/callback-scenes
     asset: "callback-scenes-*aarch64.rpm"
