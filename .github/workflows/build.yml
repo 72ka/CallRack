@@ -108,6 +108,8 @@ jobs:
         run: |
           mkdir -p build/rpms
           cp prebuilt/*.rpm build/rpms/ 2>/dev/null || true
+          # vendored RPMs we host ourselves (data packages with nowhere else to live)
+          cp vendor/*.rpm build/rpms/ 2>/dev/null || true
 
       - name: Assemble feed (catalog.json + rpms/ + icons/ + screenshots/)
         run: python3 tools/build_catalog.py --rpms build/rpms --out build/public

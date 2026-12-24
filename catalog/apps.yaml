@@ -6,6 +6,19 @@
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
 
+tt9-dictionary-cs-cz:
+  title: Czech T9
+  category: System
+  summary: Czech predictive keypad dictionary (T9)
+  description: >
+    Adds Czech predictive text (T9) on the physical keypad. The Callback ships
+    the Czech layout but no Czech dictionary; this supplies cs-CZ.sqlite
+    (561k words). Enable it in Settings → Text input; hold # to switch languages.
+  requires:
+    - tt9-layouts
+  author: 72ka
+  homepage: https://github.com/72ka/CallRack
+
 headphonefixer:
   title: Headphone Fixer
   category: Utilities
