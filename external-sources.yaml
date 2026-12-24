@@ -104,6 +104,18 @@ sources:
   - name: harbour-chime
     repo: briancalderon/harbourchime
     asset: "*aarch64.rpm"
+  - name: headphonefixer
+    repo: bzupnick/sailfish-headphonefixer
+    asset: "*aarch64.rpm"
+  - name: outerdisplay
+    repo: bzupnick/sailfish-outerdisplay
+    asset: "*aarch64.rpm"
+  - name: harbour-micgain
+    repo: JimKnopfIoT/harbour-micgain
+    asset: "*aarch64.rpm"
+  - name: harbour-frontscreen
+    repo: robinmaypanpan/callback-front-screen
+    asset: "*.rpm"
 
   # --- itch.io (free downloads whose terms allow redistribution) ---
   - name: harbour-eliza8020

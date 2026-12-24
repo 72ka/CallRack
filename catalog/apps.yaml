@@ -6,6 +6,44 @@
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
 
+headphonefixer:
+  title: Headphone Fixer
+  category: Utilities
+  summary: Keep Bluetooth headphones playing music, not the speaker
+  description: >
+    Fixes backwards A2DP sessions so music plays through your Bluetooth
+    headphones instead of the phone speaker.
+  author: bzupnick
+  homepage: https://github.com/bzupnick/sailfish-headphonefixer
+
+outerdisplay:
+  title: Outer Display
+  category: System
+  summary: A readable face for the Callback's outer display
+  description: >
+    Shows a readable face on the Commodore Callback 8020's outer display, with
+    an app to configure it.
+  author: bzupnick
+  homepage: https://github.com/bzupnick/sailfish-outerdisplay
+
+harbour-micgain:
+  title: Mic Gain
+  category: Utilities
+  summary: Fix quiet microphone recordings
+  description: >
+    Raises the microphone gain to fix quiet camera and video recordings.
+  author: JimKnopfIoT
+  homepage: https://github.com/JimKnopfIoT/harbour-micgain
+
+harbour-frontscreen:
+  title: Front Screen
+  category: System
+  summary: Style and animations for the front screen
+  description: >
+    Edit your Commodore Callback 8020 front screen — styles and animations.
+  author: robinmaypanpan
+  homepage: https://github.com/robinmaypanpan/callback-front-screen
+
 harbour-chime:
   title: Chime
   category: Utilities
