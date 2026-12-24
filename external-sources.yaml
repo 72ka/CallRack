@@ -16,6 +16,12 @@
 #   # c) a fixed URL:
 #   - name: harbour-other
 #     url:  https://.../harbour-other-1.0-1.aarch64.rpm
+#
+#   # d) an itch.io free download (CI resolves the signed URL at build time):
+#   - name: harbour-something
+#     itch: user/game-slug         # e.g. wdsteve/eliza-8020
+#     asset: "*aarch64.rpm"        # optional glob to pick the upload
+#     # Only for itch pages whose terms allow redistributing the unmodified file.
 
 sources:
   # --- TECH4NEWBS-STORE (GitHub releases) ---
@@ -91,3 +97,8 @@ sources:
   - name: callback-scenes
     repo: raishey/callback-scenes
     asset: "callback-scenes-*aarch64.rpm"
+
+  # --- itch.io (free downloads whose terms allow redistribution) ---
+  - name: harbour-eliza8020
+    itch: wdsteve/eliza-8020
+    asset: "*aarch64.rpm"

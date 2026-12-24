@@ -6,6 +6,18 @@
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
 
+harbour-eliza8020:
+  title: ELIZA 8020
+  category: Fun
+  summary: ELIZA (1966) chatbot, ported to the Callback
+  description: >
+    A native port of the classic ELIZA / DOCTOR chatbot (and AURA) to the
+    Commodore Callback 8020. Chat with the 1966 therapist on your keypad phone.
+  requires:
+    - qt5-qtmultimedia (usually present)
+  author: Horned Goat Productions
+  homepage: https://wdsteve.itch.io/eliza-8020
+
 harbour-oldcomp:
   title: OldComp
   category: Internet

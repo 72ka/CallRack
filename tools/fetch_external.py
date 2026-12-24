@@ -11,14 +11,20 @@ Each source is either:
   - a SailfishOS Chum package (auto-finds the newest build in the highest
     target): {name, chum, arch?}. `chum` is the package name; `arch` defaults
     to trying aarch64 then noarch.
+  - an itch.io free download: {name, itch, asset?}. `itch` is "user/game-slug";
+    the page is scraped (no API key) for a signed download URL at build time.
+    Only for pages whose terms allow redistributing the unmodified file.
 
 Usage:    python3 tools/fetch_external.py [--out build/rpms]
 """
 import argparse
 import fnmatch
+import http.cookiejar
 import json
 import os
+import re
 import sys
+import urllib.parse
 import urllib.request
 
 try:
@@ -114,6 +120,57 @@ def resolve_chum(pkg, arch=None):
     raise RuntimeError("no Chum RPM found for %s" % pkg)
 
 
+def resolve_itch(game, pattern, exts=(".rpm",)):
+    """Return (filename, download_url) for the best matching upload on an itch.io
+    page. `game` is "user/slug". Works for free downloads with no API key: scrape
+    the page for the CSRF token and the upload ids, then POST to get a signed URL.
+    That URL is short-lived (~60 s), so the caller must download it right away."""
+    if "/" not in game:
+        raise RuntimeError("itch source must be 'user/game', got %r" % game)
+    user, slug = game.split("/", 1)
+    base = "https://%s.itch.io/%s" % (user, slug)
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    opener.addheaders = [("User-Agent", "CallRack-itch")]
+
+    with opener.open(base, timeout=60) as r:          # 1) game page (sets a cookie)
+        html = r.read().decode("utf-8", "ignore")
+    m = re.search(r'csrf_token"\s+value="([^"]+)"', html)
+    if not m:
+        raise RuntimeError("no csrf_token on %s" % base)
+    csrf = m.group(1)
+
+    uploads = []                                      # 2) (upload_id, filename)
+    for mm in re.finditer(r'data-upload_id="(\d+)"', html):
+        seg = html[mm.start():mm.start() + 400]
+        fn = re.search(r'title="([^"]+)"', seg)
+        uploads.append((mm.group(1), fn.group(1) if fn else ""))
+
+    def ok(name):
+        return name.endswith(tuple(exts)) and (not pattern or fnmatch.fnmatch(name, pattern))
+    cand = [(uid, fn) for uid, fn in uploads if ok(fn)]
+    if not cand:
+        raise RuntimeError("no matching upload on %s (pattern %s)" % (base, pattern))
+
+    def rank(n):
+        return 0 if ("aarch64" in n or "arm64" in n) else (1 if "noarch" in n else 2)
+    cand.sort(key=lambda x: rank(x[1]))
+    uid, fname = cand[0]
+
+    body = urllib.parse.urlencode({"csrf_token": csrf}).encode()   # 3) signed URL
+    req = urllib.request.Request(
+        base + "/file/" + uid + "?source=game_download",
+        data=body,
+        headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                 "User-Agent": "CallRack-itch"})
+    with opener.open(req, timeout=60) as r:
+        j = json.load(r)
+    url = j.get("url")
+    if not url:
+        raise RuntimeError("itch returned no url for %s upload %s" % (game, uid))
+    return fname, url
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "rpms"))
@@ -128,6 +185,8 @@ def main():
                 fname, url = resolve_latest_asset(s["repo"], s.get("asset"))
             elif s.get("chum"):
                 fname, url = resolve_chum(s["chum"], s.get("arch"))
+            elif s.get("itch"):
+                fname, url = resolve_itch(s["itch"], s.get("asset"))
             else:
                 url = s["url"]
                 fname = s.get("filename") or os.path.basename(url.split("?")[0])
