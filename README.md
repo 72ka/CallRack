@@ -42,11 +42,69 @@ app. No cable needed again.
 
 ---
 
-## What's inside
+## Features
 
-Open the app to browse the current catalog — things like weather, podcasts, a music
-player, a tasks/CalDAV client, a forum client, and CallRack itself. The list grows as
-developers add their apps.
+- **No root, no account, no fees.** Installs the way tapping a downloaded file does —
+  you just confirm the system prompt ("untrusted software" enabled once).
+- **One-tap install** of Sailfish RPMs *and* Android APKs (via Android App Support).
+- **Self-updating** — CallRack updates itself and every installed app from inside the
+  app. It checks for updates across **everything you have installed** (one catalog fetch
+  + a cheap local version read), with an **Update all**. No cable after the first setup.
+- **A real, browsable store** — a curated catalog you can explore:
+  - **Categories** (localized), collapsible on the web page.
+  - **Full-text search** across name, summary, category and author — tuned for the T9
+    keypad (debounced so multi-tap isn't eaten; focus lands in the field).
+  - **Favorites** and an **Installed** view.
+  - **Screenshots** and a **"What's new"** changelog on each app's page.
+- **Many sources, one place.** CallRack lists apps *wherever they already live* and
+  mirrors them into one feed:
+  - **GitHub releases** (auto-updating — a new release reaches users automatically),
+  - **SailfishOS Chum**, **itch.io** free downloads, **Android APKs**, and
+    self-hosted packages.
+- **Integrity checked.** Every mirrored package is **SHA-256 verified** before it's
+  handed to the installer. Apps are labelled **Android** vs **Sailfish**.
+- **Made for the Callback 8020.** Keypad/D-pad navigation, and a **Czech / German /
+  Polish** UI with localized category names.
+- **Serverless feed.** A static feed on GitHub Pages (`catalog.json` + a standard zypper
+  `repodata/` + the RPMs/icons), rebuilt nightly so new upstream releases show up on
+  their own. A bot also **discovers new Callback apps** on GitHub daily and files them
+  for review.
+- **Curated & community-driven.** Anyone can submit via pull request; each submission is
+  **vetted** (dependencies, install scriptlets, license) before it's listed. There's also
+  a **web storefront** at the Pages URL.
+
+---
+
+## How CallRack compares
+
+Different tools for different jobs — here's where CallRack fits next to the other ways to
+get apps on a Sailfish phone.
+
+### vs SailfishOS Chum
+Chum is a community **OBS repository** you enable on the phone; apps must be **built and
+published on Chum's OBS**, and its client is touch-oriented and general-Sailfish.
+CallRack needs **no repo to enable and no OBS** — it lists apps from wherever they already
+are (GitHub, itch.io, **Android APKs**, and even **Chum itself**), curated and localized
+**for the Callback**, keypad-first, one-tap, no root.
+*(Chum's strength: it's a true zypper repo with dependency resolution and a large
+catalog. CallRack installs packages directly, so an app's dependencies need to already be
+on the device — which is why listings note the deps they expect.)*
+
+### vs [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon)
+Harpoon is a **personal installer/updater**: you add **each app yourself** by its repo
+URL, link or QR code, and it keeps them updated (even in the background). There is **no
+catalog to browse** — you have to already know the app you want.
+CallRack is a **curated storefront**: you **browse and discover** a vetted collection of
+Callback apps by category, search, favorites and screenshots — **without knowing any
+URLs** — and it also installs **Android APKs** and **itch.io** apps and marks Android vs
+Sailfish.
+*(Harpoon's strengths worth knowing: background auto-update when the app is closed,
+subscribing to any repo without waiting for curation, QR/link adding, list
+export/import, and signed-provenance checks. CallRack checks for updates when you open it
+or on demand, and its catalog is curated rather than open-ended.)*
+
+In short: **Chum** = build-on-OBS repo, **Harpoon** = bring-your-own-URL updater,
+**CallRack** = a curated, multi-source, no-root **store** made for the Callback 8020.
 
 ---
 
