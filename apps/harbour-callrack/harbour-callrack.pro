@@ -12,7 +12,17 @@ TRANSLATIONS += \
     translations/harbour-callrack-de.ts \
     translations/harbour-callrack-pl.ts \
     translations/harbour-callrack-nl.ts \
-    translations/harbour-callrack-fr.ts
+    translations/harbour-callrack-fr.ts \
+    translations/harbour-callrack-it.ts \
+    translations/harbour-callrack-es.ts \
+    translations/harbour-callrack-fi.ts \
+    translations/harbour-callrack-ru.ts \
+    translations/harbour-callrack-sv.ts \
+    translations/harbour-callrack-da.ts \
+    translations/harbour-callrack-nb.ts \
+    translations/harbour-callrack-pt.ts \
+    translations/harbour-callrack-hu.ts \
+    translations/harbour-callrack-uk.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
@@ -40,6 +50,16 @@ DISTFILES += \
     translations/harbour-callrack-de.ts \
     translations/harbour-callrack-pl.ts \
     translations/harbour-callrack-nl.ts \
-    translations/harbour-callrack-fr.ts
+    translations/harbour-callrack-fr.ts \
+    translations/harbour-callrack-it.ts \
+    translations/harbour-callrack-es.ts \
+    translations/harbour-callrack-fi.ts \
+    translations/harbour-callrack-ru.ts \
+    translations/harbour-callrack-sv.ts \
+    translations/harbour-callrack-da.ts \
+    translations/harbour-callrack-nb.ts \
+    translations/harbour-callrack-pt.ts \
+    translations/harbour-callrack-hu.ts \
+    translations/harbour-callrack-uk.ts
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
