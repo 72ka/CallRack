@@ -98,81 +98,140 @@ Page {
         computeUpdates(allApps);
     }
 
+    // reusable store row: tinted line icon + bold label + count pill
+    Component {
+        id: storeRow
+        BackgroundItem {
+            id: row
+            width: parent ? parent.width : 0
+            height: Theme.itemSizeLarge
+            property string rowKey
+            property string rowLabel
+            property int rowCount: -1
+            property bool hl: highlighted || ListView.isCurrentItem
+
+            Rectangle {   // selected background tint (keypad focus / press)
+                anchors.fill: parent; visible: row.hl
+                color: Theme.rgba(Theme.highlightColor, 0.12)
+            }
+            Rectangle {   // left accent bar
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: Theme.paddingSmall / 2; visible: row.hl; color: Theme.highlightColor
+            }
+            TintIcon {
+                id: ic
+                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                width: Theme.iconSizeMedium; height: width
+                src: Style.icon(row.rowKey)
+                tint: Theme.highlightColor
+            }
+            Label {
+                anchors { left: ic.right; leftMargin: Theme.paddingLarge
+                          right: pill.visible ? pill.left : parent.right; rightMargin: Theme.paddingMedium
+                          verticalCenter: parent.verticalCenter }
+                text: row.rowLabel; truncationMode: TruncationMode.Fade
+                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                color: row.hl ? Theme.highlightColor : Theme.primaryColor
+            }
+            Rectangle {
+                id: pill; visible: row.rowCount >= 0
+                anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                height: cnt.implicitHeight + Theme.paddingSmall
+                width: Math.max(height + Theme.paddingSmall, cnt.implicitWidth + Theme.paddingLarge)
+                radius: height / 2; color: "transparent"
+                border.width: 1
+                border.color: Theme.rgba(Theme.highlightColor, row.hl ? 0.9 : 0.4)
+                Label {
+                    id: cnt; anchors.centerIn: parent; text: row.rowCount
+                    color: row.hl ? Theme.highlightColor : Theme.secondaryColor
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+        }
+    }
+
     SilicaListView {
         anchors.fill: parent
         model: catModel
 
         header: Column {
             width: page.width
-            PageHeader { title: "CallRack" }
-            Image {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeExtraLarge; height: width
-                fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/icons/hicolor/172x172/apps/harbour-callrack.png"
-            }
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.secondaryColor
-                text: qsTr("Community app store for the Commodore Callback.")
-            }
 
-            BackgroundItem {
-                visible: page.updates.length > 0
-                width: parent.width
-                height: page.updates.length > 0 ? Theme.itemSizeMedium : 0
-                onClicked: page.openUpdates()
-                Label {
-                    anchors.centerIn: parent
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    font.bold: true
-                    color: Theme.highlightColor
-                    text: qsTr("Updates available: %1").arg(page.updates.length)
-                }
-            }
-
-            BackgroundItem {
-                id: bgFav
-                visible: page.favCount > 0
-                width: parent.width
-                height: visible ? Theme.itemSizeSmall : 0
-                onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
-                           { base: page.feed, category: "Favorites", apps: page.favoriteApps() })
-                Label {
+            // hero: logo + name/tagline + search / refresh
+            Item {
+                width: parent.width; height: Theme.itemSizeLarge + Theme.paddingMedium
+                Image {
+                    id: logo
                     anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                    text: "★ " + CatNames.name("Favorites")
-                    color: bgFav.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    width: Theme.iconSizeMedium; height: width
+                    fillMode: Image.PreserveAspectFit
+                    source: "file:///usr/share/icons/hicolor/128x128/apps/harbour-callrack.png"
                 }
-                Label {
-                    anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                    text: page.favCount; color: Theme.secondaryColor
+                IconButton {
+                    id: refreshBtn
+                    anchors { right: parent.right; rightMargin: Theme.paddingSmall; verticalCenter: parent.verticalCenter }
+                    icon.source: "image://theme/icon-m-refresh"
+                    onClicked: page.reload()
                 }
-            }
-            BackgroundItem {
-                id: bgInst
-                visible: page.installedCount > 0
-                width: parent.width
-                height: visible ? Theme.itemSizeSmall : 0
-                onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
-                           { base: page.feed, category: "Installed", apps: page.installedApps() })
-                Label {
-                    anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                    text: CatNames.name("Installed")
-                    color: bgInst.highlighted ? Theme.highlightColor : Theme.primaryColor
+                IconButton {
+                    id: searchBtn
+                    anchors { right: refreshBtn.left; verticalCenter: parent.verticalCenter }
+                    icon.source: "image://theme/icon-m-search"
+                    onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
+                               { base: page.feed, apps: page.allApps })
                 }
-                Label {
-                    anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
-                    text: page.installedCount; color: Theme.secondaryColor
+                Column {
+                    anchors { left: logo.right; leftMargin: Theme.paddingMedium
+                              right: searchBtn.left; rightMargin: Theme.paddingMedium
+                              verticalCenter: parent.verticalCenter }
+                    Label {
+                        text: "CallRack"; color: Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeLarge
+                    }
+                    Label {
+                        width: parent.width; truncationMode: TruncationMode.Fade
+                        text: qsTr("Community app store for the Commodore Callback.")
+                        color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall
+                    }
                 }
             }
 
-            Item { width: 1; height: Theme.paddingLarge }
+            // special rows
+            Loader {
+                width: parent.width; active: page.favCount > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "favorites";
+                    item.rowLabel = CatNames.name("Favorites");
+                    item.rowCount = Qt.binding(function () { return page.favCount; });
+                    item.clicked.connect(function () {
+                        pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                            { base: page.feed, category: "Favorites", apps: page.favoriteApps() });
+                    });
+                }
+            }
+            Loader {
+                width: parent.width; active: page.installedCount > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "installed";
+                    item.rowLabel = CatNames.name("Installed");
+                    item.rowCount = Qt.binding(function () { return page.installedCount; });
+                    item.clicked.connect(function () {
+                        pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                            { base: page.feed, category: "Installed", apps: page.installedApps() });
+                    });
+                }
+            }
+            Loader {
+                width: parent.width; active: page.updates.length > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "updates";
+                    item.rowLabel = CatNames.name("Updates");
+                    item.rowCount = Qt.binding(function () { return page.updates.length; });
+                    item.clicked.connect(function () { page.openUpdates(); });
+                }
+            }
+
+            SectionHeader { text: qsTr("Categories") }
         }
 
         PullDownMenu {
@@ -196,25 +255,50 @@ Page {
         }
 
         delegate: BackgroundItem {
+            id: d
             width: parent.width
-            Label {
-                anchors {
-                    left: parent.left; leftMargin: Theme.horizontalPageMargin
-                    verticalCenter: parent.verticalCenter
-                }
-                text: CatNames.name(model.category)
-                color: highlighted ? Theme.highlightColor : Theme.primaryColor
-            }
-            Label {
-                anchors {
-                    right: parent.right; rightMargin: Theme.horizontalPageMargin
-                    verticalCenter: parent.verticalCenter
-                }
-                text: model.count
-                color: Theme.secondaryColor
-            }
+            height: Theme.itemSizeLarge
+            property bool hl: highlighted || ListView.isCurrentItem
             onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
                        { base: page.feed, category: model.category, apps: page.appsFor(model.category) })
+
+            Rectangle {
+                anchors.fill: parent; visible: d.hl
+                color: Theme.rgba(Theme.highlightColor, 0.12)
+            }
+            Rectangle {
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: Theme.paddingSmall / 2; visible: d.hl; color: Theme.highlightColor
+            }
+            TintIcon {
+                id: dic
+                anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                width: Theme.iconSizeMedium; height: width
+                src: Style.icon(model.category)
+                tint: Theme.highlightColor
+            }
+            Label {
+                anchors { left: dic.right; leftMargin: Theme.paddingLarge
+                          right: dpill.left; rightMargin: Theme.paddingMedium
+                          verticalCenter: parent.verticalCenter }
+                text: CatNames.name(model.category); truncationMode: TruncationMode.Fade
+                font.pixelSize: Theme.fontSizeLarge; font.bold: true
+                color: d.hl ? Theme.highlightColor : Theme.primaryColor
+            }
+            Rectangle {
+                id: dpill
+                anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                height: dcnt.implicitHeight + Theme.paddingSmall
+                width: Math.max(height + Theme.paddingSmall, dcnt.implicitWidth + Theme.paddingLarge)
+                radius: height / 2; color: "transparent"
+                border.width: 1
+                border.color: Theme.rgba(Theme.highlightColor, d.hl ? 0.9 : 0.4)
+                Label {
+                    id: dcnt; anchors.centerIn: parent; text: model.count
+                    color: d.hl ? Theme.highlightColor : Theme.secondaryColor
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
         }
 
         ViewPlaceholder {
