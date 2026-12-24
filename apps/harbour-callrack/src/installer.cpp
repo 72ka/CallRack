@@ -2,6 +2,7 @@
 
 #include <QNetworkRequest>
 #include <QNetworkReply>
+#include <QCryptographicHash>
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
@@ -31,7 +32,7 @@ void Installer::removeDownload(const QString &path)
         m_lastPath.clear();
 }
 
-void Installer::installUrl(const QString &url)
+void Installer::installUrl(const QString &url, const QString &sha256)
 {
     // housekeeping: drop the previous download before fetching a new one
     removeDownload(m_lastPath);
@@ -41,12 +42,25 @@ void Installer::installUrl(const QString &url)
     req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("CallRack"));
     QNetworkReply *reply = m_nam.get(req);
     connect(reply, &QNetworkReply::downloadProgress, this, &Installer::downloadProgress);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, url]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, url, sha256]() {
         if (reply->error() != QNetworkReply::NoError) {
             emit failed(reply->errorString());
             reply->deleteLater();
             return;
         }
+        const QByteArray data = reply->readAll();
+        reply->deleteLater();
+
+        // verify integrity when the catalog provides a checksum
+        if (!sha256.isEmpty()) {
+            const QString got = QString::fromLatin1(
+                QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+            if (got.compare(sha256.trimmed(), Qt::CaseInsensitive) != 0) {
+                emit failed(QStringLiteral("Checksum mismatch — download looks corrupted or tampered"));
+                return;
+            }
+        }
+
         // save into Downloads so the system installer (another process) can read it
         QString dir = downloadsDir();
         QDir().mkpath(dir);
@@ -57,12 +71,10 @@ void Installer::installUrl(const QString &url)
         QFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
             emit failed(QStringLiteral("Cannot save RPM"));
-            reply->deleteLater();
             return;
         }
-        f.write(reply->readAll());
+        f.write(data);
         f.close();
-        reply->deleteLater();
         m_lastPath = path;
         emit readyToInstall(path);
     });

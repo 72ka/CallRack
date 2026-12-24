@@ -17,6 +17,14 @@ Page {
         key: "/apps/harbour-callrack/feed"
         defaultValue: "https://72ka.github.io/CallRack"
     }
+    ConfigurationValue {
+        id: cfgFav
+        key: "/apps/harbour-callrack/favorites"    // comma-separated app names
+        defaultValue: ""
+    }
+    property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
+    property int favCount: favoriteApps().length
+    property int installedCount: 0
 
     ListModel { id: catModel }
     property var allApps: []
@@ -41,7 +49,7 @@ Page {
             var cv = (a.version || "").split("-")[0];
             if (cv && cv !== iv)
                 list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
-                            rpm: CallRack.url(page.feed, a.rpm) });
+                            rpm: CallRack.url(page.feed, a.rpm), sha256: a.sha256 || "" });
         }
         page.updates = list;
     }
@@ -58,6 +66,7 @@ Page {
             var groups = CallRack.byCategory(apps);
             for (var i = 0; i < groups.length; i++)
                 catModel.append({ category: groups[i].category, count: groups[i].apps.length });
+            page.installedCount = installedApps().length;
             page.loading = false;
         }, function (e) { page.error = e; page.loading = false; });
     }
@@ -69,7 +78,25 @@ Page {
         return out;
     }
 
+    function favoriteApps() {
+        var out = [];
+        for (var i = 0; i < allApps.length; i++)
+            if (favNames.indexOf(allApps[i].name) >= 0) out.push(allApps[i]);
+        return out;
+    }
+    function installedApps() {
+        var out = [];
+        for (var i = 0; i < allApps.length; i++)
+            if (inst.installedVersion(allApps[i].name) !== "") out.push(allApps[i]);
+        return out;
+    }
+
     Component.onCompleted: reload()
+    // Refresh installed/update state when returning (e.g. after installing).
+    onStatusChanged: if (status === PageStatus.Active && !loading && allApps.length) {
+        installedCount = installedApps().length;
+        computeUpdates(allApps);
+    }
 
     SilicaListView {
         anchors.fill: parent
@@ -107,6 +134,41 @@ Page {
                     font.bold: true
                     color: Theme.highlightColor
                     text: qsTr("Updates available: %1").arg(page.updates.length)
+                }
+            }
+
+            BackgroundItem {
+                id: bgFav
+                visible: page.favCount > 0
+                width: parent.width
+                height: visible ? Theme.itemSizeSmall : 0
+                onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                           { base: page.feed, category: "Favorites", apps: page.favoriteApps() })
+                Label {
+                    anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                    text: "★ " + CatNames.name("Favorites")
+                    color: bgFav.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
+                Label {
+                    anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                    text: page.favCount; color: Theme.secondaryColor
+                }
+            }
+            BackgroundItem {
+                id: bgInst
+                visible: page.installedCount > 0
+                width: parent.width
+                height: visible ? Theme.itemSizeSmall : 0
+                onClicked: pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                           { base: page.feed, category: "Installed", apps: page.installedApps() })
+                Label {
+                    anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                    text: CatNames.name("Installed")
+                    color: bgInst.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
+                Label {
+                    anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                    text: page.installedCount; color: Theme.secondaryColor
                 }
             }
 

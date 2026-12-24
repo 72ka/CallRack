@@ -16,8 +16,9 @@ class Installer : public QObject
 public:
     explicit Installer(QObject *parent = nullptr);
 
-    // download the RPM from url; emits readyToInstall(path) or failed(msg)
-    Q_INVOKABLE void installUrl(const QString &url);
+    // download the RPM from url; emits readyToInstall(path) or failed(msg).
+    // If sha256 is given, the download is verified against it before install.
+    Q_INVOKABLE void installUrl(const QString &url, const QString &sha256 = QString());
 
     // Installed state, read from the app's system .desktop (readable from the
     // sandbox). Returns "" = not installed, "?" = installed but version unknown,

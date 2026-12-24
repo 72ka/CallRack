@@ -9,6 +9,7 @@ Page {
     property string base
     property var updates: []
     property string pendingFile: ""
+    property var queue: []          // "Update all" installs these one after another
 
     Installer {
         id: inst
@@ -18,8 +19,17 @@ Page {
         }
     }
 
-    onStatusChanged: if (status === PageStatus.Active && pendingFile !== "") {
-        inst.removeDownload(pendingFile); pendingFile = "";
+    function updateAll() { queue = page.updates.slice(); installNext(); }
+    function installNext() {
+        if (queue.length > 0) {
+            var u = queue.shift();
+            inst.installUrl(u.rpm, u.sha256 || "");
+        }
+    }
+
+    onStatusChanged: if (status === PageStatus.Active) {
+        if (pendingFile !== "") { inst.removeDownload(pendingFile); pendingFile = ""; }
+        if (queue.length > 0) installNext();   // continue a batch update after the installer closed
     }
 
     SilicaListView {
@@ -27,6 +37,14 @@ Page {
         model: page.updates
 
         header: PageHeader { title: qsTr("Updates") }
+
+        PullDownMenu {
+            MenuItem {
+                visible: page.updates.length > 1
+                text: qsTr("Update all")
+                onClicked: page.updateAll()
+            }
+        }
 
         delegate: ListItem {
             width: ListView.view.width
@@ -36,7 +54,7 @@ Page {
                 id: btn
                 anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
                 text: qsTr("Update")
-                onClicked: inst.installUrl(modelData.rpm)
+                onClicked: inst.installUrl(modelData.rpm, modelData.sha256 || "")
             }
             Column {
                 anchors {

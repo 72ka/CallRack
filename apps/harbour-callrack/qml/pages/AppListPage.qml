@@ -38,7 +38,7 @@ Page {
             menu: ContextMenu {
                 MenuItem {
                     text: qsTr("Install")
-                    onClicked: if (modelData.rpm) inst.installUrl(CallRack.url(page.base, modelData.rpm))
+                    onClicked: if (modelData.rpm) inst.installUrl(CallRack.url(page.base, modelData.rpm), modelData.sha256 || "")
                 }
             }
 

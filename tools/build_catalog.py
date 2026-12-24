@@ -10,6 +10,7 @@ Usage:    python3 tools/build_catalog.py [--rpms build/rpms] [--out build/public
 Requires: rpm (env RPM overrides), python3-yaml; optionally rpm2cpio+cpio for third-party icons.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -108,6 +109,7 @@ def main():
         name = h["name"]
         m = meta_all.get(name, {})
         shutil.copy(path, os.path.join(out_rpms, f))
+        sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
 
         # icon: prefer the app's own source, otherwise extract from the RPM
         icon_rel = ""
@@ -140,7 +142,9 @@ def main():
             "requires": m.get("requires") or [],
             "icon": icon_rel,
             "screenshots": shots_rel,
+            "changelog": (m.get("changelog") or "").strip(),
             "rpm": "rpms/%s" % f,
+            "sha256": sha,
             "source": "own" if (m.get("build")) else "external",
         })
 
@@ -187,6 +191,7 @@ def main():
             "requires": m.get("requires") or [],
             "icon": icon_rel,
             "screenshots": shots_rel,
+            "changelog": (m.get("changelog") or "").strip(),
             "rpm": apk,              # absolute APK URL; the client downloads & opens it
             "source": "apk",
         })

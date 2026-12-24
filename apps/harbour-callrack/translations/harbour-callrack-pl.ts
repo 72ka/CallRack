@@ -58,6 +58,10 @@
         <source>Everything is up to date</source>
         <translation>Wszystko jest aktualne</translation>
     </message>
+    <message>
+        <source>Update all</source>
+        <translation>Zaktualizuj wszystko</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -162,6 +166,18 @@
     <message>
         <source>Description</source>
         <translation>Opis</translation>
+    </message>
+    <message>
+        <source>Add to favorites</source>
+        <translation>Dodaj do ulubionych</translation>
+    </message>
+    <message>
+        <source>Remove from favorites</source>
+        <translation>Usuń z ulubionych</translation>
+    </message>
+    <message>
+        <source>What&#x27;s new</source>
+        <translation>Co nowego</translation>
     </message>
 </context>
 <context>
@@ -280,6 +296,14 @@
     <message>
         <source>Other</source>
         <translation>Inne</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>Ulubione</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Zainstalowane</translation>
     </message>
 </context>
 </TS>

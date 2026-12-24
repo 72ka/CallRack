@@ -58,6 +58,10 @@
         <source>Everything is up to date</source>
         <translation>Vše je aktuální</translation>
     </message>
+    <message>
+        <source>Update all</source>
+        <translation>Aktualizovat vše</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -162,6 +166,18 @@
     <message>
         <source>Description</source>
         <translation>Popis</translation>
+    </message>
+    <message>
+        <source>Add to favorites</source>
+        <translation>Přidat do oblíbených</translation>
+    </message>
+    <message>
+        <source>Remove from favorites</source>
+        <translation>Odebrat z oblíbených</translation>
+    </message>
+    <message>
+        <source>What&#x27;s new</source>
+        <translation>Co je nového</translation>
     </message>
 </context>
 <context>
@@ -280,6 +296,14 @@
     <message>
         <source>Other</source>
         <translation>Ostatní</translation>
+    </message>
+    <message>
+        <source>Favorites</source>
+        <translation>Oblíbené</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Nainstalované</translation>
     </message>
 </context>
 </TS>

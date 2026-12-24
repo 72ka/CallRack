@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
 import harbour.callrack 1.0
 import "../js/callrack.js" as CallRack
 
@@ -24,6 +25,20 @@ Page {
 
     function refresh() {
         installedVer = app.name ? inst.installedVersion(app.name) : "";
+    }
+
+    ConfigurationValue {
+        id: cfgFav
+        key: "/apps/harbour-callrack/favorites"
+        defaultValue: ""
+    }
+    function favList() { return (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; }); }
+    property bool isFav: app.name ? favList().indexOf(app.name) >= 0 : false
+    function toggleFav() {
+        if (!app.name) return;
+        var l = favList(); var i = l.indexOf(app.name);
+        if (i >= 0) l.splice(i, 1); else l.push(app.name);
+        cfgFav.value = l.join(",");
     }
 
     Installer {
@@ -54,6 +69,13 @@ Page {
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: col.height + Theme.paddingLarge
+
+        PullDownMenu {
+            MenuItem {
+                text: page.isFav ? qsTr("Remove from favorites") : qsTr("Add to favorites")
+                onClicked: page.toggleFav()
+            }
+        }
 
         Column {
             id: col
@@ -120,7 +142,7 @@ Page {
                     visible: !page.isInstalled || page.versionUnknown
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Install")
-                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
+                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl, app.sha256 || ""); }
                 }
                 Button {
                     visible: page.isInstalled && !page.versionUnknown
@@ -131,7 +153,7 @@ Page {
                     visible: page.canUpdate
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Update")
-                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl); }
+                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl, app.sha256 || ""); }
                 }
             }
 
@@ -149,12 +171,24 @@ Page {
                 text: qsTr("After the download, confirm the installation in the system dialog. It requires “untrusted software” enabled in Settings. To remove an app, long-press it on the home screen.")
             }
 
-            Image {
-                visible: source != ""
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                fillMode: Image.PreserveAspectFit
-                source: (app.screenshots && app.screenshots.length) ? CallRack.url(page.base, app.screenshots[0]) : ""
+            // screenshots: swipe horizontally through all of them
+            SilicaListView {
+                visible: !!(app.screenshots && app.screenshots.length > 0)
+                width: page.width
+                height: visible ? Math.round(page.height * 0.42) : 0
+                leftMargin: Theme.horizontalPageMargin
+                rightMargin: Theme.horizontalPageMargin
+                orientation: ListView.Horizontal
+                spacing: Theme.paddingMedium
+                clip: true
+                model: app.screenshots || []
+                delegate: Image {
+                    height: ListView.view.height
+                    width: height * 0.75
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    source: CallRack.url(page.base, modelData)
+                }
             }
 
             SectionHeader { text: qsTr("Description") }
@@ -162,6 +196,15 @@ Page {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeSmall
                 text: app.description || app.summary || ""
+            }
+
+            SectionHeader { visible: !!app.changelog; text: qsTr("What's new") }
+            Label {
+                visible: !!app.changelog
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: app.changelog || ""
             }
             Label {
                 visible: !!app.homepage
