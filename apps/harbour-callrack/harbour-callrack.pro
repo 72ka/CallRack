@@ -10,7 +10,9 @@ QT += network
 TRANSLATIONS += \
     translations/harbour-callrack-cs.ts \
     translations/harbour-callrack-de.ts \
-    translations/harbour-callrack-pl.ts
+    translations/harbour-callrack-pl.ts \
+    translations/harbour-callrack-nl.ts \
+    translations/harbour-callrack-fr.ts
 
 SOURCES += \
     src/harbour-callrack.cpp \
@@ -35,6 +37,8 @@ DISTFILES += \
     harbour-callrack.desktop \
     translations/harbour-callrack-cs.ts \
     translations/harbour-callrack-de.ts \
-    translations/harbour-callrack-pl.ts
+    translations/harbour-callrack-pl.ts \
+    translations/harbour-callrack-nl.ts \
+    translations/harbour-callrack-fr.ts
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
