@@ -23,9 +23,13 @@ Page {
     property bool isInstalled: installedVer !== ""
     property bool versionUnknown: isInstalled && installedVer === "?"
     property bool canUpdate: isInstalled && installedVer !== "?" && installedVer !== catalogVer
+    // Uninstalling from inside CallRack needs the (optional) CallRack Helper.
+    property bool helperAvailable: false
+    property bool canUninstall: isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
 
     function refresh() {
         installedVer = app.name ? inst.installedVersion(app.name) : "";
+        helperAvailable = inst.helperInstalled();
     }
 
     ConfigurationValue {
@@ -78,10 +82,10 @@ Page {
 
         PullDownMenu {
             MenuItem {
-                visible: page.isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
+                visible: page.canUninstall
                 text: qsTr("Uninstall")
                 onClicked: {
-                    if (!inst.helperInstalled()) {
+                    if (!page.helperAvailable) {
                         page.status = qsTr("Install “CallRack Helper” first to uninstall apps.");
                         return;
                     }
@@ -174,6 +178,16 @@ Page {
                     text: page.busy ? qsTr("Downloading…") : qsTr("Update")
                     onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl, app.sha256 || ""); }
                 }
+            }
+
+            Label {
+                visible: app.source !== "apk" && app.name !== "harbour-callrack" && !page.helperAvailable
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.highlightColor
+                text: page.isInstalled
+                    ? qsTr("To uninstall this app from here, install “CallRack Helper” (in System).")
+                    : qsTr("Tip: install “CallRack Helper” to be able to uninstall apps you get here.")
             }
 
             Label {

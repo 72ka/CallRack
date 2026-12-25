@@ -30,10 +30,20 @@ public:
     // For safety it only removes files inside the Downloads directory.
     Q_INVOKABLE void removeDownload(const QString &path);
 
+    // Ask the privileged callrack-helper to uninstall a package. A sandboxed app
+    // cannot remove packages itself, so we drop a request file in Downloads that the
+    // helper watches; it only removes packages that are in the CallRack feed. Emits
+    // removeFinished(). Does nothing useful if the helper is not installed.
+    Q_INVOKABLE void requestRemove(const QString &pkg);
+
+    // True if callrack-helper is installed (so removal can work).
+    Q_INVOKABLE bool helperInstalled() { return !installedVersion(QStringLiteral("callrack-helper")).isEmpty(); }
+
 signals:
     void downloadProgress(qint64 received, qint64 total);
     void readyToInstall(const QString &localPath);
     void failed(const QString &message);
+    void removeFinished(bool ok, const QString &message);
 
 private:
     QString downloadsDir() const;

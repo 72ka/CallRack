@@ -1,6 +1,6 @@
 Name:       harbour-callrack-wip
 Summary:    CallRack - app store for the Commodore Callback
-Version:    0.40
+Version:    0.41
 Release:    1
 License:    MIT
 URL:        https://github.com/72ka/CallRack
