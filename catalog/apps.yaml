@@ -258,6 +258,19 @@ harbour-sailchess8020:
   author: IsaakRichards
   homepage: https://github.com/IsaakRichards/SailChess8020
 
+harbour-sudoku8020:
+  title: Sudoku8020
+  category: Games
+  summary: Offline keypad Sudoku with 290 puzzles
+  description: >
+    A native Sudoku for the Callback's keypad and screen: 290 offline puzzles
+    across four difficulty levels, pencil marks, hints, undo/redo, automatic
+    session restore, completion records and personal bests. 41 photographic
+    backgrounds with adjustable board transparency, and a keypad-operated
+    gallery. Fully offline; no optional Sailjail permissions.
+  author: Matthew Luckett
+  homepage: https://github.com/profhorsethief/Sudoku8020
+
 harbour-harmonarium:
   title: Harmonarium
   category: Reading

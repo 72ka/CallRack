@@ -116,6 +116,9 @@ sources:
   - name: harbour-frontscreen
     repo: robinmaypanpan/callback-front-screen
     asset: "*.rpm"
+  - name: harbour-sudoku8020
+    repo: profhorsethief/Sudoku8020
+    asset: "*aarch64.rpm"
 
   # --- itch.io (free downloads whose terms allow redistribution) ---
   - name: harbour-eliza8020
