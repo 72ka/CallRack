@@ -96,6 +96,34 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Uninstall</source>
+        <translation>Avinstaller</translation>
+    </message>
+    <message>
+        <source>Uninstalling…</source>
+        <translation>Avinstallerer…</translation>
+    </message>
+    <message>
+        <source>Uninstalled.</source>
+        <translation>Avinstallert.</translation>
+    </message>
+    <message>
+        <source>Could not uninstall: </source>
+        <translation>Kunne ikke avinstallere: </translation>
+    </message>
+    <message>
+        <source>Install “CallRack Helper” first to uninstall apps.</source>
+        <translation>Installer «CallRack Helper» først for å kunne avinstallere apper.</translation>
+    </message>
+    <message>
+        <source>To uninstall this app from here, install “CallRack Helper” (in System).</source>
+        <translation>Avinstallering herfra krever «CallRack Helper» (under System).</translation>
+    </message>
+    <message>
+        <source>Tip: install “CallRack Helper” to be able to uninstall apps you get here.</source>
+        <translation>Tips: Installer «CallRack Helper» for å kunne avinstallere apper herfra.</translation>
+    </message>
+    <message>
         <source>Downloading…</source>
         <translation>Laster ned…</translation>
     </message>

@@ -96,6 +96,34 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Uninstall</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Uninstalling…</source>
+        <translation>Bezig met verwijderen…</translation>
+    </message>
+    <message>
+        <source>Uninstalled.</source>
+        <translation>Verwijderd.</translation>
+    </message>
+    <message>
+        <source>Could not uninstall: </source>
+        <translation>Verwijderen mislukt: </translation>
+    </message>
+    <message>
+        <source>Install “CallRack Helper” first to uninstall apps.</source>
+        <translation>Installeer eerst ‘CallRack Helper’ om apps te kunnen verwijderen.</translation>
+    </message>
+    <message>
+        <source>To uninstall this app from here, install “CallRack Helper” (in System).</source>
+        <translation>Verwijderen vanaf hier vereist ‘CallRack Helper’ (bij Systeem).</translation>
+    </message>
+    <message>
+        <source>Tip: install “CallRack Helper” to be able to uninstall apps you get here.</source>
+        <translation>Tip: installeer ‘CallRack Helper’ om hier verkregen apps te kunnen verwijderen.</translation>
+    </message>
+    <message>
         <source>Downloading…</source>
         <translation>Downloaden…</translation>
     </message>

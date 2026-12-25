@@ -96,6 +96,34 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Uninstall</source>
+        <translation>Odinstaluj</translation>
+    </message>
+    <message>
+        <source>Uninstalling…</source>
+        <translation>Odinstalowywanie…</translation>
+    </message>
+    <message>
+        <source>Uninstalled.</source>
+        <translation>Odinstalowano.</translation>
+    </message>
+    <message>
+        <source>Could not uninstall: </source>
+        <translation>Nie udało się odinstalować: </translation>
+    </message>
+    <message>
+        <source>Install “CallRack Helper” first to uninstall apps.</source>
+        <translation>Najpierw zainstaluj „CallRack Helper“, aby odinstalowywać aplikacje.</translation>
+    </message>
+    <message>
+        <source>To uninstall this app from here, install “CallRack Helper” (in System).</source>
+        <translation>Odinstalowanie stąd wymaga „CallRack Helper“ (w sekcji System).</translation>
+    </message>
+    <message>
+        <source>Tip: install “CallRack Helper” to be able to uninstall apps you get here.</source>
+        <translation>Wskazówka: zainstaluj „CallRack Helper“, aby odinstalowywać aplikacje stąd.</translation>
+    </message>
+    <message>
         <source>Downloading…</source>
         <translation>Pobieranie…</translation>
     </message>

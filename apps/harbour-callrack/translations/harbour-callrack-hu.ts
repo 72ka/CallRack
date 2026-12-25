@@ -96,6 +96,34 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Uninstall</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>Uninstalling…</source>
+        <translation>Eltávolítás…</translation>
+    </message>
+    <message>
+        <source>Uninstalled.</source>
+        <translation>Eltávolítva.</translation>
+    </message>
+    <message>
+        <source>Could not uninstall: </source>
+        <translation>Nem sikerült eltávolítani: </translation>
+    </message>
+    <message>
+        <source>Install “CallRack Helper” first to uninstall apps.</source>
+        <translation>Előbb telepítsd a „CallRack Helper“ alkalmazást az eltávolításhoz.</translation>
+    </message>
+    <message>
+        <source>To uninstall this app from here, install “CallRack Helper” (in System).</source>
+        <translation>Az innen való eltávolításhoz telepítsd a „CallRack Helper“ alkalmazást (a Rendszer kategóriában).</translation>
+    </message>
+    <message>
+        <source>Tip: install “CallRack Helper” to be able to uninstall apps you get here.</source>
+        <translation>Tipp: telepítsd a „CallRack Helper“ alkalmazást, hogy innen eltávolíthasd az appokat.</translation>
+    </message>
+    <message>
         <source>Downloading…</source>
         <translation>Letöltés…</translation>
     </message>

@@ -96,6 +96,34 @@
 <context>
     <name>AppPage</name>
     <message>
+        <source>Uninstall</source>
+        <translation>Odinstalovat</translation>
+    </message>
+    <message>
+        <source>Uninstalling…</source>
+        <translation>Odinstalovávám…</translation>
+    </message>
+    <message>
+        <source>Uninstalled.</source>
+        <translation>Odinstalováno.</translation>
+    </message>
+    <message>
+        <source>Could not uninstall: </source>
+        <translation>Nepodařilo se odinstalovat: </translation>
+    </message>
+    <message>
+        <source>Install “CallRack Helper” first to uninstall apps.</source>
+        <translation>Nejdřív nainstaluj „CallRack Helper“, abys mohl odinstalovávat aplikace.</translation>
+    </message>
+    <message>
+        <source>To uninstall this app from here, install “CallRack Helper” (in System).</source>
+        <translation>Odinstalaci odsud umožní „CallRack Helper“ (v sekci Systém).</translation>
+    </message>
+    <message>
+        <source>Tip: install “CallRack Helper” to be able to uninstall apps you get here.</source>
+        <translation>Tip: nainstaluj „CallRack Helper“, abys mohl odsud aplikace odinstalovávat.</translation>
+    </message>
+    <message>
         <source>Downloading…</source>
         <translation>Stahuji…</translation>
     </message>
