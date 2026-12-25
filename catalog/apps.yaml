@@ -708,11 +708,19 @@ callback-scenes:
     Switch Sailfish OS ambiences with the Callback 8020's D-pad, OK and number
     keys, create new ambiences from pictures on the phone or microSD card, and
     schedule automatic time-of-day ambience changes with systemd user timers
-    (including a Commodore Day/Night preset). Fully offline. Includes 21
-    bundled ambiences right inside the package: 8 Commodore Classics (C64,
-    VIC-20, PET and Amiga), 8 Retro Computing systems (NeXTcube, SGI Indigo,
-    ZX Spectrum, BeBox, Sun SPARCstation, Atari Falcon, PC-98 and PDP-11), and
-    5 Cray Supercomputers.
+    (including a Commodore Day/Night preset). Fully offline. Since v0.5.0 this
+    is the lightweight coordinator and scheduler app: scene packs are separate
+    installs in the Ambiences category (Commodore Classics, Retro Computing
+    and Cray Supercomputers). If you are upgrading from v0.4.4, update
+    Callback Scenes to v0.5.0 before installing the standalone packs, because
+    v0.4.4 still owns the same scene files and the packs would fail with RPM
+    file conflicts.
+  changelog: >
+    v0.5.0: Callback Scenes is now the lightweight coordinator/scheduler app
+    (132 KB) and no longer bundles the 21 scenes. Install scene packs
+    separately from the Ambiences category. Upgrading from v0.4.4 removes the
+    bundled scenes, so install the packs afterwards. Update Callback Scenes to
+    v0.5.0 before installing the standalone packs to avoid RPM file conflicts.
   author: Steve Hebert
   homepage: https://github.com/raishey/callback-scenes
 
@@ -726,6 +734,15 @@ ambience-commodore-classics:
     Settings or with Callback Scenes.
   author: Steve Hebert
   homepage: https://github.com/raishey/ambience-commodore-classics
+  screenshots:
+    - ambience-commodore-classics-01-c64-basic-blue.jpg
+    - ambience-commodore-classics-02-c64-petscii-night.jpg
+    - ambience-commodore-classics-03-vic20-cyan-classic.jpg
+    - ambience-commodore-classics-04-pet-green-phosphor.jpg
+    - ambience-commodore-classics-05-pet-white-phosphor.jpg
+    - ambience-commodore-classics-06-amiga-workbench-13.jpg
+    - ambience-commodore-classics-07-amiga-copper-bars.jpg
+    - ambience-commodore-classics-08-amiga-boing-grid.jpg
 
 ambience-retro-computing:
   title: Retro Computing Ambiences
@@ -737,6 +754,15 @@ ambience-retro-computing:
     Atari Falcon, PC-98 and PDP-11).
   author: Steve Hebert
   homepage: https://github.com/raishey/ambience-retro-computing
+  screenshots:
+    - ambience-retro-computing-01-nextcube-slate.jpg
+    - ambience-retro-computing-02-sgi-indigo-irix.jpg
+    - ambience-retro-computing-03-zx-spectrum-8bit.jpg
+    - ambience-retro-computing-04-bebox-midnight.jpg
+    - ambience-retro-computing-05-sun-sparc-violet.jpg
+    - ambience-retro-computing-06-atari-falcon-studio.jpg
+    - ambience-retro-computing-07-pc98-midnight-vector.jpg
+    - ambience-retro-computing-08-pdp11-front-panel.jpg
 
 ambience-cray-supercomputers:
   title: Cray Supercomputers Ambiences
@@ -747,3 +773,9 @@ ambience-cray-supercomputers:
     supercomputers.
   author: Steve Hebert
   homepage: https://github.com/raishey/ambience-cray-supercomputers
+  screenshots:
+    - ambience-cray-supercomputers-01-cray1-red-bench.jpg
+    - ambience-cray-supercomputers-02-cray2-fluorinert.jpg
+    - ambience-cray-supercomputers-03-cray-xmp-vector.jpg
+    - ambience-cray-supercomputers-04-cray-ymp-obsidian.jpg
+    - ambience-cray-supercomputers-05-chippewa-vector-arc.jpg
