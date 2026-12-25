@@ -710,8 +710,8 @@ callback-scenes:
     schedule automatic time-of-day ambience changes with systemd user timers
     (including a Commodore Day/Night preset). Fully offline. Since v0.5.0 this
     is the lightweight coordinator and scheduler app: scene packs are separate
-    installs in the Ambiences category (Commodore Classics, Retro Computing
-    and Cray Supercomputers). If you are upgrading from v0.4.4, update
+    installs in the Ambiences category (Commodore Classics, Retro Computing,
+    Cray Supercomputers and C64 Games). If you are upgrading from v0.4.4, update
     Callback Scenes to v0.5.0 before installing the standalone packs, because
     v0.4.4 still owns the same scene files and the packs would fail with RPM
     file conflicts.
@@ -793,7 +793,9 @@ ambience-c64-games:
     Bubble Bobble, Turrican, Beach-Head (Anti-Aircraft and Fortress), Fort
     Apocalypse, Archon, Pitstop, Raid over Moscow, Karateka and Commando.
     Works with Sailfish OS ambiences; switch to them in Settings or with
-    Callback Scenes.
+    Callback Scenes. If Callback Scenes v0.4.4 is installed, upgrade
+    Callback Scenes to v0.5.0 or later before installing this pack to avoid
+    RPM file conflicts.
   author: Steve Hebert
   homepage: https://github.com/raishey/ambience-c64-games
   screenshots:
