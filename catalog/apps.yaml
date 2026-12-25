@@ -779,3 +779,49 @@ ambience-cray-supercomputers:
     - ambience-cray-supercomputers-03-cray-xmp-vector.jpg
     - ambience-cray-supercomputers-04-cray-ymp-obsidian.jpg
     - ambience-cray-supercomputers-05-chippewa-vector-arc.jpg
+
+ambience-c64-games:
+  title: C64 Games Ambiences
+  category: Ambiences
+  summary: 28 C64 game ambiences, each game as an original + reimagined pair
+  description: >
+    An ambience pack for the Commodore Callback 8020 with 28 scenes from
+    classic Commodore 64 games, arranged as 14 matched pairs. Every game
+    comes twice: once as an authentic original C64 action screenshot, and
+    once as a reimagined modern-retro interpretation of the same scene. The
+    games are Impossible Mission, The Last Ninja, Boulder Dash, Bruce Lee,
+    Bubble Bobble, Turrican, Beach-Head (Anti-Aircraft and Fortress), Fort
+    Apocalypse, Archon, Pitstop, Raid over Moscow, Karateka and Commando.
+    Works with Sailfish OS ambiences; switch to them in Settings or with
+    Callback Scenes.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-c64-games
+  screenshots:
+    - ambience-c64-games-01-c64-impossible-mission.jpg
+    - ambience-c64-games-02-c64-impossible-mission-classic.jpg
+    - ambience-c64-games-03-c64-last-ninja.jpg
+    - ambience-c64-games-04-c64-last-ninja-classic.jpg
+    - ambience-c64-games-05-c64-boulder-dash.jpg
+    - ambience-c64-games-06-c64-boulder-dash-classic.jpg
+    - ambience-c64-games-07-c64-bruce-lee.jpg
+    - ambience-c64-games-08-c64-bruce-lee-classic.jpg
+    - ambience-c64-games-09-c64-bubble-bobble.jpg
+    - ambience-c64-games-10-c64-bubble-bobble-classic.jpg
+    - ambience-c64-games-11-c64-turrican.jpg
+    - ambience-c64-games-12-c64-turrican-classic.jpg
+    - ambience-c64-games-13-c64-beach-head-aa-classic.jpg
+    - ambience-c64-games-14-c64-beach-head-fortress-classic.jpg
+    - ambience-c64-games-15-c64-beach-head-aa-modern.jpg
+    - ambience-c64-games-16-c64-beach-head-fortress-modern.jpg
+    - ambience-c64-games-17-c64-fort-apocalypse.jpg
+    - ambience-c64-games-18-c64-fort-apocalypse-classic.jpg
+    - ambience-c64-games-19-c64-archon.jpg
+    - ambience-c64-games-20-c64-archon-classic.jpg
+    - ambience-c64-games-21-c64-pitstop.jpg
+    - ambience-c64-games-22-c64-pitstop-classic.jpg
+    - ambience-c64-games-23-c64-raid-over-moscow.jpg
+    - ambience-c64-games-24-c64-raid-over-moscow-classic.jpg
+    - ambience-c64-games-25-c64-karateka.jpg
+    - ambience-c64-games-26-c64-karateka-classic.jpg
+    - ambience-c64-games-27-c64-commando.jpg
+    - ambience-c64-games-28-c64-commando-classic.jpg

@@ -106,6 +106,9 @@ sources:
   - name: ambience-retro-computing
     repo: raishey/ambience-retro-computing
     asset: "*.noarch.rpm"
+  - name: ambience-c64-games
+    repo: raishey/ambience-c64-games
+    asset: "*.noarch.rpm"
 
   - name: harbour-retrotunes
     repo: booth0189/Callback-RetroTunes
