@@ -10,8 +10,11 @@ Page {
     property string appVersion: inst.installedVersion("harbour-callrack")
 
     SilicaFlickable {
+        id: flick
         anchors.fill: parent
         contentHeight: col.height + Theme.paddingLarge
+        // open at the top, not scrolled down to the donate button (which would grab keypad focus)
+        Component.onCompleted: { contentY = 0; forceActiveFocus(); }
 
         Column {
             id: col
