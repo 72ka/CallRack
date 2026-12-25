@@ -703,3 +703,35 @@ callback-scenes:
     5 Cray Supercomputers.
   author: Steve Hebert
   homepage: https://github.com/raishey/callback-scenes
+
+ambience-commodore-classics:
+  title: Commodore Classics Ambiences
+  category: Ambiences
+  summary: 8 Commodore-themed ambiences (C64, VIC-20, PET, Amiga)
+  description: >
+    An ambience pack for the Commodore Callback 8020: 8 scenes inspired by
+    classic Commodore machines (C64, VIC-20, PET and Amiga). Switch to them in
+    Settings or with Callback Scenes.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-commodore-classics
+
+ambience-retro-computing:
+  title: Retro Computing Ambiences
+  category: Ambiences
+  summary: 8 retro-computer ambiences (NeXT, SGI, Spectrum, …)
+  description: >
+    An ambience pack for the Commodore Callback 8020: 8 scenes inspired by
+    retro computers (NeXTcube, SGI Indigo, ZX Spectrum, BeBox, Sun SPARCstation,
+    Atari Falcon, PC-98 and PDP-11).
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-retro-computing
+
+ambience-cray-supercomputers:
+  title: Cray Supercomputers Ambiences
+  category: Ambiences
+  summary: 5 Cray supercomputer ambiences
+  description: >
+    An ambience pack for the Commodore Callback 8020: 5 scenes inspired by Cray
+    supercomputers.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-cray-supercomputers

@@ -97,6 +97,15 @@ sources:
   - name: callback-scenes
     repo: raishey/callback-scenes
     asset: "callback-scenes-*aarch64.rpm"
+  - name: ambience-commodore-classics
+    repo: raishey/ambience-commodore-classics
+    asset: "*.noarch.rpm"
+  - name: ambience-cray-supercomputers
+    repo: raishey/ambience-cray-supercomputers
+    asset: "*.noarch.rpm"
+  - name: ambience-retro-computing
+    repo: raishey/ambience-retro-computing
+    asset: "*.noarch.rpm"
 
   - name: harbour-retrotunes
     repo: booth0189/Callback-RetroTunes
