@@ -1,0 +1,41 @@
+#!/bin/sh
+# CallRack privileged helper. Removes packages that the (sandboxed) CallRack client
+# asks for, but ONLY packages that are in the CallRack feed catalog. The client cannot
+# reach the system bus, so it drops a request file in the user's Downloads (which it is
+# allowed to write); this service, running as root, watches for it and does the removal.
+set -u
+FEED="${CALLRACK_FEED:-https://72ka.github.io/CallRack}"
+home=$(getent passwd 100000 2>/dev/null | cut -d: -f6)
+[ -n "$home" ] || home=/home/defaultuser
+spool="$home/Downloads/.callrack"
+
+mkdir -p "$spool" 2>/dev/null || :
+chmod 777 "$spool" 2>/dev/null || :
+
+# Is $1 a package name that appears in the feed catalog? (feed-only safety gate)
+in_feed() {
+    curl -fsS --max-time 25 "$FEED/catalog.json" 2>/dev/null \
+        | grep -Eo '"name"[[:space:]]*:[[:space:]]*"[^"]+"' \
+        | sed -E 's/.*"([^"]+)"[[:space:]]*$/\1/' \
+        | grep -qx "$1"
+}
+
+while :; do
+    for req in "$spool"/*.remove; do
+        [ -e "$req" ] || continue
+        pkg=$(head -n1 "$req" 2>/dev/null | tr -cd 'A-Za-z0-9._+-')
+        res="${req%.remove}.result"
+        if [ -z "$pkg" ]; then
+            echo "fail: empty request" > "$res"
+        elif ! in_feed "$pkg"; then
+            echo "fail: not a CallRack app" > "$res"
+        elif pkcon -y remove "$pkg" >/dev/null 2>&1; then
+            echo "ok" > "$res"
+        else
+            echo "fail: removal failed" > "$res"
+        fi
+        chmod 666 "$res" 2>/dev/null || :
+        rm -f "$req"
+    done
+    sleep 2
+done

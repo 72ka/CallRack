@@ -1,0 +1,11 @@
+[Unit]
+Description=CallRack package helper (removes CallRack feed packages on request)
+After=network.target
+
+[Service]
+ExecStart=/usr/libexec/callrack-helper
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

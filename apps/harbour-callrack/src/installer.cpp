@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QFile>
 #include <QTextStream>
+#include <QTimer>
 #include <QUrl>
 
 Installer::Installer(QObject *parent) : QObject(parent) {}
@@ -78,6 +79,52 @@ void Installer::installUrl(const QString &url, const QString &sha256)
         m_lastPath = path;
         emit readyToInstall(path);
     });
+}
+
+void Installer::requestRemove(const QString &pkg)
+{
+    if (pkg.isEmpty()) {
+        emit removeFinished(false, QStringLiteral("No package"));
+        return;
+    }
+    const QString spool = downloadsDir() + QStringLiteral("/.callrack");
+    QDir().mkpath(spool);
+    const QString reqPath = spool + QStringLiteral("/") + pkg + QStringLiteral(".remove");
+    const QString resPath = spool + QStringLiteral("/") + pkg + QStringLiteral(".result");
+    QFile::remove(resPath);
+    QFile f(reqPath);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit removeFinished(false, QStringLiteral("Cannot write the request"));
+        return;
+    }
+    {
+        QTextStream out(&f);
+        out << pkg << "\n";
+    }
+    f.close();
+
+    // Poll for the helper's result file (it runs every couple of seconds).
+    QTimer *t = new QTimer(this);
+    auto elapsed = new int(0);
+    t->setInterval(1000);
+    connect(t, &QTimer::timeout, this, [this, t, elapsed, resPath, reqPath]() {
+        QFile r(resPath);
+        if (r.exists() && r.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            const QString line = QString::fromUtf8(r.readAll()).trimmed();
+            r.close();
+            QFile::remove(resPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            emit removeFinished(line == QStringLiteral("ok"),
+                                line == QStringLiteral("ok") ? QString() : line);
+            return;
+        }
+        if (++(*elapsed) >= 90) {
+            QFile::remove(reqPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            emit removeFinished(false, QStringLiteral("No response — is “CallRack Helper” installed?"));
+        }
+    });
+    t->start();
 }
 
 QString Installer::installedVersion(const QString &name)

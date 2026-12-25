@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+X-CallRack-Version=1.0
+Name=CallRack Helper
+Icon=icon-m-device
+Exec=/bin/true
+NoDisplay=true

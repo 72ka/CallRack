@@ -54,6 +54,11 @@ Page {
             page.busy = false;
             page.status = qsTr("Error: ") + message;
         }
+        onRemoveFinished: {
+            page.busy = false;
+            if (ok) { page.status = qsTr("Uninstalled."); page.refresh(); }
+            else page.status = qsTr("Could not uninstall: ") + message;
+        }
     }
 
     Component.onCompleted: refresh()
@@ -72,6 +77,19 @@ Page {
         contentHeight: col.height + Theme.paddingLarge
 
         PullDownMenu {
+            MenuItem {
+                visible: page.isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
+                text: qsTr("Uninstall")
+                onClicked: {
+                    if (!inst.helperInstalled()) {
+                        page.status = qsTr("Install “CallRack Helper” first to uninstall apps.");
+                        return;
+                    }
+                    page.busy = true;
+                    page.status = qsTr("Uninstalling…");
+                    inst.requestRemove(app.name);
+                }
+            }
             MenuItem {
                 text: page.isFav ? qsTr("Remove from favorites") : qsTr("Add to favorites")
                 onClicked: page.toggleFav()
