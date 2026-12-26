@@ -129,7 +129,25 @@ def main():
                     help="file remembering repos already surfaced, so they are not reported twice")
     ap.add_argument("--no-remember", action="store_true",
                     help="do not add the newly found repos to the seen-list")
+    ap.add_argument("--remember", metavar="DISCOVERED_JSON",
+                    help="do not search; just merge the candidates from this discovered.json "
+                         "into the seen-list and exit (used after PRs are opened)")
     args = ap.parse_args()
+
+    if args.remember:
+        try:
+            cands = json.load(open(args.remember)).get("candidates") or []
+        except Exception as e:
+            print("remember: cannot read %s: %s" % (args.remember, e), file=sys.stderr)
+            return
+        entries = load_seen(args.seen)
+        today = datetime.date.today().isoformat()
+        for c in cands:
+            entries.append({"repo": c["repo"], "asset": c.get("asset", ""),
+                            "version": c.get("version", ""), "first_seen": today})
+        save_seen(args.seen, entries)
+        print("remembered %d repo(s) in %s" % (len(cands), args.seen))
+        return
 
     known = existing_repos()
     self_repo = os.environ.get("GITHUB_REPOSITORY", "").lower()

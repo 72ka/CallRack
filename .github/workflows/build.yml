@@ -9,10 +9,11 @@ on:
     - cron: '30 4 * * *'
 
 permissions:
-  contents: write     # also publish the CallRack client to a Release
+  contents: write        # also publish the CallRack client to a Release
   pages: write
   id-token: write
   issues: write
+  pull-requests: write   # open a draft PR per discovered app
 
 concurrency:
   group: pages
@@ -147,38 +148,58 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Find apps not in the feed and not seen before (no remembering yet: that
+      # happens after the PRs, so a found app is only marked seen once proposed).
       - name: Discover candidate Callback apps (suggestions only)
-        run: python3 tools/discover.py --out build/public/discovered.json || true
+        run: python3 tools/discover.py --out build/public/discovered.json --no-remember || true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Surface the candidates as a single, reused GitHub issue (notification),
-      # not a new issue each day. Only on scheduled/manual runs so ordinary pushes
-      # don't keep editing it. Adding apps stays a manual review step.
-      - name: Open/update the discovery issue
+      # Open one draft PR per discovered app. The PR only adds the app to
+      # external-sources.yaml (safe: `name` is a label, the RPM is fetched by its
+      # asset glob); suggested catalog metadata goes in the PR body. Merging the
+      # PR is the manual review step. Only on scheduled/manual runs.
+      - name: Propose discovered apps as draft PRs
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          MD=build/public/discovered.md
-          [ -f "$MD" ] || exit 0
-          COUNT=$(python3 -c "import json;print(len(json.load(open('build/public/discovered.json')).get('candidates',[])))")
-          if [ "$COUNT" -eq 0 ]; then echo "no candidates; leaving the issue alone"; exit 0; fi
-          TITLE="CallRack: new Callback apps discovered"
-          NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" \
-                --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -n1)
-          if [ -n "$NUM" ]; then
-            gh issue edit "$NUM" --title "$TITLE" --body-file "$MD" && echo "updated issue #$NUM"
-          else
-            gh issue create --title "$TITLE" --body-file "$MD"
-          fi
+          JSON=build/public/discovered.json
+          [ -f "$JSON" ] || { echo "no discovered.json"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          START=$(git rev-parse HEAD)
+          python3 -c "import json;print('\n'.join(c['repo'] for c in json.load(open('$JSON')).get('candidates',[])))" \
+          | while read -r REPO; do
+              [ -n "$REPO" ] || continue
+              SLUG=$(echo "$REPO" | tr 'A-Z/' 'a-z-')
+              BRANCH="discover/$SLUG"
+              git checkout -f -B "$BRANCH" "$START"
+              python3 tools/propose.py --from "$JSON" --repo "$REPO" --body-out /tmp/body.md
+              if git diff --quiet -- external-sources.yaml; then
+                echo "nothing to add for $REPO (already present); skipping"
+                continue
+              fi
+              git add external-sources.yaml
+              git commit -m "Add $REPO (discovered)"
+              git push -f origin "$BRANCH"
+              if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
+                echo "PR for $BRANCH already open"
+              else
+                gh pr create --draft --base main --head "$BRANCH" \
+                  --title "Add $REPO (discovered)" --body-file /tmp/body.md \
+                  || echo "::warning::could not open a PR for $REPO (allow Actions to create PRs in repo settings)"
+              fi
+            done
+          git checkout -f "$START"
 
-      # Persist the list of repos discovery has surfaced, so they are not reported
-      # again on later runs. [skip ci] keeps this commit from triggering a new build.
+      # Now remember every repo we surfaced, so it is not proposed again on later
+      # runs. [skip ci] keeps this commit from triggering a fresh build.
       - name: Remember discovered apps
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          [ -f discovered-seen.yaml ] || { echo "no seen file"; exit 0; }
+          git checkout -f main
+          python3 tools/discover.py --remember build/public/discovered.json || exit 0
           git add discovered-seen.yaml
           if git diff --cached --quiet -- discovered-seen.yaml; then
             echo "no newly discovered apps to remember"
