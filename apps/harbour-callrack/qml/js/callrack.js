@@ -48,6 +48,38 @@ function fetchChangelog(base, onOk, onErr) {
     xhr.send();
 }
 
+// Compare two version strings the way RPM roughly does: split into runs of digits or
+// letters, compare run by run (numerically for digit runs, so 1.10 > 1.9; a digit run
+// outranks a letter run). Returns -1 if a < b, 0 if equal, 1 if a > b.
+function verCmp(a, b) {
+    a = String(a === undefined || a === null ? "" : a);
+    b = String(b === undefined || b === null ? "" : b);
+    if (a === b) return 0;
+    var ra = a.match(/\d+|[a-zA-Z]+/g) || [];
+    var rb = b.match(/\d+|[a-zA-Z]+/g) || [];
+    var n = Math.min(ra.length, rb.length);
+    for (var i = 0; i < n; i++) {
+        var x = ra[i], y = rb[i];
+        var xd = /^\d+$/.test(x), yd = /^\d+$/.test(y);
+        if (xd && yd) {
+            var xn = x.replace(/^0+(?=\d)/, ""), yn = y.replace(/^0+(?=\d)/, "");
+            if (xn.length !== yn.length) return xn.length < yn.length ? -1 : 1;
+            if (xn !== yn) return xn < yn ? -1 : 1;
+        } else if (xd !== yd) {
+            return xd ? 1 : -1; // a number is newer than a word (1.0 > 1.0beta)
+        } else if (x !== y) {
+            return x < y ? -1 : 1;
+        }
+    }
+    if (ra.length !== rb.length) return ra.length < rb.length ? -1 : 1;
+    return 0;
+}
+
+// Is the catalog version strictly newer than what is installed? (Never offer a downgrade.)
+function isNewer(candidate, installed) {
+    return verCmp(candidate, installed) > 0;
+}
+
 // group apps by category -> [{category, apps:[...]}]
 function byCategory(apps) {
     var map = {};

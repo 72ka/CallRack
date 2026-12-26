@@ -22,7 +22,7 @@ Page {
     property string catalogVer: (app.version || "").split("-")[0]
     property bool isInstalled: installedVer !== ""
     property bool versionUnknown: isInstalled && installedVer === "?"
-    property bool canUpdate: isInstalled && installedVer !== "?" && installedVer !== catalogVer
+    property bool canUpdate: isInstalled && installedVer !== "?" && CallRack.isNewer(catalogVer, installedVer)
     // Uninstalling from inside CallRack needs the (optional) CallRack Helper.
     property bool helperAvailable: false
     property bool canUninstall: isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"

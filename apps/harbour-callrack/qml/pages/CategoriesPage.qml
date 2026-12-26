@@ -47,7 +47,7 @@ Page {
             var iv = inst.installedVersion(a.name);   // "" = not installed, "?" = version unknown
             if (!iv || iv === "?") continue;
             var cv = (a.version || "").split("-")[0];
-            if (cv && cv !== iv)
+            if (cv && CallRack.isNewer(cv, iv)) // only a genuinely newer version, never a downgrade
                 list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
                             rpm: CallRack.url(page.feed, a.rpm), sha256: a.sha256 || "" });
         }
