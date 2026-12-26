@@ -7,10 +7,17 @@ list. It does NOT add anything to the feed — a human reviews the list and adds
 wanted entries to external-sources.yaml. (Auto-installing arbitrary third-party
 RPMs into a store would be a supply-chain risk.)
 
+Each repo is reported only once: the ones found are remembered in a seen-list
+(discovered-seen.yaml) and skipped on later runs, so an app that is discovered
+but not yet filed does not reappear every day. The feed (external-sources.yaml)
+is skipped too. Delete a repo from the seen-list to have it surface afresh.
+
 Usage:  python3 tools/discover.py [--out build/public/discovered.json]
+                                   [--seen discovered-seen.yaml] [--no-remember]
 Uses GITHUB_TOKEN / GH_TOKEN if set (recommended for the search rate limit).
 """
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -48,6 +55,36 @@ def existing_repos():
     except Exception:
         pass
     return repos
+
+
+def load_seen(path):
+    """The repos discovery has already surfaced, as a list of entries."""
+    if not yaml or not os.path.exists(path):
+        return []
+    try:
+        data = yaml.safe_load(open(path)) or {}
+        return list(data.get("seen") or [])
+    except Exception:
+        return []
+
+
+def save_seen(path, entries):
+    """Write the seen-list back, one entry per repo, sorted and de-duplicated."""
+    if not yaml:
+        print("PyYAML missing: not remembering discovered apps", file=sys.stderr)
+        return
+    uniq = {}
+    for e in entries:
+        repo = (e.get("repo") or "").strip()
+        if repo and repo.lower() not in uniq:
+            uniq[repo.lower()] = e
+    ordered = [uniq[k] for k in sorted(uniq)]
+    header = ("# Repos that discovery has already surfaced, so they are not reported again\n"
+              "# even before they are added to external-sources.yaml. Delete an entry to let\n"
+              "# that repo be discovered (and notified) afresh.\n")
+    with open(path, "w") as fh:
+        fh.write(header)
+        yaml.safe_dump({"seen": ordered}, fh, sort_keys=False, allow_unicode=True)
 
 
 def pick_rpm(assets):
@@ -88,12 +125,19 @@ def write_markdown(path, cands):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "public", "discovered.json"))
+    ap.add_argument("--seen", default=os.path.join(ROOT, "discovered-seen.yaml"),
+                    help="file remembering repos already surfaced, so they are not reported twice")
+    ap.add_argument("--no-remember", action="store_true",
+                    help="do not add the newly found repos to the seen-list")
     args = ap.parse_args()
 
     known = existing_repos()
     self_repo = os.environ.get("GITHUB_REPOSITORY", "").lower()
     if self_repo:
         known.add(self_repo)
+    # Repos already surfaced before: skip them too, so they do not reappear each day.
+    seen_entries = load_seen(args.seen)
+    known |= {(e.get("repo") or "").lower() for e in seen_entries if e.get("repo")}
     queries = ['"Commodore Callback" in:description,readme',
                '"Callback 8020" in:description,readme']
     found = {}
@@ -132,7 +176,16 @@ def main():
         json.dump({"generated": int(time.time()), "candidates": cands}, fh,
                   ensure_ascii=False, indent=2)
     write_markdown(os.path.splitext(args.out)[0] + ".md", cands)
-    print("discovered %d candidate(s) (not in the feed yet):" % len(cands))
+
+    # Remember the ones found now, so a later run ignores them even if still unfiled.
+    if cands and not args.no_remember:
+        today = datetime.date.today().isoformat()
+        for c in cands:
+            seen_entries.append({"repo": c["repo"], "asset": c["asset"],
+                                 "version": c.get("version", ""), "first_seen": today})
+        save_seen(args.seen, seen_entries)
+
+    print("discovered %d new candidate(s) (not in the feed or seen before):" % len(cands))
     for c in cands:
         print("  %-40s %s  [%s]" % (c["repo"], c["asset"], c["language"]))
 

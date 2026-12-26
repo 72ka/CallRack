@@ -1,0 +1,5 @@
+# Repos that discovery has already surfaced, so they are not reported again
+# even before they are added to external-sources.yaml. Delete an entry to let
+# that repo be discovered (and notified) afresh.
+# Maintained automatically by tools/discover.py (the daily workflow commits it).
+seen: []

@@ -68,7 +68,9 @@ app. No cable needed again.
 - **Serverless feed.** A static feed on GitHub Pages (`catalog.json` + a standard zypper
   `repodata/` + the RPMs/icons), rebuilt nightly so new upstream releases show up on
   their own. A bot also **discovers new Callback apps** on GitHub daily and files them
-  for review.
+  for review — each repo only once (it remembers what it has surfaced in
+  `discovered-seen.yaml`), so an app that is found but not yet added does not reappear
+  every day; delete a line there to have it resurface.
 - **Curated & community-driven.** Anyone can submit via pull request; each submission is
   **vetted** (dependencies, install scriptlets, license) before it's listed. There's also
   a **web storefront** at the Pages URL.

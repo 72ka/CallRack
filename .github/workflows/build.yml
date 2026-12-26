@@ -173,6 +173,22 @@ jobs:
             gh issue create --title "$TITLE" --body-file "$MD"
           fi
 
+      # Persist the list of repos discovery has surfaced, so they are not reported
+      # again on later runs. [skip ci] keeps this commit from triggering a new build.
+      - name: Remember discovered apps
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          [ -f discovered-seen.yaml ] || { echo "no seen file"; exit 0; }
+          git add discovered-seen.yaml
+          if git diff --cached --quiet -- discovered-seen.yaml; then
+            echo "no newly discovered apps to remember"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Discovery: remember newly found apps [skip ci]"
+            git push || echo "::warning::could not push the seen-list; apps may be re-reported next run"
+          fi
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/public
