@@ -744,6 +744,29 @@ ambience-commodore-classics:
     - ambience-commodore-classics-07-amiga-copper-bars.jpg
     - ambience-commodore-classics-08-amiga-boing-grid.jpg
 
+ambience-psychedelic:
+  title: Psychedelic Ambiences
+  category: Ambiences
+  summary: 6 psychedelic Sailfish OS ambiences for Callback 8020
+  description: >
+    An ambience pack for the Commodore Callback 8020 with 6 vivid psychedelic
+    scenes: Liquid Light Show, Acid Fractal Vortex, Cosmic Mushroom Forest,
+    Kaleidoscope Paisley, Electric Lotus Mandala and Prismatic Op-Art Waves.
+    Each scene is sized for the Callback 8020's 480x640 portrait screen, with a
+    dark upper third so the clock stays legible. The pack is self-contained and
+    works in Sailfish OS Settings or with Callback Scenes. If Callback Scenes
+    v0.4.4 is installed, upgrade Callback Scenes to v0.5.0 or later before
+    installing this pack to avoid RPM file conflicts.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-psychedelic
+  screenshots:
+    - ambience-psychedelic-01-liquid-light-show.jpg
+    - ambience-psychedelic-02-acid-fractal-vortex.jpg
+    - ambience-psychedelic-03-cosmic-mushroom-forest.jpg
+    - ambience-psychedelic-04-kaleidoscope-paisley.jpg
+    - ambience-psychedelic-05-electric-lotus-mandala.jpg
+    - ambience-psychedelic-06-prismatic-op-art-waves.jpg
+
 ambience-retro-computing:
   title: Retro Computing Ambiences
   category: Ambiences

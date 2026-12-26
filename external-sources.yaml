@@ -100,6 +100,9 @@ sources:
   - name: ambience-commodore-classics
     repo: raishey/ambience-commodore-classics
     asset: "*.noarch.rpm"
+  - name: ambience-psychedelic
+    repo: raishey/ambience-psychedelic
+    asset: "*.noarch.rpm"
   - name: ambience-cray-supercomputers
     repo: raishey/ambience-cray-supercomputers
     asset: "*.noarch.rpm"
