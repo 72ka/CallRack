@@ -141,3 +141,8 @@ sources:
   - name: harbour-eliza8020
     itch: wdsteve/eliza-8020
     asset: "*aarch64.rpm"
+
+  # --- discovered: raishey/ambience-c64-games ---
+  - name: ambience-c64-games
+    repo: raishey/ambience-c64-games
+    asset: "*noarch.rpm"
