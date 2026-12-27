@@ -2,6 +2,10 @@
 # even before they are added to external-sources.yaml. Delete an entry to let
 # that repo be discovered (and notified) afresh.
 seen:
+- repo: IsaakRichards/Coachman
+  asset: harbour-coachman-0.1.0-34.aarch64.rpm
+  version: v0.1.0-build34
+  first_seen: '2026-12-27'
 - repo: raishey/ambience-c64-games
   asset: ambience-c64-games-1.11.0-1.noarch.rpm
   version: v1.11.0
