@@ -132,6 +132,11 @@ sources:
     repo: profhorsethief/Sudoku8020
     asset: "*aarch64.rpm"
 
+  # --- Russian T9 dictionary (GitHub releases) ---
+  - name: tt9-dictionary-ru-ru
+    repo: ArsenyBelorukov/commodore-callback-russian-t9
+    asset: "*noarch.rpm"
+
   # --- itch.io (free downloads whose terms allow redistribution) ---
   - name: harbour-eliza8020
     itch: wdsteve/eliza-8020

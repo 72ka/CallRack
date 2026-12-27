@@ -19,6 +19,20 @@ tt9-dictionary-cs-cz:
   author: 72ka
   homepage: https://github.com/72ka/CallRack
 
+tt9-dictionary-ru-ru:
+  title: Russian T9
+  category: System
+  summary: Russian predictive keypad dictionary (T9)
+  description: >
+    Adds Russian multi-tap and predictive text (T9) on the physical keypad. On
+    Sailfish OS 5.3 the tt9-layouts package already ships the ru-RU layout; this
+    supplies the ru-RU.sqlite dictionary. Enable Russian input in Settings → Text
+    input; the # key switches typing mode. (The ЙЦУКЕН on-screen keyboard is separate.)
+  requires:
+    - tt9-layouts
+  author: ArsenyBelorukov
+  homepage: https://github.com/ArsenyBelorukov/commodore-callback-russian-t9
+
 callrack-helper:
   title: CallRack Helper
   category: System
