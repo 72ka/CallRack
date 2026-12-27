@@ -23,7 +23,9 @@ Page {
 
     // "" = not installed, "?" = installed (version unknown), else installed version
     property string installedVer: ""
-    property string catalogVer: (app.version || "").split("-")[0]
+    // Full VERSION-RELEASE: the installed X-CallRack-Version keeps the release, so compare
+    // against the whole catalog version, or a release-only bump (0.39-47 → 0.39-49) is missed.
+    property string catalogVer: app.version || ""
     property bool isInstalled: installedVer !== ""
     property bool versionUnknown: isInstalled && installedVer === "?"
     property bool canUpdate: isInstalled && installedVer !== "?" && CallRack.isNewer(catalogVer, installedVer)
