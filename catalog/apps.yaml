@@ -268,14 +268,22 @@ harbour-balladeer:
 harbour-coachman:
   title: Coachman
   category: Car
-  summary: Android Auto projection for Sailfish
+  summary: Android Auto for Sailfish — 72ka's fork (experimental)
   description: >
-    Projects Android Auto to the phone over USB. Installs a system service
-    (coachman-usbd) during install — no root needed. Advanced/experimental.
+    This is 72ka's own version of Coachman, built on the original by
+    IsaakRichards. It adds several interface languages and spoken
+    neural-voice navigation (Czech and more), live traffic and
+    speed-camera warnings. It projects the phone's own Android Auto
+    screen to the car over USB or wirelessly, and makes and takes calls;
+    it installs a system service (coachman-usbd) on install — no root
+    needed. Experimental and under active development — expect rough
+    edges, and wireless is not yet road-tested.
   requires:
     - libpulse, OpenSSL 3, systemd (usually present)
-  author: IsaakRichards
-  homepage: https://github.com/IsaakRichards/Coachman
+  author: 72ka (based on IsaakRichards' Coachman)
+  homepage: https://github.com/72ka/Coachman
+  screenshots:
+    - harbour-coachman-1.png
 
 harbour-sailchess8020:
   title: SailChess

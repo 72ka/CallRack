@@ -55,7 +55,7 @@ sources:
     repo: MorganOnBass/Skald
     asset: "*aarch64.rpm"
   - name: harbour-coachman
-    repo: IsaakRichards/Coachman
+    repo: 72ka/Coachman
     asset: "*aarch64.rpm"
   - name: harbour-sailchess8020
     repo: IsaakRichards/SailChess8020
