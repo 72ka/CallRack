@@ -4,6 +4,14 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Store under maintenance</source>
+        <translation>Przerwa techniczna sklepu</translation>
+    </message>
+    <message>
+        <source>The store is being updated — please try again in a few minutes. Pull down to retry.</source>
+        <translation>Sklep jest właśnie aktualizowany — spróbuj ponownie za kilka minut. Pociągnij w dół, aby odświeżyć.</translation>
+    </message>
+    <message>
         <source>Categories</source>
         <translation>Kategorie</translation>
     </message>

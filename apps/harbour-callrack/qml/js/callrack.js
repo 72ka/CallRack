@@ -28,6 +28,22 @@ function fetchCatalog(base, onOk, onErr) {
     xhr.send();
 }
 
+// download status.json (optional) -> { maintenance, message, updatedAt }, or null.
+// The feed publishes it so the client can show a maintenance notice instead of a
+// raw error. A missing or unreadable status.json is treated as "no status".
+function fetchStatus(base, onDone) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url(base, "status.json"));
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== XMLHttpRequest.DONE) return;
+        if (xhr.status === 200 || xhr.status === 0) {
+            try { onDone(JSON.parse(xhr.responseText)); return; } catch (e) {}
+        }
+        onDone(null);
+    };
+    xhr.send();
+}
+
 // download changelog.json -> list of change entries (newest first)
 function fetchChangelog(base, onOk, onErr) {
     var xhr = new XMLHttpRequest();

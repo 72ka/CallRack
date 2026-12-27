@@ -11,6 +11,8 @@ Page {
 
     property bool loading: true
     property string error: ""
+    property bool maintenance: false   // the feed is being rebuilt / is down for maintenance
+    property string maintMessage: ""   // optional note from the feed's status.json
 
     ConfigurationValue {
         id: cfgFeed
@@ -59,16 +61,28 @@ Page {
     }
 
     function reload() {
-        page.loading = true; page.error = ""; catModel.clear();
-        CallRack.fetchCatalog(page.feed, function (apps) {
-            page.allApps = apps;
-            computeUpdates(apps);
-            var groups = CallRack.byCategory(apps);
-            for (var i = 0; i < groups.length; i++)
-                catModel.append({ category: groups[i].category, count: groups[i].apps.length });
-            page.installedCount = installedApps().length;
-            page.loading = false;
-        }, function (e) { page.error = e; page.loading = false; });
+        page.loading = true; page.error = ""; page.maintenance = false; page.maintMessage = ""; catModel.clear();
+        // Ask the feed first: if it flags maintenance, say so instead of loading.
+        CallRack.fetchStatus(page.feed, function (st) {
+            if (st && st.maintenance) {
+                page.maintenance = true;
+                page.maintMessage = st.message || "";
+                page.loading = false;
+                return;
+            }
+            CallRack.fetchCatalog(page.feed, function (apps) {
+                page.allApps = apps;
+                computeUpdates(apps);
+                var groups = CallRack.byCategory(apps);
+                for (var i = 0; i < groups.length; i++)
+                    catModel.append({ category: groups[i].category, count: groups[i].apps.length });
+                page.installedCount = installedApps().length;
+                page.loading = false;
+            }, function (e) {
+                // Could not reach the feed — likely a rebuild or a hiccup, not a hard failure.
+                page.maintenance = true; page.error = e; page.loading = false;
+            });
+        });
     }
 
     function appsFor(cat) {
@@ -308,8 +322,12 @@ Page {
 
         ViewPlaceholder {
             enabled: !page.loading && catModel.count === 0
-            text: page.error ? qsTr("Connection error") : qsTr("Empty catalog")
-            hintText: page.error
+            text: page.maintenance ? qsTr("Store under maintenance")
+                  : page.error ? qsTr("Connection error") : qsTr("Empty catalog")
+            hintText: page.maintenance
+                  ? (page.maintMessage !== "" ? page.maintMessage
+                     : qsTr("The store is being updated — please try again in a few minutes. Pull down to retry."))
+                  : page.error
         }
         VerticalScrollDecorator {}
     }

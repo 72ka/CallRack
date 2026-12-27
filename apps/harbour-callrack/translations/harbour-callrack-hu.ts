@@ -4,6 +4,14 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Store under maintenance</source>
+        <translation>Áruház karbantartás alatt</translation>
+    </message>
+    <message>
+        <source>The store is being updated — please try again in a few minutes. Pull down to retry.</source>
+        <translation>Az áruház éppen frissül — próbáld újra pár perc múlva. Húzd le a frissítéshez.</translation>
+    </message>
+    <message>
         <source>Categories</source>
         <translation>Kategóriák</translation>
     </message>

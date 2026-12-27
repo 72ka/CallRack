@@ -10,6 +10,7 @@ Usage:    python3 tools/build_catalog.py [--rpms build/rpms] [--out build/public
 Requires: rpm (env RPM overrides), python3-yaml; optionally rpm2cpio+cpio for third-party icons.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -210,6 +211,18 @@ def main():
     with open(os.path.join(args.out, "catalog.json"), "w") as fh:
         json.dump({"version": 1, "apps": catalog}, fh, ensure_ascii=False, indent=2)
     print("catalog.json: %d app(s) -> %s" % (len(catalog), args.out))
+
+    # A small status file the client reads before the catalog. Set CALLRACK_MAINTENANCE=1
+    # (optionally CALLRACK_MAINTENANCE_MSG) to show a maintenance notice in the app.
+    maint = os.environ.get("CALLRACK_MAINTENANCE", "").strip().lower() in ("1", "true", "yes", "on")
+    status = {
+        "maintenance": maint,
+        "message": os.environ.get("CALLRACK_MAINTENANCE_MSG", ""),
+        "updatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    with open(os.path.join(args.out, "status.json"), "w") as fh:
+        json.dump(status, fh, ensure_ascii=False, indent=2)
+    print("status.json: maintenance=%s -> %s" % (maint, args.out))
 
 
 if __name__ == "__main__":
