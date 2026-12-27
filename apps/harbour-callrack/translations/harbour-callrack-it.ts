@@ -55,6 +55,14 @@
 <context>
     <name>UpdatesPage</name>
     <message>
+        <source>Downloading %1…</source>
+        <translation>Download di %1 in corso…</translation>
+    </message>
+    <message>
+        <source> MB</source>
+        <translation> MB</translation>
+    </message>
+    <message>
         <source>Updates</source>
         <translation>Aggiornamenti</translation>
     </message>
@@ -95,6 +103,10 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source> MB</source>
+        <translation> MB</translation>
+    </message>
     <message>
         <source>Uninstall</source>
         <translation>Disinstalla</translation>

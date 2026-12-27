@@ -16,6 +16,9 @@ Page {
     property string status: ""
     property string rpmUrl: app.rpm ? CallRack.url(page.base, app.rpm) : ""
     property string pendingFile: ""   // downloaded file to delete once the installer closes
+    property bool downloading: false  // a download is in progress (shows the progress bar)
+    property real dlReceived: 0       // bytes fetched so far
+    property real dlTotal: 0          // total bytes, 0 until the server says
     property var shotUrls: (app.screenshots || []).map(function (s) { return CallRack.url(page.base, s); })
 
     // "" = not installed, "?" = installed (version unknown), else installed version
@@ -47,16 +50,31 @@ Page {
         cfgFav.value = l.join(",");
     }
 
+    function startInstall() {
+        page.busy = true;
+        page.downloading = true;
+        page.dlReceived = 0;
+        page.dlTotal = 0;
+        page.status = qsTr("Downloading…");
+        inst.installUrl(page.rpmUrl, app.sha256 || "");
+    }
+
     Installer {
         id: inst
+        onDownloadProgress: {
+            page.dlReceived = received;
+            page.dlTotal = total;
+        }
         onReadyToInstall: {
             page.busy = false;
+            page.downloading = false;
             page.status = qsTr("Opening the installer…");
             page.pendingFile = localPath;
             Qt.openUrlExternally("file://" + localPath);
         }
         onFailed: {
             page.busy = false;
+            page.downloading = false;
             page.status = qsTr("Error: ") + message;
         }
         onRemoveFinished: {
@@ -177,7 +195,7 @@ Page {
                     visible: !page.isInstalled || page.versionUnknown
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Install")
-                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl, app.sha256 || ""); }
+                    onClicked: page.startInstall()
                 }
                 Button {
                     visible: page.isInstalled && !page.versionUnknown
@@ -188,8 +206,21 @@ Page {
                     visible: page.canUpdate
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Update")
-                    onClicked: { page.busy = true; page.status = qsTr("Downloading…"); inst.installUrl(page.rpmUrl, app.sha256 || ""); }
+                    onClicked: page.startInstall()
                 }
+            }
+
+            ProgressBar {
+                visible: page.downloading
+                width: parent.width
+                indeterminate: page.dlTotal <= 0
+                minimumValue: 0
+                maximumValue: page.dlTotal > 0 ? page.dlTotal : 1
+                value: page.dlReceived
+                label: qsTr("Downloading…")
+                valueText: page.dlTotal > 0
+                    ? (page.dlReceived / 1048576).toFixed(1) + " / " + (page.dlTotal / 1048576).toFixed(1) + qsTr(" MB")
+                    : (page.dlReceived / 1048576).toFixed(1) + qsTr(" MB")
             }
 
             Label {
