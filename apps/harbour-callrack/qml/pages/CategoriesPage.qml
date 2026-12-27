@@ -46,9 +46,7 @@ Page {
             var a = apps[j];
             var iv = inst.installedVersion(a.name);   // "" = not installed, "?" = version unknown
             if (!iv || iv === "?") continue;
-            // Full VERSION-RELEASE: the installed X-CallRack-Version keeps the release, so
-            // keep it here too, or a release-only bump (0.39-47 → 0.39-49) looks unchanged.
-            var cv = a.version || "";
+            var cv = (a.version || "").split("-")[0];
             if (cv && CallRack.isNewer(cv, iv)) // only a genuinely newer version, never a downgrade
                 list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
                             rpm: CallRack.url(page.feed, a.rpm), sha256: a.sha256 || "" });
