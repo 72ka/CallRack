@@ -98,6 +98,16 @@ def main():
     for d in (out_rpms, out_icons, out_shots):
         os.makedirs(d, exist_ok=True)
 
+    # Category fallback icons: copy the client's monochrome line icons into the feed so
+    # the website can stand in a category icon for any app that has none of its own.
+    cat_src = os.path.join(ROOT, "apps", "harbour-callrack", "qml", "icons", "cat")
+    if os.path.isdir(cat_src):
+        cat_dst = os.path.join(out_icons, "cat")
+        os.makedirs(cat_dst, exist_ok=True)
+        for fn in os.listdir(cat_src):
+            if fn.endswith(".png"):
+                shutil.copy(os.path.join(cat_src, fn), os.path.join(cat_dst, fn))
+
     catalog = []
     for f in sorted(os.listdir(args.rpms)):
         if not f.endswith(".rpm"):

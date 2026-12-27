@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import harbour.callrack 1.0
+import ".."
 import "../js/callrack.js" as CallRack
 
 Page {
@@ -110,10 +111,21 @@ Page {
             Row {
                 x: Theme.horizontalPageMargin
                 spacing: Theme.paddingLarge
-                Image {
+                Item {
                     width: Theme.iconSizeLarge; height: width
-                    fillMode: Image.PreserveAspectFit
-                    source: app.icon ? CallRack.url(page.base, app.icon) : ""
+                    Image {
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectFit
+                        source: app.icon ? CallRack.url(page.base, app.icon) : ""
+                        visible: !!app.icon
+                    }
+                    // No publisher icon yet: stand in with the category's line icon.
+                    TintIcon {
+                        anchors.fill: parent
+                        visible: !app.icon
+                        src: Style.icon(app.category)
+                        tint: Theme.highlightColor
+                    }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

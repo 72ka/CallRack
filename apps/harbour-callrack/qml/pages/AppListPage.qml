@@ -42,12 +42,23 @@ Page {
                 }
             }
 
-            Image {
+            Item {
                 id: ic
                 anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
                 width: Theme.iconSizeMedium; height: width
-                fillMode: Image.PreserveAspectFit
-                source: modelData.icon ? CallRack.url(page.base, modelData.icon) : ""
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    source: modelData.icon ? CallRack.url(page.base, modelData.icon) : ""
+                    visible: !!modelData.icon
+                }
+                // No publisher icon yet: stand in with the category's line icon.
+                TintIcon {
+                    anchors.fill: parent
+                    visible: !modelData.icon
+                    src: Style.icon(modelData.category)
+                    tint: Theme.highlightColor
+                }
             }
             Column {
                 anchors {
