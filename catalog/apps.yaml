@@ -767,6 +767,16 @@ ambience-commodore-classics:
     - ambience-commodore-classics-07-amiga-copper-bars.jpg
     - ambience-commodore-classics-08-amiga-boing-grid.jpg
 
+ambience-c64-games:
+  title: C64 Games Ambiences
+  category: Ambiences
+  summary: Ambiences inspired by Commodore 64 games
+  description: >
+    An ambience pack for the Commodore Callback 8020 with scenes inspired by
+    classic Commodore 64 games. Switch to them in Settings or with Callback Scenes.
+  author: Steve Hebert
+  homepage: https://github.com/raishey/ambience-c64-games
+
 ambience-psychedelic:
   title: Psychedelic Ambiences
   category: Ambiences
