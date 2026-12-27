@@ -37,6 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so we can count commits per app for the version
       - name: Build SDK apps (aarch64) in Sailfish SDK
         run: |
           # the RPMs land in ./out (mersdk needs to write there)
@@ -50,6 +52,20 @@ jobs:
           echo "SDK apps:$APPS"
           for app in $APPS; do
             echo "::group::build $app"
+            # Auto-version: Release = how many commits ever touched this app's folder, so a
+            # new build is offered only when the app's own source changed, not on feed-only
+            # pushes. Keep X-CallRack-Version in the .desktop equal to VERSION-RELEASE, so an
+            # up-to-date install is not mistaken for out of date (that key is how the client
+            # reads an installed version). Edited on the host before the :ro bind mount.
+            SPEC="apps/$app/rpm/$app.spec"
+            DESK="apps/$app/$app.desktop"
+            if [ -f "$SPEC" ]; then
+              N=$(git rev-list --count HEAD -- "apps/$app/"); [ "$N" -ge 1 ] || N=1
+              VER=$(sed -n 's/^Version:[[:space:]]*//p' "$SPEC" | head -n1)
+              sed -i "s/^Release:.*/Release:    $N/" "$SPEC"
+              [ -f "$DESK" ] && sed -i "s/^X-CallRack-Version=.*/X-CallRack-Version=$VER-$N/" "$DESK"
+              echo "== $app version $VER-$N =="
+            fi
             # IMPORTANT: build inside the container FS, not the bind mount
             # (scratchbox2 fails in a bind mount on ".mb2/wrappers/.inject.sh").
             docker run --rm --privileged \
