@@ -146,3 +146,8 @@ sources:
   - name: ambience-c64-games
     repo: raishey/ambience-c64-games
     asset: "*noarch.rpm"
+
+  # --- discovered: IsaakRichards/Coachman ---
+  - name: harbour-coachman
+    repo: IsaakRichards/Coachman
+    asset: "*aarch64.rpm"
