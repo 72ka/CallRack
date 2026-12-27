@@ -297,13 +297,14 @@ harbour-harmonarium:
 harbour-duofm:
   title: DuoFM
   category: Multimedia
-  summary: Music player and FM radio with C64 and Amiga visualizers
+  summary: Music player and FM radio with playlists and Commodore themes
   description: >
-    Plays the music on your SD card two songs at a time with DuoPlay,
-    gapless, paired by artist, album, genre or favourites. Plays the
-    Callback's FM radio with presets. C64 and Amiga themes with
-    visualizers that react to the music and the radio. Made for the
-    D-pad.
+    Plays the music on your SD card, gapless: as playlists with shuffle and
+    repeat (your own, or .m3u files from your folders), or two songs at a
+    time with DuoPlay, paired by artist, album, genre or favourites. Plays
+    the Callback's FM radio with presets. C64, Amiga, PET and VIC-20 themes
+    with visualizers that react to the music and the radio. Can also stream
+    to a Commodore 64 Ultimate (experimental). Made for the D-pad.
   author: Whiskey Alpha Productions
   homepage: https://github.com/wjadams2/duofm
 
