@@ -9,17 +9,24 @@ Page {
     Installer { id: inst }
     property string appVersion: inst.installedVersion("harbour-callrack")
 
+    // Open at the top: on the keypad the donate button would otherwise grab focus and
+    // the flickable would scroll down to it. Keep focus on a dummy at the top, and pin
+    // the scroll position whenever the page becomes active.
+    onStatusChanged: if (status === PageStatus.Active) { flick.contentY = 0; focusTop.forceActiveFocus(); }
+
     SilicaFlickable {
         id: flick
         anchors.fill: parent
         contentHeight: col.height + Theme.paddingLarge
-        // open at the top, not scrolled down to the donate button (which would grab keypad focus)
-        Component.onCompleted: { contentY = 0; forceActiveFocus(); }
+        Component.onCompleted: { contentY = 0; focusTop.forceActiveFocus(); }
 
         Column {
             id: col
             width: page.width
             spacing: Theme.paddingMedium
+
+            // Holds keypad focus at the top so the page does not jump to the donate button.
+            Item { id: focusTop; width: 1; height: 1; focus: true }
 
             PageHeader { title: qsTr("About") }
 
