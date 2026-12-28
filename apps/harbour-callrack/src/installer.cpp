@@ -81,6 +81,124 @@ void Installer::installUrl(const QString &url, const QString &sha256)
     });
 }
 
+void Installer::installBundle(const QVariantList &items, const QString &key)
+{
+    m_bundleUrls.clear();
+    m_bundleSha.clear();
+    m_bundlePaths.clear();
+    for (const QVariant &v : items) {
+        const QVariantMap m = v.toMap();
+        const QString url = m.value(QStringLiteral("url")).toString();
+        if (url.isEmpty())
+            continue;
+        m_bundleUrls << url;
+        m_bundleSha << m.value(QStringLiteral("sha256")).toString();
+    }
+    m_bundleKey = key;
+    m_bundleIndex = 0;
+    if (m_bundleUrls.isEmpty()) {
+        emit bundleFinished(false, QStringLiteral("Nothing to install"));
+        return;
+    }
+    fetchNext();
+}
+
+void Installer::fetchNext()
+{
+    if (m_bundleIndex >= m_bundleUrls.size()) {
+        requestInstall();
+        return;
+    }
+    emit installProgress(m_bundleIndex + 1, m_bundleUrls.size());
+    const QString url = m_bundleUrls.at(m_bundleIndex);
+    const QString sha = m_bundleSha.at(m_bundleIndex);
+    QNetworkRequest req((QUrl(url)));
+    req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("CallRack"));
+    QNetworkReply *reply = m_nam.get(req);
+    connect(reply, &QNetworkReply::downloadProgress, this, &Installer::downloadProgress);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, url, sha]() {
+        if (reply->error() != QNetworkReply::NoError) {
+            emit bundleFinished(false, reply->errorString());
+            reply->deleteLater();
+            return;
+        }
+        const QByteArray data = reply->readAll();
+        reply->deleteLater();
+        if (!sha.isEmpty()) {
+            const QString got = QString::fromLatin1(
+                QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+            if (got.compare(sha.trimmed(), Qt::CaseInsensitive) != 0) {
+                emit bundleFinished(false, QStringLiteral("Checksum mismatch — a download looks corrupted or tampered"));
+                return;
+            }
+        }
+        const QString dir = downloadsDir();
+        QDir().mkpath(dir);
+        QString name = QUrl(url).fileName();
+        if (name.isEmpty())
+            name = QStringLiteral("callrack-%1.rpm").arg(m_bundleIndex);
+        const QString path = dir + QStringLiteral("/") + name;
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly)) {
+            emit bundleFinished(false, QStringLiteral("Cannot save RPM"));
+            return;
+        }
+        f.write(data);
+        f.close();
+        m_bundlePaths << path;
+        ++m_bundleIndex;
+        fetchNext();
+    });
+}
+
+void Installer::requestInstall()
+{
+    emit installing();
+    const QString spool = downloadsDir() + QStringLiteral("/.callrack");
+    QDir().mkpath(spool);
+    const QString reqPath = spool + QStringLiteral("/") + m_bundleKey + QStringLiteral(".install");
+    const QString resPath = spool + QStringLiteral("/") + m_bundleKey + QStringLiteral(".result");
+    QFile::remove(resPath);
+    QFile f(reqPath);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit bundleFinished(false, QStringLiteral("Cannot write the request"));
+        return;
+    }
+    {
+        QTextStream out(&f);
+        for (const QString &p : m_bundlePaths) // dependencies first, the app last
+            out << p << "\n";
+    }
+    f.close();
+
+    // Poll for the helper's result (pkcon install can take a while).
+    QTimer *t = new QTimer(this);
+    auto elapsed = new int(0);
+    t->setInterval(1000);
+    connect(t, &QTimer::timeout, this, [this, t, elapsed, resPath, reqPath]() {
+        QFile r(resPath);
+        if (r.exists() && r.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            const QString line = QString::fromUtf8(r.readAll()).trimmed();
+            r.close();
+            QFile::remove(resPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            for (const QString &p : m_bundlePaths) // tidy up the downloads
+                removeDownload(p);
+            m_bundlePaths.clear();
+            emit bundleFinished(line == QStringLiteral("ok"),
+                                line == QStringLiteral("ok") ? QString() : line);
+            return;
+        }
+        if (++(*elapsed) >= 600) {
+            QFile::remove(reqPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            emit bundleFinished(false, QStringLiteral("No response — is “CallRack Helper” installed and up to date?"));
+        }
+    });
+    t->start();
+}
+
 void Installer::requestRemove(const QString &pkg)
 {
     if (pkg.isEmpty()) {

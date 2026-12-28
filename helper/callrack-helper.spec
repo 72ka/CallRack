@@ -1,7 +1,7 @@
 Name:       callrack-helper
 Version:    %{ver}
 Release:    1
-Summary:    Lets CallRack remove the apps it installed, without a root prompt
+Summary:    Lets CallRack install and remove apps without a root prompt
 License:    MIT
 URL:        https://github.com/72ka/CallRack
 BuildArch:  noarch
@@ -11,9 +11,11 @@ Requires:   PackageKit
 
 %description
 A small background service for CallRack. The CallRack app runs sandboxed and
-cannot remove packages itself, so it asks this helper to do it. The helper only
-ever removes packages that are listed in the CallRack feed, nothing else.
-Install it once (like any CallRack app); removing it just turns the feature off.
+cannot install or remove packages itself, so it asks this helper to do it. The
+helper only ever acts on packages that are listed in the CallRack feed, nothing
+else. It is needed to install apps that pull in extra packages (for example Pure
+Maps and its map libraries) and to remove apps from inside CallRack. Install it
+once (like any CallRack app); removing it just turns those features off.
 
 %install
 install -Dm755 %{src}/callrack-helper %{buildroot}/usr/libexec/callrack-helper

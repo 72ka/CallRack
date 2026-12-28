@@ -63,6 +63,10 @@ app. No cable needed again.
     self-hosted packages.
 - **Integrity checked.** Every mirrored package is **SHA-256 verified** before it's
   handed to the installer. Apps are labelled **Android** vs **Sailfish**.
+- **Installs dependencies too.** When an app needs extra packages from the feed (e.g.
+  **Pure Maps** and its map libraries), CallRack downloads the whole set and installs it
+  **in one go** via its helper — dependencies first — instead of making you find and
+  install each library by hand.
 - **Made for the Callback 8020.** Keypad/D-pad navigation, and a **Czech / German /
   Polish** UI with localized category names.
 - **Serverless feed.** A static feed on GitHub Pages (`catalog.json` + a standard zypper
@@ -90,8 +94,9 @@ CallRack needs **no repo to enable and no OBS** — it lists apps from wherever 
 are (GitHub, itch.io, **Android APKs**, and even **Chum itself**), curated and localized
 **for the Callback**, keypad-first, one-tap, no root.
 *(Chum's strength: it's a true zypper repo with dependency resolution and a large
-catalog. CallRack installs packages directly, so an app's dependencies need to already be
-on the device — which is why listings note the deps they expect.)*
+catalog. CallRack installs packages directly, but when an app needs other feed packages
+— e.g. Pure Maps and its map libraries — CallRack fetches the whole set and installs it
+in one go through its helper, so you don't have to hunt down dependencies.)*
 
 ### vs [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon)
 Harpoon is a **personal installer/updater**: you add **each app yourself** by its repo
@@ -106,8 +111,34 @@ subscribing to any repo without waiting for curation, QR/link adding, list
 export/import, and signed-provenance checks. CallRack checks for updates when you open it
 or on demand, and its catalog is curated rather than open-ended.)*
 
+### vs Store8020
+Store8020 is another community store app for the Callback, with a similar idea — a
+catalog, GitHub-release and Chum sources, `pkcon` install. The difference is in the
+**safety trade-offs** (based on its published source and README at the time of writing):
+
+- **Sandboxing.** CallRack's app runs **inside the Sailfish (Sailjail) sandbox**.
+  Store8020 runs **unsandboxed** (`Sandboxing=Disabled`). For an app that downloads
+  packages off the internet, the sandbox is a real containment boundary — without it, a
+  bug or a hostile download has the run of your account.
+- **Download integrity.** CallRack **SHA-256-verifies every package** it serves (the sums
+  are baked into the feed when it is built) before the installer ever sees it. Store8020
+  checks Chum packages against Chum's own metadata, but **does not checksum
+  GitHub-release downloads at all** — only their size and the RPM magic bytes — so a
+  tampered or corrupted release asset is not caught.
+- **Least-privilege installs.** CallRack keeps privileged work in a **separate, optional
+  helper** that only ever acts on packages **in the CallRack feed** (checked against the
+  live catalog) and only for the install/remove you ask for; remove the helper and that
+  power is gone. Store8020 installs from the app's own unsandboxed process, with no such
+  feed allowlist.
+
+None of this means Store8020 is malicious — it's an open project — but an **unsandboxed
+installer with unverified GitHub downloads is a wider attack surface** than CallRack's.
+Either way, both install RPMs that run with full rights once on the device, so install
+only what you trust.
+
 In short: **Chum** = build-on-OBS repo, **Harpoon** = bring-your-own-URL updater,
-**CallRack** = a curated, multi-source, no-root **store** made for the Callback 8020.
+**Store8020** = an unsandboxed store, **CallRack** = a curated, multi-source, sandboxed
+**store** made for the Callback 8020.
 
 ---
 

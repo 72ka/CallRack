@@ -186,7 +186,7 @@ harbour-callrack:
     - harbour-callrack-5.png
   build:
     type: sdk          # compiled (C++ installer) - built in the Sailfish SDK / by CI
-    version: "0.43"
+    version: "0.44"
 
 # --- Third-party apps (RPM pulled from each project's GitHub Releases) ---
 # RPM source is defined in external-sources.yaml; no "build" section here.
@@ -757,14 +757,12 @@ harbour-pure-maps:
   description: >
     Full maps application with search, routing and turn-by-turn voice
     navigation, using OpenStreetMap and online providers. From SailfishOS Chum.
-    It needs the map renderer "mapboxgl-qml" (and its libraries qmaplibregl and
-    s2geometry) — install those from the Libraries category first, then Pure
-    Maps. Note: Pure Maps is built for larger touch screens, so on the Callback's
-    small display it may feel cramped.
+    CallRack installs its map libraries (mapboxgl-qml, qmaplibregl, s2geometry)
+    for you in one go — this needs "CallRack Helper" (in System). Note: Pure Maps
+    is built for larger touch screens, so on the Callback's small display it may
+    feel cramped.
   requires:
-    - mapboxgl-qml (install it first)
-    - qmaplibregl (install it first)
-    - s2geometry (install it first)
+    - CallRack Helper (installs the map libraries for you)
   author: rinigus
   homepage: https://github.com/rinigus/pure-maps
 

@@ -55,8 +55,25 @@ Page {
         page.downloading = true;
         page.dlReceived = 0;
         page.dlTotal = 0;
-        page.status = qsTr("Downloading…");
-        inst.installUrl(page.rpmUrl, app.sha256 || "");
+        var deps = app.deps || [];
+        if (deps.length > 0) {
+            // Needs extra packages: install them together via the helper.
+            if (!page.helperAvailable) {
+                page.busy = false;
+                page.downloading = false;
+                page.status = qsTr("This app also needs %1 other package(s). Install “CallRack Helper” (in System) first, so they can be installed together.").arg(deps.length);
+                return;
+            }
+            var items = [];
+            for (var i = 0; i < deps.length; i++)
+                items.push({ url: CallRack.url(page.base, deps[i].rpm), sha256: deps[i].sha256 || "" });
+            items.push({ url: page.rpmUrl, sha256: app.sha256 || "" });  // the app last
+            page.status = qsTr("Downloading…");
+            inst.installBundle(items, app.name);
+        } else {
+            page.status = qsTr("Downloading…");
+            inst.installUrl(page.rpmUrl, app.sha256 || "");
+        }
     }
 
     Installer {
@@ -76,6 +93,17 @@ Page {
             page.busy = false;
             page.downloading = false;
             page.status = qsTr("Error: ") + message;
+        }
+        onInstallProgress: page.status = qsTr("Downloading %1/%2…").arg(index).arg(count)
+        onInstalling: {
+            page.downloading = false;   // nothing more to download; the helper takes over
+            page.status = qsTr("Installing… this can take a while.");
+        }
+        onBundleFinished: {
+            page.busy = false;
+            page.downloading = false;
+            if (ok) { page.status = qsTr("Installed."); page.refresh(); }
+            else page.status = qsTr("Could not install: ") + message;
         }
         onRemoveFinished: {
             page.busy = false;

@@ -43,6 +43,46 @@ def rpm_header(path):
             "summary": summary.strip()}
 
 
+def rpm_caps(path):
+    """(provides, requires) capability-name lists for an RPM, or ([], []).
+    Used to work out which other RPMs *in the feed* an app depends on, so they can
+    be installed together. rpmlib() and file (/path) requires are dropped."""
+    def q(flag):
+        try:
+            r = subprocess.run([RPM, "-qp", flag, "--nosignature", path],
+                               capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            return []
+        if r.returncode != 0:
+            return []
+        out = []
+        for line in r.stdout.splitlines():
+            cap = line.strip().split()[0] if line.strip() else ""
+            if cap and not cap.startswith("rpmlib(") and not cap.startswith("/"):
+                out.append(cap)
+        return out
+    return q("--provides"), q("--requires")
+
+
+def feed_deps(app_path, provider, requires, seen):
+    """RPM paths in the feed that `app_path` depends on, dependencies first,
+    the app itself excluded. `provider` maps a capability to the feed RPM that
+    provides it; `requires` maps an RPM path to its required capabilities."""
+    order = []
+
+    def visit(p):
+        for cap in requires.get(p, []):
+            dep = provider.get(cap)
+            if not dep or dep == p or dep in seen:
+                continue
+            seen.add(dep)
+            visit(dep)
+            order.append(dep)
+
+    visit(app_path)
+    return order
+
+
 def _extract_icons(rpm_path, dest):
     """Extract ONLY the hicolor app icons from an RPM into dest — not the whole
     payload, which for apps that bundle libraries is tens of MB per build. bsdtar
@@ -145,10 +185,23 @@ def main():
             if fn.endswith(".png"):
                 shutil.copy(os.path.join(cat_src, fn), os.path.join(cat_dst, fn))
 
+    # Dependency index over every RPM in the feed: which capability each provides
+    # and what each requires, so an app can be shipped with the feed RPMs it needs
+    # (e.g. Pure Maps with its map libraries) and installed together.
+    rpm_files = [f for f in sorted(os.listdir(args.rpms)) if f.endswith(".rpm")]
+    provider = {}            # capability -> rpm path (first provider wins)
+    requires_by_path = {}    # rpm path -> [required capabilities]
+    for f in rpm_files:
+        p = os.path.join(args.rpms, f)
+        provs, reqs = rpm_caps(p)
+        requires_by_path[p] = reqs
+        for cap in provs:
+            provider.setdefault(cap, p)
+    relbypath = {}           # rpm path -> "rpms/<file>" (feed-relative)
+    shabypath = {}           # rpm path -> sha256
+
     catalog = []
-    for f in sorted(os.listdir(args.rpms)):
-        if not f.endswith(".rpm"):
-            continue
+    for f in rpm_files:
         path = os.path.join(args.rpms, f)
         h = rpm_header(path)
         if not h:
@@ -157,6 +210,8 @@ def main():
         m = meta_all.get(name, {})
         shutil.copy(path, os.path.join(out_rpms, f))
         sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        relbypath[path] = "rpms/%s" % f
+        shabypath[path] = sha
 
         # icon: prefer the app's own source, otherwise extract from the RPM
         icon_rel = ""
@@ -196,7 +251,19 @@ def main():
         }
         if m.get("detect"):   # how the client recognises it as installed
             entry["detect"] = m["detect"]
+        entry["_path"] = path   # temporary, for the dependency pass below
         catalog.append(entry)
+
+    # Dependencies each app needs from the feed, ordered dependencies-first, so the
+    # client can download them and install the whole set in one go (the app itself
+    # is not listed — the client already has its rpm/sha256).
+    for entry in catalog:
+        p = entry.pop("_path", None)
+        if not p:
+            continue
+        deps = feed_deps(p, provider, requires_by_path, set())
+        if deps:
+            entry["deps"] = [{"rpm": relbypath[d], "sha256": shabypath[d]} for d in deps]
 
     # APK apps: catalog/apps.yaml entries with an `apk:` URL (Android apps
     # installed via Android App Support). We only link the APK (don't mirror it);

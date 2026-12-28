@@ -1,8 +1,14 @@
 #!/bin/sh
-# CallRack privileged helper. Removes packages that the (sandboxed) CallRack client
-# asks for, but ONLY packages that are in the CallRack feed catalog. The client cannot
-# reach the system bus, so it drops a request file in the user's Downloads (which it is
-# allowed to write); this service, running as root, watches for it and does the removal.
+# CallRack privileged helper. Installs and removes packages that the (sandboxed)
+# CallRack client asks for, but ONLY packages that are in the CallRack feed catalog.
+# The client cannot reach the system bus, so it drops a request file in the user's
+# Downloads (which it is allowed to write); this service, running as root, watches for
+# it and acts:
+#   <pkg>.remove   - one package name per first line: remove it (pkcon remove)
+#   <pkg>.install  - absolute RPM paths (one per line, all under the user's Downloads,
+#                    dependencies first): install them together (pkcon install-local),
+#                    which lets PackageKit satisfy the dependencies among the files.
+# Each writes <pkg>.result with "ok" or "fail: <reason>".
 set -u
 FEED="${CALLRACK_FEED:-https://72ka.github.io/CallRack}"
 home=$(getent passwd 100000 2>/dev/null | cut -d: -f6)
@@ -33,6 +39,39 @@ while :; do
             echo "ok" > "$res"
         else
             echo "fail: removal failed" > "$res"
+        fi
+        chmod 666 "$res" 2>/dev/null || :
+        rm -f "$req"
+    done
+    for req in "$spool"/*.install; do
+        [ -e "$req" ] || continue
+        res="${req%.install}.result"
+        # Collect the RPM paths into the positional parameters, validating each.
+        set --
+        bad=""
+        while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            # must be a real file inside the user's Downloads, no path tricks, .rpm
+            case "$line" in
+                "$home/Downloads/"*) : ;;
+                *) bad="bad path"; break ;;
+            esac
+            case "$line" in *..*) bad="bad path"; break ;; esac
+            case "$line" in *.rpm) : ;; *) bad="not an rpm"; break ;; esac
+            [ -f "$line" ] || { bad="missing file"; break; }
+            name=$(rpm -qp --qf '%{NAME}' "$line" 2>/dev/null)
+            [ -n "$name" ] || { bad="not an rpm"; break; }
+            in_feed "$name" || { bad="not a CallRack app"; break; }
+            set -- "$@" "$line"
+        done < "$req"
+        if [ -n "$bad" ]; then
+            echo "fail: $bad" > "$res"
+        elif [ "$#" -eq 0 ]; then
+            echo "fail: empty request" > "$res"
+        elif pkcon -y install-local "$@" >/dev/null 2>&1; then
+            echo "ok" > "$res"
+        else
+            echo "fail: install failed" > "$res"
         fi
         chmod 666 "$res" 2>/dev/null || :
         rm -f "$req"

@@ -21,6 +21,14 @@ public:
     // If sha256 is given, the download is verified against it before install.
     Q_INVOKABLE void installUrl(const QString &url, const QString &sha256 = QString());
 
+    // Install an app together with the feed packages it depends on. `items` is an
+    // ordered list of {url, sha256} maps, dependencies first and the app last. All
+    // are downloaded (and checksum-verified), then installed in one go by the
+    // privileged helper (pkcon install-local), which resolves the dependencies
+    // among them. Emits installProgress() while downloading, installing() once the
+    // helper takes over, and bundleFinished() at the end. Needs CallRack Helper.
+    Q_INVOKABLE void installBundle(const QVariantList &items, const QString &key);
+
     // Installed state, read from files the sandbox can see. Returns "" = not
     // installed, "?" = installed but version unknown, otherwise the installed
     // version (from the X-CallRack-Version key that our build injects).
@@ -57,6 +65,9 @@ signals:
     void readyToInstall(const QString &localPath);
     void failed(const QString &message);
     void removeFinished(bool ok, const QString &message);
+    void installProgress(int index, int count); // downloading file `index` of `count`
+    void installing();                           // downloads done, helper now installing
+    void bundleFinished(bool ok, const QString &message);
 
 private:
     QString downloadsDir() const;
@@ -68,8 +79,18 @@ private:
     // `title`. Returns "?" if found, or "" if not (or both hints are empty).
     QString apkdInstalled(const QString &apkId, const QString &title) const;
 
+    void fetchNext();        // download the next bundle item, or hand over to the helper
+    void requestInstall();   // ask the helper to install the downloaded bundle
+
     QNetworkAccessManager m_nam;
     QString m_lastPath;      // previous download, cleaned up on the next install
+
+    // installBundle() state: the queue of files to fetch, and where they landed.
+    QStringList m_bundleUrls;
+    QStringList m_bundleSha;
+    QStringList m_bundlePaths;
+    int m_bundleIndex = 0;
+    QString m_bundleKey;
 };
 
 #endif
