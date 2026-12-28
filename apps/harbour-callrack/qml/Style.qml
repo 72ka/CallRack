@@ -8,7 +8,7 @@ QtObject {
         var n = (name || "").toLowerCase();
         var known = ["banking","car","fun","games","graphics","internet","libraries","maps",
             "multimedia","network","productivity","reading","science","system","travel",
-            "utilities","weather","ambiences","other","favorites","installed","updates","social"];
+            "utilities","weather","ambiences","other","favorites","installed","updates","social","new"];
         var f = known.indexOf(n) >= 0 ? n : "other";
         return Qt.resolvedUrl("icons/cat/" + f + ".png");
     }

@@ -286,6 +286,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>New</source>
+        <translation>Novinky</translation>
+    </message>
+    <message>
         <source>Banking</source>
         <translation>Bankovnictví</translation>
     </message>

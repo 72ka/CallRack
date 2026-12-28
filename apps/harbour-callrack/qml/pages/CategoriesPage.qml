@@ -36,6 +36,24 @@ Page {
     // Available updates across all installed apps: [{name,title,from,to,rpm}].
     // Scales to many apps: one catalog fetch + a cheap local .desktop read each.
     property var updates: []
+    // Apps added to the feed in the last week (from the changelog), still in the catalog.
+    property var newApps: []
+
+    // Apps the changelog marks "added" within the last 7 days and still present.
+    function computeNew(entries) {
+        var cutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+        var byName = {};
+        for (var i = 0; i < allApps.length; i++)
+            byName[allApps[i].name] = allApps[i];
+        var out = [], seen = {};
+        for (var j = 0; j < entries.length; j++) {
+            var e = entries[j];
+            if (e.change !== "added" || !e.date || e.date < cutoff || seen[e.name])
+                continue;
+            if (byName[e.name]) { out.push(byName[e.name]); seen[e.name] = true; }
+        }
+        page.newApps = out;
+    }
 
     Installer {
         id: inst
@@ -61,7 +79,7 @@ Page {
     }
 
     function reload() {
-        page.loading = true; page.error = ""; page.maintenance = false; page.maintMessage = ""; catModel.clear();
+        page.loading = true; page.error = ""; page.maintenance = false; page.maintMessage = ""; page.newApps = []; catModel.clear();
         // Ask the feed first: if it flags maintenance, say so instead of loading.
         CallRack.fetchStatus(page.feed, function (st) {
             if (st && st.maintenance) {
@@ -77,6 +95,8 @@ Page {
                 for (var i = 0; i < groups.length; i++)
                     catModel.append({ category: groups[i].category, count: groups[i].apps.length });
                 page.installedCount = installedApps().length;
+                CallRack.fetchChangelog(page.feed, function (entries) { computeNew(entries); },
+                                        function () { page.newApps = []; });
                 page.loading = false;
             }, function (e) {
                 // Could not reach the feed — likely a rebuild or a hiccup, not a hard failure.
@@ -216,6 +236,18 @@ Page {
             }
 
             // special rows
+            Loader {   // newly added apps (last week); hidden when there are none
+                width: parent.width; active: page.newApps.length > 0; sourceComponent: storeRow
+                onLoaded: {
+                    item.rowKey = "new";
+                    item.rowLabel = CatNames.name("New");
+                    item.rowCount = Qt.binding(function () { return page.newApps.length; });
+                    item.clicked.connect(function () {
+                        pageStack.push(Qt.resolvedUrl("AppListPage.qml"),
+                            { base: page.feed, category: "New", apps: page.newApps });
+                    });
+                }
+            }
             Loader {
                 width: parent.width; active: page.favCount > 0; sourceComponent: storeRow
                 onLoaded: {

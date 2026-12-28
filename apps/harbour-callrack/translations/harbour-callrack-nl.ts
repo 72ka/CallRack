@@ -286,6 +286,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>New</source>
+        <translation>Nieuw</translation>
+    </message>
+    <message>
         <source>Banking</source>
         <translation>Bankieren</translation>
     </message>

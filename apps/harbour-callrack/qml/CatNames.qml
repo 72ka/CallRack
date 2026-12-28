@@ -26,6 +26,7 @@ QtObject {
         case "Weather":      return qsTr("Weather");
         case "Ambiences":    return qsTr("Ambiences");
         case "Other":        return qsTr("Other");
+        case "New":          return qsTr("New");
         case "Favorites":    return qsTr("Favorites");
         case "Installed":    return qsTr("Installed");
         default:             return c;
