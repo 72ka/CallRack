@@ -40,6 +40,11 @@ app. No cable needed again.
 
 **Removing:** long-press an app on the home screen, like any other app.
 
+**Troubleshooting CallRack itself:** if the app misbehaves — especially right after
+an update — **uninstall it and install it fresh**. Long-press CallRack on the home
+screen to remove it, then repeat the one-time setup above (steps 2–4). A clean
+reinstall clears up most issues.
+
 ---
 
 ## Features
