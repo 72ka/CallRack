@@ -39,24 +39,24 @@ def rpm_header(path):
             "summary": summary.strip()}
 
 
-def _extract_rpm(rpm_path, dest):
-    """Unpack an RPM's payload into dest. Try bsdtar (libarchive reads RPMs
-    directly), then rpm2cpio|cpio. Returns True on success."""
+def _extract_icons(rpm_path, dest):
+    """Extract ONLY the hicolor app icons from an RPM into dest — not the whole
+    payload, which for apps that bundle libraries is tens of MB per build. bsdtar
+    (libarchive) reads RPMs directly; rpm2cpio|cpio is the fallback. Patterns are
+    given in both stored forms (with and without the leading "./")."""
+    pats = ["usr/share/icons/hicolor/*/apps/*.png", "./usr/share/icons/hicolor/*/apps/*.png"]
     try:
-        r = subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", dest],
-                           capture_output=True)
-        if r.returncode == 0:
-            return True
+        # Return code is ignored: bsdtar flags a pattern that matched nothing, but
+        # still extracts the ones that did; we just look for the file afterwards.
+        subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", dest] + pats, capture_output=True)
+        return
     except FileNotFoundError:
         pass
     try:
-        r = subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet" % rpm_path,
-                           shell=True, cwd=dest, capture_output=True)
-        if r.returncode == 0:
-            return True
+        subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet '*usr/share/icons/hicolor/*/apps/*.png'" % rpm_path,
+                       shell=True, cwd=dest, capture_output=True)
     except Exception:
         pass
-    return False
 
 
 def extract_icon(rpm_path, name, dst):
@@ -65,10 +65,7 @@ def extract_icon(rpm_path, name, dst):
     import tempfile
     tmp = tempfile.mkdtemp()
     try:
-        if not _extract_rpm(rpm_path, tmp):
-            print("  warn: could not unpack %s for its icon" % os.path.basename(rpm_path),
-                  file=sys.stderr)
-            return False
+        _extract_icons(rpm_path, tmp)
         base = os.path.join(tmp, "usr/share/icons/hicolor")
         for size in ("128x128", "108x108", "172x172", "256x256", "86x86"):
             p = os.path.join(base, size, "apps", name + ".png")
