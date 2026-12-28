@@ -57,6 +57,11 @@ public:
     // removeFinished(). Does nothing useful if the helper is not installed.
     Q_INVOKABLE void requestRemove(const QString &pkg);
 
+    // Uninstall `app` and then its feed dependencies `deps` (in removal order). The
+    // helper drops any dependency that is still needed by something else, so shared
+    // libraries survive. Reports via removeFinished(). Needs CallRack Helper 1.3+.
+    Q_INVOKABLE void requestRemoveBundle(const QString &app, const QStringList &deps);
+
     // True if callrack-helper is installed (so install-with-deps and removal can work).
     // Its binary lives in /usr/libexec (which the name-based guess doesn't check), so
     // look for the files it actually installs.

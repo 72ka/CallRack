@@ -254,6 +254,55 @@ void Installer::requestRemove(const QString &pkg)
     t->start();
 }
 
+void Installer::requestRemoveBundle(const QString &app, const QStringList &deps)
+{
+    if (app.isEmpty()) {
+        emit removeFinished(false, QStringLiteral("No package"));
+        return;
+    }
+    const QString spool = downloadsDir() + QStringLiteral("/.callrack");
+    QDir().mkpath(spool);
+    const QString reqPath = spool + QStringLiteral("/") + app + QStringLiteral(".uninstall");
+    const QString resPath = spool + QStringLiteral("/") + app + QStringLiteral(".result");
+    QFile::remove(resPath);
+    QFile f(reqPath);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit removeFinished(false, QStringLiteral("Cannot write the request"));
+        return;
+    }
+    {
+        QTextStream out(&f);
+        out << app << "\n";                 // the app first, then its dependencies
+        for (const QString &d : deps)
+            if (!d.isEmpty())
+                out << d << "\n";
+    }
+    f.close();
+
+    // Poll for the helper's result (removing several packages can take a little while).
+    QTimer *t = new QTimer(this);
+    auto elapsed = new int(0);
+    t->setInterval(1000);
+    connect(t, &QTimer::timeout, this, [this, t, elapsed, resPath, reqPath]() {
+        QFile r(resPath);
+        if (r.exists() && r.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            const QString line = QString::fromUtf8(r.readAll()).trimmed();
+            r.close();
+            QFile::remove(resPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            emit removeFinished(line == QStringLiteral("ok"),
+                                line == QStringLiteral("ok") ? QString() : line);
+            return;
+        }
+        if (++(*elapsed) >= 300) {
+            QFile::remove(reqPath);
+            t->stop(); t->deleteLater(); delete elapsed;
+            emit removeFinished(false, QStringLiteral("No response — is “CallRack Helper” installed and up to date?"));
+        }
+    });
+    t->start();
+}
+
 namespace {
 // The X-CallRack-Version our build writes into the .desktop, or "?" if the file
 // exists but carries no such key (installed, version unknown).

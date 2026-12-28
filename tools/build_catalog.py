@@ -199,6 +199,7 @@ def main():
             provider.setdefault(cap, p)
     relbypath = {}           # rpm path -> "rpms/<file>" (feed-relative)
     shabypath = {}           # rpm path -> sha256
+    namebypath = {}          # rpm path -> package name (for dependency removal)
 
     catalog = []
     for f in rpm_files:
@@ -212,6 +213,7 @@ def main():
         sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
         relbypath[path] = "rpms/%s" % f
         shabypath[path] = sha
+        namebypath[path] = name
 
         # icon: prefer the app's own source, otherwise extract from the RPM
         icon_rel = ""
@@ -263,7 +265,8 @@ def main():
             continue
         deps = feed_deps(p, provider, requires_by_path, set())
         if deps:
-            entry["deps"] = [{"rpm": relbypath[d], "sha256": shabypath[d]} for d in deps]
+            entry["deps"] = [{"rpm": relbypath[d], "sha256": shabypath[d], "name": namebypath[d]}
+                             for d in deps]
 
     # APK apps: catalog/apps.yaml entries with an `apk:` URL (Android apps
     # installed via Android App Support). We only link the APK (don't mirror it);

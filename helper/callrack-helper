@@ -8,6 +8,10 @@
 #   <pkg>.install  - absolute RPM paths (one per line, all under the user's Downloads,
 #                    dependencies first): install them together (pkcon install-local),
 #                    which lets PackageKit satisfy the dependencies among the files.
+#   <pkg>.uninstall- package names (one per line): the app on the first line, then its
+#                    feed dependencies. Removes the app, then each dependency only if
+#                    nothing else still needs it (rpm -e --test), so shared libraries
+#                    are left alone.
 # Each writes <pkg>.result with "ok" or "fail: <reason>".
 set -u
 FEED="${CALLRACK_FEED:-https://72ka.github.io/CallRack}"
@@ -72,6 +76,37 @@ while :; do
             echo "ok" > "$res"
         else
             echo "fail: install failed" > "$res"
+        fi
+        chmod 666 "$res" 2>/dev/null || :
+        rm -f "$req"
+    done
+    for req in "$spool"/*.uninstall; do
+        [ -e "$req" ] || continue
+        res="${req%.uninstall}.result"
+        # First line: the app. Following lines: its feed dependencies (removal order).
+        app=""
+        set --                      # the dependencies
+        bad=""
+        while IFS= read -r line; do
+            line=$(printf '%s' "$line" | tr -cd 'A-Za-z0-9._+-')
+            [ -n "$line" ] || continue
+            in_feed "$line" || { bad="not a CallRack app"; break; }
+            if [ -z "$app" ]; then app="$line"; else set -- "$@" "$line"; fi
+        done < "$req"
+        if [ -n "$bad" ]; then
+            echo "fail: $bad" > "$res"
+        elif [ -z "$app" ]; then
+            echo "fail: empty request" > "$res"
+        elif ! pkcon -y remove "$app" >/dev/null 2>&1; then
+            echo "fail: removal failed" > "$res"
+        else
+            # Remove each dependency only if nothing else still requires it.
+            for dep in "$@"; do
+                if rpm -e --test "$dep" >/dev/null 2>&1; then
+                    pkcon -y remove "$dep" >/dev/null 2>&1 || :
+                fi
+            done
+            echo "ok" > "$res"
         fi
         chmod 666 "$res" 2>/dev/null || :
         rm -f "$req"

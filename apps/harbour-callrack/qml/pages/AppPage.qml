@@ -30,10 +30,14 @@ Page {
     // Uninstalling from inside CallRack needs the (optional) CallRack Helper.
     property bool helperAvailable: false
     property bool canUninstall: isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
+    property bool hasDeps: !!(app.deps && app.deps.length > 0)
+    property bool canRemoveDeps: false   // helper new enough (1.3+) to remove orphaned libraries
 
     function refresh() {
         installedVer = app.name ? inst.installedVersion(app.name, app.detect, app.title, app.android) : "";
         helperAvailable = inst.helperInstalled();
+        var hv = inst.helperVersion();
+        canRemoveDeps = (hv !== "" && hv !== "?" && CallRack.verCmp(hv, "1.3") >= 0);
     }
 
     ConfigurationValue {
@@ -139,7 +143,10 @@ Page {
         PullDownMenu {
             MenuItem {
                 visible: page.canUninstall
-                text: qsTr("Uninstall")
+                // Offer to take the app's libraries with it when it has some and the
+                // helper is new enough to remove only the ones nothing else needs.
+                text: (page.hasDeps && page.canRemoveDeps) ? qsTr("Uninstall (incl. libraries)")
+                                                           : qsTr("Uninstall")
                 onClicked: {
                     if (!page.helperAvailable) {
                         page.status = qsTr("Install “CallRack Helper” first to uninstall apps.");
@@ -147,7 +154,14 @@ Page {
                     }
                     page.busy = true;
                     page.status = qsTr("Uninstalling…");
-                    inst.requestRemove(app.name);
+                    if (page.hasDeps && page.canRemoveDeps) {
+                        var names = [];
+                        for (var i = (app.deps.length - 1); i >= 0; i--)   // app's consumers first
+                            if (app.deps[i].name) names.push(app.deps[i].name);
+                        inst.requestRemoveBundle(app.name, names);
+                    } else {
+                        inst.requestRemove(app.name);   // app only (no deps, or older helper)
+                    }
                 }
             }
             MenuItem {

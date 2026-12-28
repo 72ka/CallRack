@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-X-CallRack-Version=1.2
+X-CallRack-Version=1.3
 Name=CallRack Helper
 Icon=icon-m-device
 Exec=/bin/true
