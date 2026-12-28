@@ -154,3 +154,8 @@ sources:
   - name: ohm-plugin-accessories
     repo: msheiny/sailfish-ohm-a2dp-fix
     asset: "*aarch64.rpm"
+
+  # --- discovered: TECH4NEWBS-STORE/store8020 ---
+  - name: harbour-store8020
+    repo: TECH4NEWBS-STORE/store8020
+    asset: "*noarch.rpm"
