@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds vendor/callrack-helper-<ver>.noarch.rpm (no compiler needed; it's shell + units).
 set -eu
-ver=${1:-1.1}
+ver=${1:-1.2}
 here=$(cd "$(dirname "$0")" && pwd)
 out="$here/../vendor"
 mkdir -p "$out"

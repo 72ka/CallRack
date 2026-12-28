@@ -57,8 +57,17 @@ public:
     // removeFinished(). Does nothing useful if the helper is not installed.
     Q_INVOKABLE void requestRemove(const QString &pkg);
 
-    // True if callrack-helper is installed (so removal can work).
-    Q_INVOKABLE bool helperInstalled() { return !installedVersion(QStringLiteral("callrack-helper")).isEmpty(); }
+    // True if callrack-helper is installed (so install-with-deps and removal can work).
+    // Its binary lives in /usr/libexec (which the name-based guess doesn't check), so
+    // look for the files it actually installs.
+    Q_INVOKABLE bool helperInstalled()
+    {
+        QVariantList where;
+        where << QStringLiteral("/usr/libexec/callrack-helper")
+              << QStringLiteral("/usr/lib/systemd/system/callrack-helper.service")
+              << QStringLiteral("/usr/share/applications/callrack-helper.desktop");
+        return !installedVersion(QStringLiteral("callrack-helper"), where).isEmpty();
+    }
 
 signals:
     void downloadProgress(qint64 received, qint64 total);

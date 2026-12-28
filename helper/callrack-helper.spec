@@ -21,10 +21,16 @@ once (like any CallRack app); removing it just turns those features off.
 install -Dm755 %{src}/callrack-helper %{buildroot}/usr/libexec/callrack-helper
 install -Dm644 %{src}/callrack-helper.service %{buildroot}/usr/lib/systemd/system/callrack-helper.service
 install -Dm644 %{src}/callrack-helper.desktop %{buildroot}/usr/share/applications/callrack-helper.desktop
+# Keep the version marker CallRack reads in step with the package version, so the
+# helper never shows as "update available" after it has actually been updated.
+sed -i "s/^X-CallRack-Version=.*/X-CallRack-Version=%{version}/" \
+    %{buildroot}/usr/share/applications/callrack-helper.desktop
 
 %post
 systemctl daemon-reload || :
-systemctl enable --now callrack-helper.service || :
+systemctl enable callrack-helper.service || :
+# restart (not just enable --now) so an *update* actually reloads the new helper script
+systemctl restart callrack-helper.service || :
 
 %preun
 if [ $1 -eq 0 ]; then

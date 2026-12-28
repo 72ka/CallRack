@@ -53,12 +53,13 @@ tt9-dictionary-ru-ru:
 callrack-helper:
   title: CallRack Helper
   category: System
-  summary: Lets CallRack uninstall the apps it installed
+  summary: Lets CallRack install and uninstall apps without a root prompt
   description: >
-    A small background service so CallRack can uninstall apps without a root
-    prompt. It only ever removes packages that are in the CallRack feed. Install
-    it once; removing it just turns the Uninstall option off. After installing it,
-    an "Uninstall" item appears in the app's pull-down menu.
+    A small background service so CallRack can install and uninstall apps without
+    a root prompt. It only ever acts on packages that are in the CallRack feed. It
+    is needed to install apps that pull in extra packages (e.g. Pure Maps and its
+    map libraries) and to uninstall apps from inside CallRack. Install it once;
+    removing it just turns those features off.
   author: 72ka
   homepage: https://github.com/72ka/CallRack
 
