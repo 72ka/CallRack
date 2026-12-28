@@ -6,6 +6,10 @@ seen:
   asset: harbour-coachman-0.1.0-34.aarch64.rpm
   version: v0.1.0-build34
   first_seen: '2026-12-27'
+- repo: msheiny/sailfish-ohm-a2dp-fix
+  asset: ohm-plugin-accessories-1.14.0-1.14.1.jolla.1.a2dpfix.aarch64.rpm
+  version: v1.14.0-a2dpfix.1
+  first_seen: '2026-12-28'
 - repo: raishey/ambience-c64-games
   asset: ambience-c64-games-1.11.0-1.noarch.rpm
   version: v1.11.0
