@@ -141,6 +141,9 @@ sources:
   - name: harbour-eliza8020
     itch: wdsteve/eliza-8020
     asset: "*aarch64.rpm"
+  - name: harbour-hgbookplayer
+    itch: wdsteve/audio-book-player-callback-8020
+    asset: "*noarch.rpm"
 
   # --- discovered: raishey/ambience-c64-games ---
   - name: ambience-c64-games

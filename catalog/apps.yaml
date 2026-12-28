@@ -106,6 +106,22 @@ harbour-retrotunes:
   author: booth0189
   homepage: https://github.com/booth0189/Callback-RetroTunes
 
+harbour-hgbookplayer:
+  title: Audio Book Player
+  category: Multimedia
+  summary: Thumb-friendly audiobook player for the Callback
+  description: >
+    A local audiobook player for the Commodore Callback 8020, made for its
+    touchscreen and keypad: browse your library on internal storage or SD card,
+    per-book resume and bookmarks, chapter navigation, playback speed and a sleep
+    timer. Plays M4A/M4B and MP3. Optional: install PyOtherSide (from the Sailfish
+    repository) for embedded chapters and cover art.
+  requires:
+    - qt5-qtmultimedia (usually present)
+    - pyotherside (optional, for embedded chapters/artwork)
+  author: Horned Goat Productions
+  homepage: https://wdsteve.itch.io/audio-book-player-callback-8020
+
 harbour-eliza8020:
   title: ELIZA 8020
   category: Fun
