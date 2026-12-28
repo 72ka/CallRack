@@ -81,6 +81,15 @@ void Installer::installUrl(const QString &url, const QString &sha256)
     });
 }
 
+QString Installer::helperVersion()
+{
+    // The helper ships a .desktop with an X-CallRack-Version marker; read it.
+    const QString v = installedVersion(QStringLiteral("callrack-helper"));
+    if (!v.isEmpty())
+        return v;                          // a version, or "?" if the marker was missing
+    return helperInstalled() ? QStringLiteral("?") : QString();
+}
+
 void Installer::installBundle(const QVariantList &items, const QString &key)
 {
     m_bundleUrls.clear();

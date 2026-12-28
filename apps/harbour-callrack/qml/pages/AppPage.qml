@@ -64,6 +64,15 @@ Page {
                 page.status = qsTr("This app also needs %1 other package(s). Install “CallRack Helper” (in System) first, so they can be installed together.").arg(deps.length);
                 return;
             }
+            // An older helper doesn't understand the install request and would just
+            // time out, so require 1.2+ and ask the user to update it instead.
+            var hv = inst.helperVersion();
+            if (hv !== "" && hv !== "?" && CallRack.verCmp(hv, "1.2") < 0) {
+                page.busy = false;
+                page.downloading = false;
+                page.status = qsTr("Update “CallRack Helper” first — version 1.2 or newer is needed to install apps with dependencies.");
+                return;
+            }
             var items = [];
             for (var i = 0; i < deps.length; i++)
                 items.push({ url: CallRack.url(page.base, deps[i].rpm), sha256: deps[i].sha256 || "" });

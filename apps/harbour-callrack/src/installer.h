@@ -69,6 +69,11 @@ public:
         return !installedVersion(QStringLiteral("callrack-helper"), where).isEmpty();
     }
 
+    // The installed helper's version: "" if not installed, "?" if installed but the
+    // version can't be read, otherwise e.g. "1.2". Used to require a new enough helper
+    // before a dependency install (older helpers ignore the request and time out).
+    Q_INVOKABLE QString helperVersion();
+
 signals:
     void downloadProgress(qint64 received, qint64 total);
     void readyToInstall(const QString &localPath);
