@@ -108,7 +108,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y rpm createrepo-c cpio libarchive-tools python3-yaml
+        run: |
+          sudo apt-get update && sudo apt-get install -y rpm createrepo-c cpio libarchive-tools python3-yaml
+          # pyaxmlparser: read each APK's Android package id for installed-detection
+          pip3 install --quiet --break-system-packages pyaxmlparser || pip3 install --quiet pyaxmlparser
 
       - name: Build own noarch apps (QML -> RPM)
         run: python3 tools/build_apps.py --out build/rpms

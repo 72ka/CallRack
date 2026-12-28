@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariant>
 #include <QNetworkAccessManager>
 
 // Downloads an RPM into the user's Downloads folder and hands it to the system
@@ -20,11 +21,23 @@ public:
     // If sha256 is given, the download is verified against it before install.
     Q_INVOKABLE void installUrl(const QString &url, const QString &sha256 = QString());
 
-    // Installed state, read from the app's system .desktop (readable from the
-    // sandbox). Returns "" = not installed, "?" = installed but version unknown,
-    // otherwise the installed version (from the X-CallRack-Version key that our
-    // build injects).
-    Q_INVOKABLE QString installedVersion(const QString &name);
+    // Installed state, read from files the sandbox can see. Returns "" = not
+    // installed, "?" = installed but version unknown, otherwise the installed
+    // version (from the X-CallRack-Version key that our build injects).
+    //
+    // Order of checks: (1) the catalog's optional "detect" hint — a list of
+    // absolute paths/globs the app leaves on disk, for headless helpers and
+    // other apps under non-standard paths; (2) the name-based guess
+    // (/usr/share/applications/<name>.desktop, /usr/bin/<name>, /usr/share/<name>);
+    // (3) the Android launchers. Android App Support installs an APK as an
+    // apkd_launcher_*.desktop in ~/.local/share/applications (never
+    // <name>.desktop) whose Exec= line carries a stable app id (e.g.
+    // app.callback.lights); we match `apkId` against it, falling back to the
+    // display name `title`. All of detect/title/apkId are optional; omitting
+    // them keeps the plain name-based behaviour.
+    Q_INVOKABLE QString installedVersion(const QString &name, const QVariant &detect = QVariant(),
+                                         const QString &title = QString(),
+                                         const QString &apkId = QString());
 
     // Delete a file we downloaded (called after the installer has been dismissed).
     // For safety it only removes files inside the Downloads directory.
@@ -47,6 +60,13 @@ signals:
 
 private:
     QString downloadsDir() const;
+    // Try the catalog's "detect" hints. Returns the version ("?" if installed but
+    // the version is unknown), or a null QString when no hint is present or matches.
+    QString detectByHints(const QVariant &detect) const;
+    // Look for an installed Android (APK) launcher: one whose Exec= contains
+    // `apkId` (preferred, reliable) or, failing that, whose display name equals
+    // `title`. Returns "?" if found, or "" if not (or both hints are empty).
+    QString apkdInstalled(const QString &apkId, const QString &title) const;
 
     QNetworkAccessManager m_nam;
     QString m_lastPath;      // previous download, cleaned up on the next install

@@ -7,7 +7,8 @@ author, homepage, screenshots) and writes build/public/ with catalog.json and co
 of the files.
 
 Usage:    python3 tools/build_catalog.py [--rpms build/rpms] [--out build/public]
-Requires: rpm (env RPM overrides), python3-yaml; optionally rpm2cpio+cpio for third-party icons.
+Requires: rpm (env RPM overrides), python3-yaml; optionally rpm2cpio+cpio for third-party
+icons, and pyaxmlparser to read APK package ids for installed-detection.
 """
 import argparse
 import datetime
@@ -90,6 +91,37 @@ def extract_icon(rpm_path, name, dst):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def apk_android_id(url):
+    """The Android package name of the APK at `url` (e.g. app.callback.lights),
+    or None. The client matches it against the apkd launcher's Exec= line, so no
+    per-app configuration is needed. Any failure is non-fatal: the client then
+    falls back to matching the display name."""
+    if not url:
+        return None
+    try:
+        import tempfile
+        import urllib.request
+        from pyaxmlparser import APK
+    except Exception as e:
+        sys.stderr.write("  warn: cannot read APK ids (%s); install pyaxmlparser\n" % e)
+        return None
+    tmp = None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "callrack-build"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            fd, tmp = tempfile.mkstemp(suffix=".apk")
+            with os.fdopen(fd, "wb") as out:
+                shutil.copyfileobj(r, out)
+        pkg = APK(tmp).package
+        return pkg or None
+    except Exception as e:
+        sys.stderr.write("  warn: could not read Android package from %s: %s\n" % (url, e))
+        return None
+    finally:
+        if tmp:
+            os.unlink(tmp)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rpms", default=os.path.join(ROOT, "build", "rpms"))
@@ -143,7 +175,7 @@ def main():
                 shutil.copy(src, os.path.join(out_shots, sc))
                 shots_rel.append("screenshots/%s" % sc)
 
-        catalog.append({
+        entry = {
             "name": name,
             "title": m.get("title", name),
             "version": h["version"],
@@ -161,7 +193,10 @@ def main():
             "rpm": "rpms/%s" % f,
             "sha256": sha,
             "source": "own" if (m.get("build")) else "external",
-        })
+        }
+        if m.get("detect"):   # how the client recognises it as installed
+            entry["detect"] = m["detect"]
+        catalog.append(entry)
 
     # APK apps: catalog/apps.yaml entries with an `apk:` URL (Android apps
     # installed via Android App Support). We only link the APK (don't mirror it);
@@ -192,7 +227,7 @@ def main():
             if os.path.isfile(src):
                 shutil.copy(src, os.path.join(out_shots, sc))
                 shots_rel.append("screenshots/%s" % sc)
-        catalog.append({
+        entry = {
             "name": name,
             "title": m.get("title", name),
             "version": str(m.get("version", "")),
@@ -209,7 +244,15 @@ def main():
             "changelog": (m.get("changelog") or "").strip(),
             "rpm": apk,              # absolute APK URL; the client downloads & opens it
             "source": "apk",
-        })
+        }
+        if m.get("detect"):   # how the client recognises it as installed
+            entry["detect"] = m["detect"]
+        # Android package for installed-detection: an explicit "android:" in the
+        # catalog wins; otherwise read it straight from the APK (zero config).
+        android = m.get("android") or apk_android_id(apk)
+        if android:
+            entry["android"] = str(android)
+        catalog.append(entry)
 
     catalog.sort(key=lambda a: (a["category"].lower(), a["title"].lower()))
     with open(os.path.join(args.out, "catalog.json"), "w") as fh:

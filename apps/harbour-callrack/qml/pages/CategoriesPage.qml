@@ -64,7 +64,7 @@ Page {
         var list = [];
         for (var j = 0; j < apps.length; j++) {
             var a = apps[j];
-            var iv = inst.installedVersion(a.name);   // "" = not installed, "?" = version unknown
+            var iv = inst.installedVersion(a.name, a.detect, a.title, a.android);   // "" = not installed, "?" = version unknown
             if (!iv || iv === "?") continue;
             var cv = (a.version || "").split("-")[0];
             if (cv && CallRack.isNewer(cv, iv)) // only a genuinely newer version, never a downgrade
@@ -121,7 +121,7 @@ Page {
     function installedApps() {
         var out = [];
         for (var i = 0; i < allApps.length; i++)
-            if (inst.installedVersion(allApps[i].name) !== "") out.push(allApps[i]);
+            if (inst.installedVersion(allApps[i].name, allApps[i].detect, allApps[i].title, allApps[i].android) !== "") out.push(allApps[i]);
         return out;
     }
 

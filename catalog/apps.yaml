@@ -5,6 +5,23 @@
 #
 # title/summary/description are shown in the client UI (a single string, not
 # localized). Prefer English for an international repo.
+#
+# The client decides "installed?" by looking for files it can see from the
+# sandbox: /usr/share/applications/<name>.desktop (or /usr/bin/<name>,
+# /usr/share/<name>).
+#
+# Android (APK) apps install as apkd_launcher_*.desktop in the user's
+# ~/.local/share/applications, whose Exec= line carries the Android package id
+# (e.g. app.callback.lights). The build reads that id straight from each APK, so
+# no config is needed; the client matches it, falling back to the display name.
+# Set "android: <package>" only to override a case the build cannot read.
+#
+# Headless helpers/services (no launcher .desktop, binary outside /usr/bin) need
+# a "detect:" hint: a list of absolute paths the app leaves on disk (a glob is
+# allowed in the last path component). Any one that exists counts as installed:
+#   detect:
+#     - /usr/libexec/foo/food
+# A hint can only add detections, never remove one.
 
 tt9-dictionary-cs-cz:
   title: Czech T9
@@ -403,6 +420,13 @@ callback-lights-helper:
     root. Install this together with the Callback Lights app.
   author: hozemigel
   homepage: https://github.com/hozemigel/callback-lights
+  detect:
+    # Headless service: no launcher .desktop, so match a file it installs.
+    # TODO confirm the real path(s) on device:  rpm -ql callback-lights-helper
+    - /usr/bin/callback-lights-helper
+    - /usr/libexec/callback-lights-helper
+    - /usr/lib/systemd/user/callback-lights-helper.service
+    - /usr/lib/systemd/system/callback-lights-helper.service
 
 harbour-pitot:
   title: Pitot

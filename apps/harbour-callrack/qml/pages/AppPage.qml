@@ -32,7 +32,7 @@ Page {
     property bool canUninstall: isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
 
     function refresh() {
-        installedVer = app.name ? inst.installedVersion(app.name) : "";
+        installedVer = app.name ? inst.installedVersion(app.name, app.detect, app.title, app.android) : "";
         helperAvailable = inst.helperInstalled();
     }
 

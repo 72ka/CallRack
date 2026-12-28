@@ -127,17 +127,12 @@ void Installer::requestRemove(const QString &pkg)
     t->start();
 }
 
-QString Installer::installedVersion(const QString &name)
+namespace {
+// The X-CallRack-Version our build writes into the .desktop, or "?" if the file
+// exists but carries no such key (installed, version unknown).
+QString versionFromDesktop(const QString &path)
 {
-    const QString desktop = QStringLiteral("/usr/share/applications/") + name + QStringLiteral(".desktop");
-    if (!QFile::exists(desktop)) {
-        // not installed, unless its files are present without a .desktop
-        if (QFile::exists(QStringLiteral("/usr/bin/") + name) ||
-            QFile::exists(QStringLiteral("/usr/share/") + name))
-            return QStringLiteral("?");
-        return QString();
-    }
-    QFile f(desktop);
+    QFile f(path);
     if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         const QString key = QStringLiteral("X-CallRack-Version=");
         QTextStream in(&f);
@@ -147,5 +142,104 @@ QString Installer::installedVersion(const QString &name)
                 return line.mid(key.length()).trimmed();
         }
     }
-    return QStringLiteral("?");   // installed, version unknown
+    return QStringLiteral("?");
+}
+
+// A detect hint is a single path or a list of them.
+QStringList asList(const QVariant &v)
+{
+    if (!v.isValid())
+        return {};
+    if (v.type() == QVariant::StringList || v.type() == QVariant::List) {
+        QStringList out;
+        for (const QVariant &e : v.toList())
+            if (!e.toString().isEmpty())
+                out << e.toString();
+        return out;
+    }
+    const QString s = v.toString();
+    return s.isEmpty() ? QStringList() : QStringList{s};
+}
+
+// The first absolute path matching `pattern` (a plain path, or a glob whose only
+// wildcard is in the last component, e.g. apkd_launcher_com.foo.*.desktop), or "".
+QString firstExisting(const QString &pattern)
+{
+    if (!pattern.startsWith(QLatin1Char('/')))
+        return QString();
+    if (!pattern.contains(QLatin1Char('*')) && !pattern.contains(QLatin1Char('?')))
+        return QFile::exists(pattern) ? pattern : QString();
+    const int slash = pattern.lastIndexOf(QLatin1Char('/'));
+    QDir dir(pattern.left(slash));
+    const QStringList hits = dir.entryList(QStringList{pattern.mid(slash + 1)}, QDir::Files);
+    return hits.isEmpty() ? QString() : dir.absoluteFilePath(hits.first());
+}
+} // namespace
+
+QString Installer::detectByHints(const QVariant &detect) const
+{
+    // "detect" is a list of absolute paths/globs the app leaves on disk. Any one
+    // that exists means it is installed. A matched .desktop may carry our version;
+    // anything else (a binary, an apkd launcher) only tells us "installed".
+    for (const QString &pattern : asList(detect)) {
+        const QString match = firstExisting(pattern);
+        if (!match.isEmpty())
+            return match.endsWith(QLatin1String(".desktop")) ? versionFromDesktop(match)
+                                                             : QStringLiteral("?");
+    }
+    return QString();                     // no hint, or none matched
+}
+
+QString Installer::apkdInstalled(const QString &apkId, const QString &title) const
+{
+    const QString id = apkId.trimmed();
+    const QString want = title.trimmed();
+    if (id.isEmpty() && want.isEmpty())
+        return QString();
+    // Android App Support writes the launchers into the user's own applications
+    // directory (~/.local/share/applications), not the system one, so look in
+    // every standard location. The Exec= line holds a stable id (preferred); the
+    // display name is a weaker fallback (an author may name the app anything).
+    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+        QDir dir(base);
+        const QStringList files =
+            dir.entryList(QStringList{QStringLiteral("apkd_launcher_*.desktop")}, QDir::Files);
+        for (const QString &fn : files) {
+            QFile f(dir.absoluteFilePath(fn));
+            if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+                continue;
+            QTextStream in(&f);
+            while (!in.atEnd()) {
+                const QString line = in.readLine();
+                if (!id.isEmpty() && line.startsWith(QLatin1String("Exec=")) && line.contains(id))
+                    return QStringLiteral("?");       // installed; APKs carry no version here
+                // The base "Name=" only, not localized "Name[xx]=" variants.
+                if (!want.isEmpty() && line.startsWith(QLatin1String("Name="))
+                    && line.mid(5).trimmed().compare(want, Qt::CaseInsensitive) == 0)
+                    return QStringLiteral("?");
+            }
+        }
+    }
+    return QString();
+}
+
+QString Installer::installedVersion(const QString &name, const QVariant &detect, const QString &title,
+                                    const QString &apkId)
+{
+    // Catalog hints first: they exist precisely for apps the name-based guess
+    // below misses (e.g. a headless helper). A match is authoritative.
+    const QString hinted = detectByHints(detect);
+    if (!hinted.isNull())
+        return hinted;
+
+    const QString desktop = QStringLiteral("/usr/share/applications/") + name + QStringLiteral(".desktop");
+    if (QFile::exists(desktop))
+        return versionFromDesktop(desktop);
+    // Files present without a launcher .desktop.
+    if (QFile::exists(QStringLiteral("/usr/bin/") + name) ||
+        QFile::exists(QStringLiteral("/usr/share/") + name))
+        return QStringLiteral("?");
+    // Last resort: an Android app's launcher is named after its package, not
+    // <name>; match it by the Exec id (or display name).
+    return apkdInstalled(apkId, title);
 }
