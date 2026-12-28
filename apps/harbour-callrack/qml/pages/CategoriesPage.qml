@@ -24,6 +24,11 @@ Page {
         key: "/apps/harbour-callrack/favorites"    // comma-separated app names
         defaultValue: ""
     }
+    ConfigurationValue {
+        id: cfgApk
+        key: "/apps/harbour-callrack/apkVersions"  // JSON map: APK app name -> installed version
+        defaultValue: "{}"
+    }
     property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
     property int favCount: favoriteApps().length
     property int installedCount: 0
@@ -64,11 +69,13 @@ Page {
         var list = [];
         for (var j = 0; j < apps.length; j++) {
             var a = apps[j];
-            var iv = inst.installedVersion(a.name, a.detect, a.title, a.android);   // "" = not installed, "?" = version unknown
+            var raw = inst.installedVersion(a.name, a.detect, a.title, a.android);   // "" = not installed, "?" = version unknown
+            // For Android apps the installed version comes from what we recorded on install.
+            var iv = (a.source === "apk") ? CallRack.apkInstalledVersion(raw, cfgApk.value, a.name) : raw;
             if (!iv || iv === "?") continue;
             var cv = (a.version || "").split("-")[0];
             if (cv && CallRack.isNewer(cv, iv)) // only a genuinely newer version, never a downgrade
-                list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv,
+                list.push({ name: a.name, title: a.title || a.name, from: iv, to: cv, source: a.source,
                             rpm: CallRack.url(page.feed, a.rpm), sha256: a.sha256 || "" });
         }
         page.updates = list;

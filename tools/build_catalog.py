@@ -131,20 +131,21 @@ def extract_icon(rpm_path, name, dst):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def apk_android_id(url):
-    """The Android package name of the APK at `url` (e.g. app.callback.lights),
-    or None. The client matches it against the apkd launcher's Exec= line, so no
-    per-app configuration is needed. Any failure is non-fatal: the client then
-    falls back to matching the display name."""
+def apk_info(url):
+    """(package, version_name) read from the APK at `url`, each or None. The
+    package is matched against the apkd launcher's Exec= line (installed-detection)
+    and the version lets the client offer updates — both with no per-app config.
+    Any failure is non-fatal: the client then falls back to the display name and no
+    version."""
     if not url:
-        return None
+        return None, None
     try:
         import tempfile
         import urllib.request
         from pyaxmlparser import APK
     except Exception as e:
-        sys.stderr.write("  warn: cannot read APK ids (%s); install pyaxmlparser\n" % e)
-        return None
+        sys.stderr.write("  warn: cannot read APK info (%s); install pyaxmlparser\n" % e)
+        return None, None
     tmp = None
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "callrack-build"})
@@ -152,11 +153,11 @@ def apk_android_id(url):
             fd, tmp = tempfile.mkstemp(suffix=".apk")
             with os.fdopen(fd, "wb") as out:
                 shutil.copyfileobj(r, out)
-        pkg = APK(tmp).package
-        return pkg or None
+        a = APK(tmp)
+        return (a.package or None), (a.version_name or None)
     except Exception as e:
-        sys.stderr.write("  warn: could not read Android package from %s: %s\n" % (url, e))
-        return None
+        sys.stderr.write("  warn: could not read APK info from %s: %s\n" % (url, e))
+        return None, None
     finally:
         if tmp:
             os.unlink(tmp)
@@ -286,6 +287,8 @@ def main():
                 apk = None
         if not apk or name in seen:
             continue
+        # Read the APK once for both its package id and version (zero config).
+        apk_pkg, apk_ver = apk_info(apk)
         icon_rel = ""
         own_icon = os.path.join(ROOT, "apps", name, "icons", "128x128", name + ".png")
         if os.path.isfile(own_icon):
@@ -300,7 +303,8 @@ def main():
         entry = {
             "name": name,
             "title": m.get("title", name),
-            "version": str(m.get("version", "")),
+            # explicit catalog "version" wins; else the APK's own versionName
+            "version": str(m.get("version") or apk_ver or ""),
             "arch": "android",
             "size": 0,
             "category": m.get("category", "Other"),
@@ -318,8 +322,8 @@ def main():
         if m.get("detect"):   # how the client recognises it as installed
             entry["detect"] = m["detect"]
         # Android package for installed-detection: an explicit "android:" in the
-        # catalog wins; otherwise read it straight from the APK (zero config).
-        android = m.get("android") or apk_android_id(apk)
+        # catalog wins; otherwise the one read from the APK (zero config).
+        android = m.get("android") or apk_pkg
         if android:
             entry["android"] = str(android)
         catalog.append(entry)

@@ -1,10 +1,18 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
 import harbour.callrack 1.0
+import "../js/callrack.js" as CallRack
 
 Page {
     id: page
     allowedOrientations: Orientation.All
+
+    ConfigurationValue {
+        id: cfgApk
+        key: "/apps/harbour-callrack/apkVersions"  // JSON map: APK app name -> installed version
+        defaultValue: "{}"
+    }
 
     property string base
     property var updates: []
@@ -34,6 +42,9 @@ Page {
         page.downloading = true;
         page.dlReceived = 0;
         page.dlTotal = 0;
+        // Record the version we're updating an Android app to (it has no readable version).
+        if (u.source === "apk" && u.name)
+            cfgApk.value = CallRack.apkRemember(cfgApk.value, u.name, u.to);
         inst.installUrl(u.rpm, u.sha256 || "");
     }
 

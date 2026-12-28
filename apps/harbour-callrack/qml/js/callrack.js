@@ -96,6 +96,33 @@ function isNewer(candidate, installed) {
     return verCmp(candidate, installed) > 0;
 }
 
+// Android (APK) apps: the client can't read an installed Android app's version, so it
+// remembers the version it installed, keyed by app name, in one JSON-string setting.
+// These helpers read/update that string.
+function apkMap(json) {
+    try { return JSON.parse(json || "{}") || {}; } catch (e) { return {}; }
+}
+function apkVersionOf(json, name) {
+    var m = apkMap(json);
+    return (name && m[name]) ? String(m[name]) : "";
+}
+function apkRemember(json, name, version) {
+    var m = apkMap(json);
+    if (name) m[name] = version || "";
+    return JSON.stringify(m);
+}
+function apkForget(json, name) {
+    var m = apkMap(json);
+    if (name && (name in m)) { delete m[name]; return JSON.stringify(m); }
+    return json || "{}";
+}
+// What the client should treat as an APK app's installed version, given the raw
+// file-based detection (""=not installed, "?"=installed) and the remembered map.
+function apkInstalledVersion(rawDetected, json, name) {
+    if (rawDetected === "") return "";                 // not installed
+    return apkVersionOf(json, name) || "?";            // installed: our record, or unknown
+}
+
 // group apps by category -> [{category, apps:[...]}]
 function byCategory(apps) {
     var map = {};
