@@ -116,6 +116,9 @@ jobs:
       - name: Build own noarch apps (QML -> RPM)
         run: python3 tools/build_apps.py --out build/rpms
 
+      - name: Build the CallRack helper RPM
+        run: sh helper/build.sh          # writes vendor/callrack-helper-<ver>.noarch.rpm
+
       - name: Fetch external RPMs
         run: python3 tools/fetch_external.py --out build/rpms
         env:
@@ -132,7 +135,8 @@ jobs:
         run: |
           mkdir -p build/rpms
           cp prebuilt/*.rpm build/rpms/ 2>/dev/null || true
-          # vendored RPMs we host ourselves (data packages with nowhere else to live)
+          # vendored RPMs we host ourselves (the helper built in the step above, plus
+          # data packages with nowhere else to live, e.g. the T9 dictionary)
           cp vendor/*.rpm build/rpms/ 2>/dev/null || true
 
       - name: Assemble feed (catalog.json + rpms/ + icons/ + screenshots/)
