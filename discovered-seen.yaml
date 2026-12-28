@@ -14,3 +14,11 @@ seen:
   asset: ambience-c64-games-1.11.0-1.noarch.rpm
   version: v1.11.0
   first_seen: '2026-12-27'
+- repo: TECH4NEWBS-STORE/localsend8020
+  asset: harbour-localsend8020-0.1.1-1.noarch.rpm
+  version: v0.1.1
+  first_seen: '2026-12-28'
+- repo: TECH4NEWBS-STORE/store8020
+  asset: harbour-store8020-0.1.1-1.noarch.rpm
+  version: v0.1.1
+  first_seen: '2026-12-28'
