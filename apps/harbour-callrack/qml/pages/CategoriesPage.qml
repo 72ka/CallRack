@@ -25,8 +25,8 @@ Page {
         defaultValue: ""
     }
     ConfigurationValue {
-        id: cfgApk
-        key: "/apps/harbour-callrack/apkVersions"  // JSON map: APK app name -> installed version
+        id: cfgVer
+        key: "/apps/harbour-callrack/installedVersions"  // JSON map: app name -> version we installed
         defaultValue: "{}"
     }
     property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
@@ -70,8 +70,8 @@ Page {
         for (var j = 0; j < apps.length; j++) {
             var a = apps[j];
             var raw = inst.installedVersion(a.name, a.detect, a.title, a.android);   // "" = not installed, "?" = version unknown
-            // For Android apps the installed version comes from what we recorded on install.
-            var iv = (a.source === "apk") ? CallRack.apkInstalledVersion(raw, cfgApk.value, a.name) : raw;
+            // Where the version can't be read back, use what we recorded on install.
+            var iv = CallRack.effectiveVersion(raw, cfgVer.value, a.name);
             if (!iv || iv === "?") continue;
             var cv = (a.version || "").split("-")[0];
             if (cv && CallRack.isNewer(cv, iv)) // only a genuinely newer version, never a downgrade

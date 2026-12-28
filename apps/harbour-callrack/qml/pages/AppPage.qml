@@ -33,23 +33,20 @@ Page {
     property bool hasDeps: !!(app.deps && app.deps.length > 0)
     property bool canRemoveDeps: false   // helper new enough (1.3+) to remove orphaned libraries
 
-    // Remembered versions of Android (APK) apps the client has installed (one JSON map).
+    // Versions the client has installed, for apps whose version it can't read back
+    // (APKs, third-party RPMs without an X-CallRack-Version marker). One JSON map.
     ConfigurationValue {
-        id: cfgApk
-        key: "/apps/harbour-callrack/apkVersions"
+        id: cfgVer
+        key: "/apps/harbour-callrack/installedVersions"
         defaultValue: "{}"
     }
 
     function refresh() {
         var raw = app.name ? inst.installedVersion(app.name, app.detect, app.title, app.android) : "";
-        if (app.source === "apk") {
-            // The installed Android version can't be read; use what we recorded on install.
-            installedVer = CallRack.apkInstalledVersion(raw, cfgApk.value, app.name);
-            if (raw === "" && CallRack.apkVersionOf(cfgApk.value, app.name) !== "")
-                cfgApk.value = CallRack.apkForget(cfgApk.value, app.name);  // gone: drop stale record
-        } else {
-            installedVer = raw;
-        }
+        // A real detected version wins; for "?" (installed, unreadable) use our record.
+        installedVer = CallRack.effectiveVersion(raw, cfgVer.value, app.name);
+        if (raw === "" && CallRack.rememberedVersion(cfgVer.value, app.name) !== "")
+            cfgVer.value = CallRack.forgetInstalled(cfgVer.value, app.name);  // gone: drop stale record
         helperAvailable = inst.helperInstalled();
         var hv = inst.helperVersion();
         canRemoveDeps = (hv !== "" && hv !== "?" && CallRack.verCmp(hv, "1.3") >= 0);
@@ -97,15 +94,20 @@ Page {
                 items.push({ url: CallRack.url(page.base, deps[i].rpm), sha256: deps[i].sha256 || "" });
             items.push({ url: page.rpmUrl, sha256: app.sha256 || "" });  // the app last
             page.status = qsTr("Downloading…");
+            page.rememberVersion();
             inst.installBundle(items, app.name);
         } else {
             page.status = qsTr("Downloading…");
-            // Android apps carry no readable installed version, so record the one we are
-            // installing; refresh() shows it once the app is actually detected installed.
-            if (app.source === "apk" && app.name)
-                cfgApk.value = CallRack.apkRemember(cfgApk.value, app.name, page.catalogVer);
+            page.rememberVersion();
             inst.installUrl(page.rpmUrl, app.sha256 || "");
         }
+    }
+
+    // Record the version we're installing, so apps whose version can't be read back
+    // still show one; refresh() only trusts it once the app is actually detected.
+    function rememberVersion() {
+        if (app.name && page.catalogVer)
+            cfgVer.value = CallRack.rememberInstalled(cfgVer.value, app.name, page.catalogVer);
     }
 
     Installer {

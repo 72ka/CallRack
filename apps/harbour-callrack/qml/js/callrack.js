@@ -96,31 +96,34 @@ function isNewer(candidate, installed) {
     return verCmp(candidate, installed) > 0;
 }
 
-// Android (APK) apps: the client can't read an installed Android app's version, so it
-// remembers the version it installed, keyed by app name, in one JSON-string setting.
-// These helpers read/update that string.
-function apkMap(json) {
+// Some installed apps don't expose a readable version to the sandbox: Android (APK)
+// apps, and third-party Sailfish RPMs without an X-CallRack-Version marker. Since the
+// client is the one installing them, it remembers the version it installed, keyed by
+// app name, in one JSON-string setting. These helpers read/update that string.
+function installedMap(json) {
     try { return JSON.parse(json || "{}") || {}; } catch (e) { return {}; }
 }
-function apkVersionOf(json, name) {
-    var m = apkMap(json);
+function rememberedVersion(json, name) {
+    var m = installedMap(json);
     return (name && m[name]) ? String(m[name]) : "";
 }
-function apkRemember(json, name, version) {
-    var m = apkMap(json);
+function rememberInstalled(json, name, version) {
+    var m = installedMap(json);
     if (name) m[name] = version || "";
     return JSON.stringify(m);
 }
-function apkForget(json, name) {
-    var m = apkMap(json);
+function forgetInstalled(json, name) {
+    var m = installedMap(json);
     if (name && (name in m)) { delete m[name]; return JSON.stringify(m); }
     return json || "{}";
 }
-// What the client should treat as an APK app's installed version, given the raw
-// file-based detection (""=not installed, "?"=installed) and the remembered map.
-function apkInstalledVersion(rawDetected, json, name) {
-    if (rawDetected === "") return "";                 // not installed
-    return apkVersionOf(json, name) || "?";            // installed: our record, or unknown
+// The installed version to show, given file-based detection (""=not installed,
+// "?"=installed but version unreadable, else a real version) and the remembered map.
+// A real detected version wins; for "?" we fall back to what we recorded on install.
+function effectiveVersion(rawDetected, json, name) {
+    if (rawDetected === "") return "";
+    if (rawDetected === "?") return rememberedVersion(json, name) || "?";
+    return rawDetected;
 }
 
 // group apps by category -> [{category, apps:[...]}]

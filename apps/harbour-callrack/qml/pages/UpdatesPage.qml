@@ -9,8 +9,8 @@ Page {
     allowedOrientations: Orientation.All
 
     ConfigurationValue {
-        id: cfgApk
-        key: "/apps/harbour-callrack/apkVersions"  // JSON map: APK app name -> installed version
+        id: cfgVer
+        key: "/apps/harbour-callrack/installedVersions"  // JSON map: app name -> version we installed
         defaultValue: "{}"
     }
 
@@ -42,9 +42,9 @@ Page {
         page.downloading = true;
         page.dlReceived = 0;
         page.dlTotal = 0;
-        // Record the version we're updating an Android app to (it has no readable version).
-        if (u.source === "apk" && u.name)
-            cfgApk.value = CallRack.apkRemember(cfgApk.value, u.name, u.to);
+        // Record the version we're updating to, for apps whose version can't be read back.
+        if (u.name)
+            cfgVer.value = CallRack.rememberInstalled(cfgVer.value, u.name, u.to);
         inst.installUrl(u.rpm, u.sha256 || "");
     }
 
