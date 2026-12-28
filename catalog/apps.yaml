@@ -186,7 +186,7 @@ harbour-callrack:
     - harbour-callrack-5.png
   build:
     type: sdk          # compiled (C++ installer) - built in the Sailfish SDK / by CI
-    version: "0.42"
+    version: "0.43"
 
 # --- Third-party apps (RPM pulled from each project's GitHub Releases) ---
 # RPM source is defined in external-sources.yaml; no "build" section here.
