@@ -88,11 +88,20 @@ sources:
     chum: harbour-ttrss-cnlpete
   - name: harbour-vncscreen
     chum: harbour-vncscreen
-  # libraries (dependencies some apps need, e.g. ownKeepass)
+  - name: harbour-pure-maps
+    chum: harbour-pure-maps
+  # libraries (dependencies some apps need, e.g. ownKeepass, Pure Maps)
   - name: libsodium
     chum: libsodium
   - name: libargon2
     chum: libargon2
+  # Pure Maps' map renderer and its chain (mapboxgl-qml -> qmaplibregl -> s2geometry)
+  - name: mapboxgl-qml
+    chum: mapboxgl-qml
+  - name: qmaplibregl
+    chum: qmaplibregl
+  - name: s2geometry
+    chum: s2geometry
   # --- Callback Scenes (GitHub releases; bundles 21 retro & Cray ambiences) ---
   - name: callback-scenes
     repo: raishey/callback-scenes

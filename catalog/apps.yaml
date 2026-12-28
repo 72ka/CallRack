@@ -750,6 +750,43 @@ libargon2:
   summary: Argon2 password hashing — dependency of ownKeepass
   author: SailfishOS Chum
 
+harbour-pure-maps:
+  title: Pure Maps
+  category: Maps
+  summary: Maps, search and turn-by-turn navigation
+  description: >
+    Full maps application with search, routing and turn-by-turn voice
+    navigation, using OpenStreetMap and online providers. From SailfishOS Chum.
+    It needs the map renderer "mapboxgl-qml" (and its libraries qmaplibregl and
+    s2geometry) — install those from the Libraries category first, then Pure
+    Maps. Note: Pure Maps is built for larger touch screens, so on the Callback's
+    small display it may feel cramped.
+  requires:
+    - mapboxgl-qml (install it first)
+    - qmaplibregl (install it first)
+    - s2geometry (install it first)
+  author: rinigus
+  homepage: https://github.com/rinigus/pure-maps
+
+mapboxgl-qml:
+  title: mapboxgl-qml
+  category: Libraries
+  summary: MapLibre GL map renderer for QML — dependency of Pure Maps
+  author: SailfishOS Chum
+  homepage: https://github.com/rinigus/mapbox-gl-qml
+
+qmaplibregl:
+  title: qmaplibregl
+  category: Libraries
+  summary: MapLibre GL native Qt bindings — dependency of mapboxgl-qml
+  author: SailfishOS Chum
+
+s2geometry:
+  title: s2geometry
+  category: Libraries
+  summary: Spherical geometry library — dependency of mapboxgl-qml
+  author: SailfishOS Chum
+
 # --- Android apps (APK, installed via Android App Support) ---
 # Add an entry with a direct `apk:` URL (we only link it, don't mirror it).
 # The client downloads the .apk and opens it so apkd installs it. No `build`.
