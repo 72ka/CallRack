@@ -29,8 +29,11 @@ RPM = os.environ.get("RPM", "rpm")
 
 def rpm_header(path):
     fmt = "%{NAME}|%{VERSION}-%{RELEASE}|%{ARCH}|%{LONGSIZE}|%{SIZE}|%{SUMMARY}"
-    r = subprocess.run([RPM, "-qp", "--qf", fmt, "--nosignature", path],
-                       capture_output=True, text=True)
+    try:
+        r = subprocess.run([RPM, "-qp", "--qf", fmt, "--nosignature", path],
+                           capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        print("  warn: reading %s timed out" % os.path.basename(path), file=sys.stderr); return None
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr); return None
     name, ver, arch, longsize, size, summary = r.stdout.split("|", 5)
@@ -48,13 +51,17 @@ def _extract_icons(rpm_path, dest):
     try:
         # Return code is ignored: bsdtar flags a pattern that matched nothing, but
         # still extracts the ones that did; we just look for the file afterwards.
-        subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", dest] + pats, capture_output=True)
+        subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", dest] + pats,
+                       capture_output=True, timeout=120)
+        return
+    except subprocess.TimeoutExpired:
+        print("  warn: icon extraction timed out for %s" % os.path.basename(rpm_path), file=sys.stderr)
         return
     except FileNotFoundError:
         pass
     try:
         subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet '*usr/share/icons/hicolor/*/apps/*.png'" % rpm_path,
-                       shell=True, cwd=dest, capture_output=True)
+                       shell=True, cwd=dest, capture_output=True, timeout=120)
     except Exception:
         pass
 

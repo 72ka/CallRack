@@ -35,6 +35,7 @@ jobs:
   #    and only `mb2 build` runs in the container.
   build-client:
     runs-on: ubuntu-latest
+    timeout-minutes: 45   # a hung mb2/docker must not sit for the default 6 hours
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +69,9 @@ jobs:
             fi
             # IMPORTANT: build inside the container FS, not the bind mount
             # (scratchbox2 fails in a bind mount on ".mb2/wrappers/.inject.sh").
-            docker run --rm --privileged \
+            # Wrapped in `timeout` so a hung mb2/sb2 is killed instead of blocking
+            # the job (and resisting Cancel) for hours.
+            timeout -k 60 1800 docker run --rm --privileged \
               -v "$PWD/apps/$app:/src:ro" \
               -v "$PWD/out:/out" \
               coderus/sailfishos-platform-sdk:${SFOS_RELEASE} \
@@ -85,7 +88,7 @@ jobs:
                 for r in RPMS/*.rpm; do
                   case "$r" in *-debuginfo-*|*-debugsource-*) ;; *) cp -v "$r" /out/;; esac
                 done
-              ' || echo "WARN: build failed for $app"
+              ' || echo "WARN: build failed or timed out for $app"
             echo "::endgroup::"
           done
           echo "=== built RPMs ==="; ls -l out/
@@ -100,6 +103,7 @@ jobs:
     needs: build-client
     if: ${{ always() }}          # build the feed even if the client SDK build fails
     runs-on: ubuntu-latest
+    timeout-minutes: 25          # feed assembly is light; cap it so it can't hang
     steps:
       - uses: actions/checkout@v4
 
@@ -233,6 +237,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
