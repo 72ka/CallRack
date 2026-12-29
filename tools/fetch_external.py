@@ -202,6 +202,7 @@ def main():
     print("Fetching third-party RPMs: %d item(s)" % len(sources))
     ok = 0
     failed = []
+    manifest = {}  # downloaded filename -> where it came from, for build_catalog (author/homepage)
     for s in sources:
         who = s.get("name") or s.get("repo") or s.get("chum") or s.get("itch") or s.get("url")
         try:
@@ -218,12 +219,16 @@ def main():
             with _http(url) as r, open(dst, "wb") as f:
                 f.write(r.read())
             print("  %s <- %s" % (fname, url))
+            manifest[fname] = {"repo": s.get("repo") or "", "itch": s.get("itch") or "",
+                               "chum": s.get("chum") or "", "url": s.get("url") or ""}
             ok += 1
         except Exception as e:
             # One flaky third-party source (an itch page change, a rate limit,
             # a yanked release) must not sink the whole feed. Skip it and go on.
             print("  SKIP %s: %s" % (who, e), file=sys.stderr)
             failed.append(who)
+    with open(os.path.join(args.out, "sources.json"), "w") as fh:
+        json.dump({"by_file": manifest}, fh, ensure_ascii=False, indent=2)
     print("Fetched %d/%d; skipped %d%s"
           % (ok, len(sources), len(failed), (": " + ", ".join(failed)) if failed else ""))
 

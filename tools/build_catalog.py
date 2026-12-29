@@ -229,6 +229,15 @@ def main():
     # and what each requires, so an app can be shipped with the feed RPMs it needs
     # (e.g. Pure Maps with its map libraries) and installed together.
     rpm_files = [f for f in sorted(os.listdir(args.rpms)) if f.endswith(".rpm")]
+    # Where each fetched RPM came from (written by fetch_external), so a discovered app with
+    # no catalog/apps.yaml metadata still gets an author (the repo owner) and a homepage.
+    src_by_file = {}
+    try:
+        sp = os.path.join(args.rpms, "sources.json")
+        if os.path.isfile(sp):
+            src_by_file = (json.load(open(sp)) or {}).get("by_file", {})
+    except Exception as e:
+        print("  warn: cannot read sources.json: %s" % e, file=sys.stderr)
     provider = {}            # capability -> rpm path (first provider wins)
     requires_by_path = {}    # rpm path -> [required capabilities]
     for f in rpm_files:
@@ -249,6 +258,9 @@ def main():
             continue
         name = h["name"]
         m = meta_all.get(name, {})
+        src = src_by_file.get(f, {})
+        owner = (src.get("repo") or src.get("itch") or "").split("/")[0]  # author fallback
+        repo_url = ("https://github.com/" + src["repo"]) if src.get("repo") else ""
         shutil.copy(path, os.path.join(out_rpms, f))
         sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
         relbypath[path] = "rpms/%s" % f
@@ -282,8 +294,8 @@ def main():
             "category": m.get("category", "Other"),
             "summary": m.get("summary", h["summary"]),
             "description": (m.get("description") or m.get("summary") or h["summary"]).strip(),
-            "author": m.get("author", ""),
-            "homepage": m.get("homepage", ""),
+            "author": m.get("author") or owner,
+            "homepage": m.get("homepage") or repo_url,
             "requires": m.get("requires") or [],
             "icon": icon_rel,
             "screenshots": shots_rel,
@@ -350,8 +362,8 @@ def main():
             "category": m.get("category", "Other"),
             "summary": m.get("summary", ""),
             "description": (m.get("description") or m.get("summary") or "").strip(),
-            "author": m.get("author", ""),
-            "homepage": m.get("homepage", ""),
+            "author": m.get("author") or (m.get("apk_repo") or "").split("/")[0],
+            "homepage": m.get("homepage") or (("https://github.com/" + m["apk_repo"]) if m.get("apk_repo") else ""),
             "requires": m.get("requires") or [],
             "icon": icon_rel,
             "screenshots": shots_rel,
