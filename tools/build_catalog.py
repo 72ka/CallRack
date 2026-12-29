@@ -131,6 +131,45 @@ def extract_icon(rpm_path, name, dst):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def desktop_name(rpm_path, name):
+    """The app's human-readable name from its .desktop (Name=), or "". Used as the catalog
+    title when apps.yaml gives none, so a discovered app shows e.g. "Maps" instead of its
+    package name "harbour-maps8020". Prefers <name>.desktop, else any .desktop in the RPM."""
+    import glob
+    import tempfile
+    pats = ["usr/share/applications/*.desktop", "./usr/share/applications/*.desktop"]
+    tmp = tempfile.mkdtemp()
+    try:
+        try:
+            subprocess.run(["bsdtar", "-x", "-f", rpm_path, "-C", tmp] + pats,
+                           capture_output=True, timeout=120)
+        except FileNotFoundError:
+            subprocess.run("rpm2cpio '%s' | cpio -idmu --quiet '*usr/share/applications/*.desktop'" % rpm_path,
+                           shell=True, cwd=tmp, capture_output=True, timeout=120)
+        base = os.path.join(tmp, "usr/share/applications")
+        cand = os.path.join(base, name + ".desktop")
+        files = [cand] if os.path.isfile(cand) else sorted(glob.glob(os.path.join(base, "*.desktop")))
+        for p in files:
+            if not os.path.isfile(p):
+                continue
+            in_entry = False
+            for raw in open(p, encoding="utf-8", errors="replace"):
+                line = raw.strip()
+                if line.startswith("["):
+                    in_entry = line == "[Desktop Entry]"
+                elif in_entry and line.startswith("Name=") and line[5:].strip():
+                    return line[5:].strip()  # a plain Name=, not a localized Name[xx]=
+        return ""
+    except subprocess.TimeoutExpired:
+        print("  warn: .desktop read timed out for %s" % name, file=sys.stderr)
+        return ""
+    except Exception as e:
+        print("  warn: .desktop name read failed for %s: %s" % (name, e), file=sys.stderr)
+        return ""
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def apk_info(url):
     """(package, version_name) read from the APK at `url`, each or None. The
     package is matched against the apkd launcher's Exec= line (installed-detection)
@@ -235,7 +274,8 @@ def main():
 
         entry = {
             "name": name,
-            "title": m.get("title", name),
+            # apps.yaml title wins; else the app's own .desktop Name; else the package name
+            "title": m.get("title") or desktop_name(path, name) or name,
             "version": h["version"],
             "arch": h["arch"],
             "size": h["size"],
