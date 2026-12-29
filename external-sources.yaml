@@ -168,3 +168,8 @@ sources:
   - name: harbour-localsend8020
     repo: TECH4NEWBS-STORE/localsend8020
     asset: "*noarch.rpm"
+
+  # --- discovered: profhorsethief/RagtimeRacer ---
+  - name: harbour-ragtime-racer
+    repo: profhorsethief/RagtimeRacer
+    asset: "*aarch64.rpm"
