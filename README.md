@@ -11,6 +11,10 @@ CallRack is a small store app you run on the phone: it browses a catalog of apps
 installs them for you. It needs **no root** — it works like tapping a downloaded file,
 you just confirm the system prompt.
 
+It's **optimized for the Callback 8020's D-pad and small display**: you drive it with the
+arrow keys and the select button, and everything is laid out in large, legible rows — no
+precise tapping needed.
+
 <p align="center">
   <img src="screenshot.png" alt="CallRack on the phone" width="260">
 </p>
