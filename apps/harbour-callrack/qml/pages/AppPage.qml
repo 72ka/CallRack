@@ -32,6 +32,7 @@ Page {
     property bool canUninstall: isInstalled && app.source !== "apk" && app.name !== "harbour-callrack"
     property bool hasDeps: !!(app.deps && app.deps.length > 0)
     property bool canRemoveDeps: false   // helper new enough (1.3+) to remove orphaned libraries
+    property string detectDbg: ""        // diagnostic: detect-hint parse + which paths are visible
 
     // Versions the client has installed, for apps whose version it can't read back
     // (APKs, third-party RPMs without an X-CallRack-Version marker). One JSON map.
@@ -45,6 +46,7 @@ Page {
         var raw = app.name ? inst.installedVersion(app.name, app.detect, app.title, app.android) : "";
         // A real detected version wins; for "?" (installed, unreadable) use our record.
         installedVer = CallRack.effectiveVersion(raw, cfgVer.value, app.name);
+        detectDbg = (app.name && app.detect) ? ("raw='" + raw + "'  " + inst.detectReport(app.detect)) : "";
         if (raw === "" && CallRack.rememberedVersion(cfgVer.value, app.name) !== "")
             cfgVer.value = CallRack.forgetInstalled(cfgVer.value, app.name);  // gone: drop stale record
         helperAvailable = inst.helperInstalled();
@@ -230,6 +232,16 @@ Page {
                         font.pixelSize: Theme.fontSizeExtraSmall
                     }
                 }
+            }
+
+            Label {
+                // Diagnostic: only when the app has detect hints but isn't recognised installed.
+                visible: page.detectDbg !== "" && !page.isInstalled
+                x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WrapAnywhere
+                font.pixelSize: Theme.fontSizeExtraSmall; font.family: "monospace"
+                color: Theme.secondaryHighlightColor
+                text: page.detectDbg
             }
 
             Label {

@@ -9,6 +9,7 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QUrl>
+#include <QJSValue>
 
 Installer::Installer(QObject *parent) : QObject(parent) {}
 
@@ -326,15 +327,22 @@ QStringList asList(const QVariant &v)
 {
     if (!v.isValid())
         return {};
-    if (v.type() == QVariant::StringList || v.type() == QVariant::List) {
-        QStringList out;
-        for (const QVariant &e : v.toList())
-            if (!e.toString().isEmpty())
-                out << e.toString();
-        return out;
+    // The catalog's "detect" is a JS array from QML. It usually arrives as a QVariantList,
+    // but can be wrapped in a QJSValue — in which case the old QVariant::List check missed
+    // it and detection via "detect" silently found nothing. Unwrap the QJSValue too.
+    QVariant val = v;
+    if (val.userType() == qMetaTypeId<QJSValue>())
+        val = val.value<QJSValue>().toVariant();
+    QStringList out;
+    for (const QVariant &e : val.toList())   // empty for a scalar; the list for a list
+        if (!e.toString().isEmpty())
+            out << e.toString();
+    if (out.isEmpty()) {                      // a single path given as a plain string
+        const QString s = val.toString();
+        if (!s.isEmpty())
+            out << s;
     }
-    const QString s = v.toString();
-    return s.isEmpty() ? QStringList() : QStringList{s};
+    return out;
 }
 
 // The first absolute path matching `pattern` (a plain path, or a glob whose only
@@ -364,6 +372,17 @@ QString Installer::detectByHints(const QVariant &detect) const
                                                              : QStringLiteral("?");
     }
     return QString();                     // no hint, or none matched
+}
+
+QString Installer::detectReport(const QVariant &detect) const
+{
+    const QStringList pats = asList(detect);
+    if (pats.isEmpty())
+        return QStringLiteral("detect: (none parsed)");
+    QStringList parts;
+    for (const QString &p : pats)
+        parts << p + (firstExisting(p).isEmpty() ? QStringLiteral("  ✗") : QStringLiteral("  ✓"));
+    return QStringLiteral("detect:\n") + parts.join(QLatin1Char('\n'));
 }
 
 QString Installer::apkdInstalled(const QString &apkId, const QString &title) const

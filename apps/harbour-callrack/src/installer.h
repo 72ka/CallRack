@@ -47,6 +47,10 @@ public:
                                          const QString &title = QString(),
                                          const QString &apkId = QString());
 
+    // Diagnostic: what the "detect" hints parse to and which paths the (sandboxed) app can
+    // actually see. Surfaced on the app page to pin down why something isn't recognised.
+    Q_INVOKABLE QString detectReport(const QVariant &detect) const;
+
     // Delete a file we downloaded (called after the installer has been dismissed).
     // For safety it only removes files inside the Downloads directory.
     Q_INVOKABLE void removeDownload(const QString &path);
