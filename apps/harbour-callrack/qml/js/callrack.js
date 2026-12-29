@@ -11,7 +11,8 @@ function url(base, rel) {
 // download catalog.json
 function fetchCatalog(base, onOk, onErr) {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", url(base, "catalog.json"));
+    // cache-bust: a CDN/edge may otherwise serve a stale catalog after a feed update
+    xhr.open("GET", url(base, "catalog.json") + "?t=" + Date.now());
     xhr.onreadystatechange = function () {
         if (xhr.readyState !== XMLHttpRequest.DONE) return;
         if (xhr.status === 200 || xhr.status === 0) {
@@ -33,7 +34,7 @@ function fetchCatalog(base, onOk, onErr) {
 // raw error. A missing or unreadable status.json is treated as "no status".
 function fetchStatus(base, onDone) {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", url(base, "status.json"));
+    xhr.open("GET", url(base, "status.json") + "?t=" + Date.now());
     xhr.onreadystatechange = function () {
         if (xhr.readyState !== XMLHttpRequest.DONE) return;
         if (xhr.status === 200 || xhr.status === 0) {
@@ -47,7 +48,7 @@ function fetchStatus(base, onDone) {
 // download changelog.json -> list of change entries (newest first)
 function fetchChangelog(base, onOk, onErr) {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", url(base, "changelog.json"));
+    xhr.open("GET", url(base, "changelog.json") + "?t=" + Date.now());
     xhr.onreadystatechange = function () {
         if (xhr.readyState !== XMLHttpRequest.DONE) return;
         if (xhr.status === 200 || xhr.status === 0) {
