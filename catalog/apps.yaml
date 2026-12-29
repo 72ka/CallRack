@@ -911,3 +911,15 @@ ambience-cray-supercomputers:
     - ambience-cray-supercomputers-03-cray-xmp-vector.jpg
     - ambience-cray-supercomputers-04-cray-ymp-obsidian.jpg
     - ambience-cray-supercomputers-05-chippewa-vector-arc.jpg
+
+# Categories for discovered apps. Only the category is set here; the title,
+# author and homepage fill in automatically from the RPM's .desktop and the
+# source repo. Keys are the real package names (must match the RPM).
+harbour-faces8020:
+  category: System
+ohm-plugin-accessories:
+  category: System
+harbour-ragtime-racer:
+  category: Games
+harbour-localsend8020:
+  category: Utilities
