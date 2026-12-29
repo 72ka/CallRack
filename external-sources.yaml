@@ -169,6 +169,10 @@ sources:
     repo: TECH4NEWBS-STORE/localsend8020
     asset: "*noarch.rpm"
 
+  # --- discovered: TECH4NEWBS-STORE/faces8020 ---
+  - name: harbour-faces8020
+    repo: TECH4NEWBS-STORE/faces8020
+    asset: "*noarch.rpm"
   # --- discovered: profhorsethief/RagtimeRacer ---
   - name: harbour-ragtime-racer
     repo: profhorsethief/RagtimeRacer
