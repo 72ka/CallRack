@@ -421,12 +421,11 @@ callback-lights-helper:
     root. Install this together with the Callback Lights app.
   author: hozemigel
   homepage: https://github.com/hozemigel/callback-lights
-  # Headless service (no launcher .desktop). The build now also auto-derives detection
-  # paths from the RPM, but these confirmed ones are kept as an explicit override.
-  detect:
-    - /usr/libexec/callback-lights-helper
-    - /usr/lib/systemd/user/callback-lights-helper.service
-    - /usr/lib/systemd/system/callback-lights-helper.service
+  # No hand-written detect: — the build derives it from the RPM's file list. Its launcher
+  # is lights-helper.desktop (not callback-lights-helper.desktop), so the default check
+  # misses it; the auto-detection finds /usr/libexec/callback-lights and the
+  # /usr/lib/systemd/system/callback-lights*.service units instead. Earlier guessed
+  # "-helper" paths did not exist, which is why it kept showing "Install".
 
 harbour-pitot:
   title: Pitot
