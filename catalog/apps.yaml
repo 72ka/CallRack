@@ -421,8 +421,9 @@ callback-lights-helper:
     root. Install this together with the Callback Lights app.
   author: hozemigel
   homepage: https://github.com/hozemigel/callback-lights
-  # No detect: needed — the build derives installed-detection paths from the RPM's
-  # own file list (it has no launcher .desktop). Add a detect: here only to override.
+  # Headless service (no launcher .desktop). The build now also auto-derives detection
+  # paths from the RPM, but these confirmed ones are kept as an explicit override.
+  detect:
     - /usr/libexec/callback-lights-helper
     - /usr/lib/systemd/user/callback-lights-helper.service
     - /usr/lib/systemd/system/callback-lights-helper.service
@@ -923,6 +924,13 @@ harbour-localsend8020:
   category: Utilities
 harbour-maps8020:
   category: Maps
+  screenshots:
+    - harbour-maps8020-map.png
+    - harbour-maps8020-navigation.png
+    - harbour-maps8020-night.png
+    - harbour-maps8020-offline.png
+    - harbour-maps8020-steps.png
+    - harbour-maps8020-basic.png
 harbour-dsnote:
   category: Productivity
   summary: On-device speech-to-text and text-to-speech (Speech Note)
@@ -932,10 +940,3 @@ harbour-dsnote:
     build also exposes the org.mkiol.Speech service, so Coachman can use it for
     voice search. After installing, open it once to download an English
     speech-to-text model (a small Whisper one works well) and set it as default.
-  screenshots:
-    - harbour-maps8020-map.png
-    - harbour-maps8020-navigation.png
-    - harbour-maps8020-night.png
-    - harbour-maps8020-offline.png
-    - harbour-maps8020-steps.png
-    - harbour-maps8020-basic.png
