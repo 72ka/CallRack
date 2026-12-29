@@ -168,3 +168,8 @@ sources:
   - name: harbour-localsend8020
     repo: TECH4NEWBS-STORE/localsend8020
     asset: "*noarch.rpm"
+
+  # --- discovered: TECH4NEWBS-STORE/maps8020 ---
+  - name: harbour-maps8020
+    repo: TECH4NEWBS-STORE/maps8020
+    asset: "*aarch64.rpm"
