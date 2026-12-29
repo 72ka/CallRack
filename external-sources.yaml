@@ -177,3 +177,7 @@ sources:
   - name: harbour-ragtime-racer
     repo: profhorsethief/RagtimeRacer
     asset: "*aarch64.rpm"
+  # --- TECH4NEWBS-STORE/maps8020 (offline OpenStreetMap maps) ---
+  - name: harbour-maps8020
+    repo: TECH4NEWBS-STORE/maps8020
+    asset: "*aarch64.rpm"
