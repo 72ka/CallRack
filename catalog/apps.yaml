@@ -925,3 +925,10 @@ harbour-localsend8020:
   category: Utilities
 harbour-maps8020:
   category: Maps
+  screenshots:
+    - harbour-maps8020-map.png
+    - harbour-maps8020-navigation.png
+    - harbour-maps8020-night.png
+    - harbour-maps8020-offline.png
+    - harbour-maps8020-steps.png
+    - harbour-maps8020-basic.png
