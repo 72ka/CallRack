@@ -421,10 +421,8 @@ callback-lights-helper:
     root. Install this together with the Callback Lights app.
   author: hozemigel
   homepage: https://github.com/hozemigel/callback-lights
-  detect:
-    # Headless service: no launcher .desktop, so match a file it installs.
-    # TODO confirm the real path(s) on device:  rpm -ql callback-lights-helper
-    - /usr/bin/callback-lights-helper
+  # No detect: needed — the build derives installed-detection paths from the RPM's
+  # own file list (it has no launcher .desktop). Add a detect: here only to override.
     - /usr/libexec/callback-lights-helper
     - /usr/lib/systemd/user/callback-lights-helper.service
     - /usr/lib/systemd/system/callback-lights-helper.service

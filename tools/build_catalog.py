@@ -64,6 +64,41 @@ def rpm_caps(path):
     return q("--provides"), q("--requires")
 
 
+def detect_paths(path, name):
+    """Installed-detection paths derived from the RPM's own file list, for a headless app
+    (a service/helper with no launcher .desktop) so the client recognises it as installed
+    WITHOUT a hand-written 'detect:' in apps.yaml. Returns [] for a normal app that ships
+    /usr/share/applications/<name>.desktop — the client already finds that by itself.
+
+    Picks stable, sandbox-readable files (binaries, launchers, units), never version-named
+    ones, so the path keeps matching across updates. The client treats any that exists as
+    'installed'."""
+    try:
+        r = subprocess.run([RPM, "-qlp", "--nosignature", path], capture_output=True, text=True, timeout=60)
+    except Exception:
+        return []
+    if r.returncode != 0:
+        return []
+    files = [ln.strip() for ln in r.stdout.splitlines() if ln.startswith("/")]
+    if ("/usr/share/applications/%s.desktop" % name) in files:
+        return []  # a normal launcher app: the client's default .desktop check handles it
+    # Stable, readable locations, most reliable first. A versioned basename (libfoo.so.1.2)
+    # would break on the next release, so skip any whose name has a digit after the stem.
+    def stable(f):
+        stem = os.path.basename(f).split(".")[0]
+        return f and not f.endswith("/") and not any(c.isdigit() for c in os.path.basename(f)[len(stem):])
+    picks = []
+    for pref in ("/usr/bin/", "/usr/libexec/", "/usr/share/applications/", "/usr/lib/systemd/"):
+        picks += [f for f in files if f.startswith(pref) and stable(f)]
+    if not picks:  # last resort: any stable file under a readable tree
+        picks = [f for f in files if f.startswith(("/usr/share/", "/usr/lib/")) and stable(f)]
+    seen, out = set(), []
+    for f in picks:
+        if f not in seen:
+            seen.add(f); out.append(f)
+    return out[:3]
+
+
 def feed_deps(app_path, provider, requires, seen):
     """RPM paths in the feed that `app_path` depends on, dependencies first,
     the app itself excluded. `provider` maps a capability to the feed RPM that
@@ -304,8 +339,11 @@ def main():
             "sha256": sha,
             "source": "own" if (m.get("build")) else "external",
         }
-        if m.get("detect"):   # how the client recognises it as installed
-            entry["detect"] = m["detect"]
+        # how the client recognises it as installed: an explicit apps.yaml "detect:" wins,
+        # otherwise derive one from the RPM for a headless app (none for a normal launcher app)
+        detect = m.get("detect") or detect_paths(path, name)
+        if detect:
+            entry["detect"] = detect
         entry["_path"] = path   # temporary, for the dependency pass below
         catalog.append(entry)
 
