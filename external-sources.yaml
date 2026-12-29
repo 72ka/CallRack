@@ -181,3 +181,9 @@ sources:
   - name: harbour-maps8020
     repo: TECH4NEWBS-STORE/maps8020
     asset: "*aarch64.rpm"
+  # --- Speech Note (on-device speech-to-text / text-to-speech). The author's own build,
+  #     not the Jolla Store one, so it exposes the org.mkiol.Speech service Coachman's
+  #     voice search uses. ---
+  - name: harbour-dsnote
+    repo: mkiol/dsnote
+    asset: "*aarch64.rpm"

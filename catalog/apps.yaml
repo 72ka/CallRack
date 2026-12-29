@@ -923,6 +923,15 @@ harbour-localsend8020:
   category: Utilities
 harbour-maps8020:
   category: Maps
+harbour-dsnote:
+  category: Productivity
+  summary: On-device speech-to-text and text-to-speech (Speech Note)
+  description: >
+    Speech Note by Michal Kosciesza: offline dictation (speech-to-text) and
+    reading aloud (text-to-speech), no account or network for recognition. This
+    build also exposes the org.mkiol.Speech service, so Coachman can use it for
+    voice search. After installing, open it once to download an English
+    speech-to-text model (a small Whisper one works well) and set it as default.
   screenshots:
     - harbour-maps8020-map.png
     - harbour-maps8020-navigation.png
