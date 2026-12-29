@@ -10,15 +10,31 @@ seen:
   asset: ohm-plugin-accessories-1.14.0-1.14.1.jolla.1.a2dpfix.aarch64.rpm
   version: v1.14.0-a2dpfix.1
   first_seen: '2026-12-28'
+- repo: profhorsethief/RagtimeRacer
+  asset: harbour-ragtime-racer-1.0.0-1.aarch64.rpm
+  version: v1.0.0
+  first_seen: '2026-12-29'
 - repo: raishey/ambience-c64-games
   asset: ambience-c64-games-1.11.0-1.noarch.rpm
   version: v1.11.0
   first_seen: '2026-12-27'
+- repo: TECH4NEWBS-STORE/faces8020
+  asset: harbour-faces8020-0.8.0-1.noarch.rpm
+  version: v0.8.0
+  first_seen: '2026-12-29'
 - repo: TECH4NEWBS-STORE/localsend8020
   asset: harbour-localsend8020-0.1.1-1.noarch.rpm
   version: v0.1.1
   first_seen: '2026-12-28'
+- repo: TECH4NEWBS-STORE/maps8020
+  asset: harbour-maps8020-0.1.0-1.aarch64.rpm
+  version: v0.1.0
+  first_seen: '2026-12-29'
 - repo: TECH4NEWBS-STORE/store8020
   asset: harbour-store8020-0.1.1-1.noarch.rpm
   version: v0.1.1
   first_seen: '2026-12-28'
+- repo: turbolarry/8020_home
+  asset: callback-home-1.1.1-1.aarch64.rpm
+  version: v1.1.1
+  first_seen: '2026-12-29'
