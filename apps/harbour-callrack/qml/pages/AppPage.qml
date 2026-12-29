@@ -59,6 +59,13 @@ Page {
         key: "/apps/harbour-callrack/favorites"
         defaultValue: ""
     }
+    // Hidden: off for everyone. Enable on a device to reveal the detect diagnostic:
+    //   dconf write /apps/harbour-callrack/debug true
+    ConfigurationValue {
+        id: cfgDebug
+        key: "/apps/harbour-callrack/debug"
+        defaultValue: false
+    }
     function favList() { return (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; }); }
     property bool isFav: app.name ? favList().indexOf(app.name) >= 0 : false
     function toggleFav() {
@@ -235,8 +242,8 @@ Page {
             }
 
             Label {
-                // Diagnostic: only when the app has detect hints but isn't recognised installed.
-                visible: page.detectDbg !== "" && !page.isInstalled
+                // Diagnostic, hidden behind the debug dconf flag (off for everyone by default).
+                visible: cfgDebug.value && page.detectDbg !== "" && !page.isInstalled
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WrapAnywhere
                 font.pixelSize: Theme.fontSizeExtraSmall; font.family: "monospace"
