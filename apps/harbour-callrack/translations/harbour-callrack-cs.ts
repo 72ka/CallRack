@@ -20,6 +20,10 @@
         <translation>O aplikaci</translation>
     </message>
     <message>
+        <source>Settings</source>
+        <translation>Nastavení</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>Obnovit</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Riziková aplikace</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Tato aplikace potřebuje zvýšená oprávnění nebo mění systém (instalační skripty, systémové soubory nebo vypnutý sandbox). Instaluj ji jen tehdy, když autorovi důvěřuješ.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Rizikové</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Novinky</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Chyba připojení</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Nastavení</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Zobrazovat rizikové aplikace</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Zobrazí kategorii „Rizikové": aplikace, které potřebují zvýšená oprávnění nebo mění systém (instalační skripty, systémové soubory nebo vypnutý sandbox). Ve výchozím stavu vypnuto — zapni jen pokud víš, co děláš, a instaluj je jen od autora, kterému důvěřuješ.</translation>
     </message>
 </context>
 </TS>
