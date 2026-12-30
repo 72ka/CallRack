@@ -195,6 +195,10 @@ sources:
   - name: harbour-displayplus
     repo: storymode-exe/display-plus
     asset: "*noarch.rpm"
+  # --- C64 2048 (retro keypad game) - no scriptlets, sandboxed (Audio only) ---
+  - name: harbour-2048-c64
+    repo: Myrcurial/harbour-2048-c64
+    asset: "*noarch.rpm"
   # --- RISKY category (hidden by default): privileged / system-modifying apps ---
   - name: harbour-contacts64          # Privileged permission; reads/edits/deletes real contacts + Google sync
     repo: thedavecarroll/contacts64

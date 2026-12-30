@@ -934,6 +934,20 @@ harbour-pockettama:
   category: Games
 harbour-displayplus:
   category: System
+harbour-2048-c64:
+  title: C64 2048
+  category: Games
+  summary: Retro 2048 for the D-pad or 5/7/8/9 keys
+  description: >
+    2048 with an 8-bit home computer look, in C64 blue or green phosphor.
+    Move with the D-pad or with 5/7/8/9. One-step undo, saved game and best
+    score, and SID-style blips that can be muted. Fully offline.
+  author: Myrcurial
+  homepage: https://github.com/Myrcurial/harbour-2048-c64
+  screenshots:
+    - harbour-2048-c64-1.png
+    - harbour-2048-c64-2.png
+
 # Risky category (hidden by default; needs the "Show risky apps" setting). These need
 # elevated privileges or change the system — see each repo.
 harbour-contacts64:
