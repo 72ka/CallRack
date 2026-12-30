@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Instellingen</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Winkel in onderhoud</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Riskante app</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Deze app heeft verhoogde rechten nodig of wijzigt het systeem (installatiescripts, systeembestanden of een uitgeschakelde sandbox). Installeer alleen als je de ontwikkelaar vertrouwt.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Riskant</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Nieuw</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Verbindingsfout</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Instellingen</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Riskante apps tonen</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Toont de categorie „Riskant”: apps die verhoogde rechten nodig hebben of het systeem wijzigen (installatiescripts, systeembestanden of een uitgeschakelde sandbox). Standaard uit — schakel alleen in als je weet wat je doet, en installeer zulke apps alleen van een ontwikkelaar die je vertrouwt.</translation>
     </message>
 </context>
 </TS>

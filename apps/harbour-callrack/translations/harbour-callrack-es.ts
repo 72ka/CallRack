@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Ajustes</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Mantenimiento de la tienda</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Aplicación de riesgo</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Esta aplicación necesita privilegios elevados o modifica el sistema (scripts de instalación, archivos del sistema o un sandbox desactivado). Instalala solo si confías en el desarrollador.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>De riesgo</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Novedades</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Error de conexión</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Ajustes</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Mostrar aplicaciones de riesgo</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Muestra la categoría «De riesgo»: aplicaciones que necesitan privilegios elevados o modifican el sistema (scripts de instalación, archivos del sistema o un sandbox desactivado). Desactivado de forma predeterminada: actívalo solo si sabes lo que haces e instala esas aplicaciones solo de un desarrollador de confianza.</translation>
     </message>
 </context>
 </TS>

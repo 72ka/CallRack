@@ -47,6 +47,12 @@ Page {
         for (var i = 0; i < g.length; i++)
             catModel.append({ category: g[i].category, count: g[i].apps.length });
     }
+    // Names of hidden risky apps (empty when revealed), so the changelog can omit them too.
+    function riskyHidden() {
+        if (showRisky) return [];
+        return allApps.filter(function (a) { return (a.category || "Other") === "Risky"; })
+                      .map(function (a) { return a.name; });
+    }
     property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
     property int favCount: favoriteApps().length
     property int installedCount: 0
@@ -327,7 +333,7 @@ Page {
             MenuItem {
                 text: qsTr("Changelog")
                 onClicked: pageStack.push(Qt.resolvedUrl("ChangelogPage.qml"),
-                           { base: page.feed, apps: page.pool() })
+                           { base: page.feed, apps: page.pool(), hideNames: page.riskyHidden() })
             }
         }
 

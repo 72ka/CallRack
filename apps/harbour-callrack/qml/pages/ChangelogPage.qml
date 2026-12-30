@@ -8,6 +8,7 @@ Page {
 
     property string base
     property var apps: []          // current catalog, to resolve taps -> AppPage
+    property var hideNames: []     // app names to omit (hidden "Risky" apps when not enabled)
     property var entries: []
     property bool loading: true
     property string error: ""
@@ -22,7 +23,10 @@ Page {
     Component.onCompleted: {
         indexApps();
         CallRack.fetchChangelog(base, function (e) {
-            page.entries = e; page.loading = false;
+            // Drop changelog entries for hidden "Risky" apps, so they don't leak here.
+            page.entries = (page.hideNames.length === 0) ? e
+                : e.filter(function (m) { return page.hideNames.indexOf(m.name) < 0; });
+            page.loading = false;
         }, function (err) { page.error = err; page.loading = false; });
     }
 

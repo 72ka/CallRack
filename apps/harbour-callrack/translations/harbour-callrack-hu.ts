@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Áruház karbantartás alatt</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Kockázatos alkalmazás</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Ez az alkalmazás emelt jogosultságokat igényel vagy módosítja a rendszert (telepítő szkriptek, rendszerfájlok vagy letiltott homokozó). Csak akkor telepítsd, ha megbízol a fejlesztőben.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Kockázatos</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Újdonságok</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Kapcsolati hiba</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Kockázatos alkalmazások megjelenítése</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Megjeleníti a „Kockázatos” kategóriát: olyan alkalmazások, amelyek emelt jogosultságokat igényelnek vagy módosítják a rendszert (telepítő szkriptek, rendszerfájlok vagy letiltott homokozó). Alapértelmezetten kikapcsolva — csak akkor kapcsold be, ha tudod, mit csinálsz, és ilyen alkalmazásokat csak megbízható fejlesztőtől telepíts.</translation>
     </message>
 </context>
 </TS>

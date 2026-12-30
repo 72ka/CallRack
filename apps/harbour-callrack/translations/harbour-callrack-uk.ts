@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Налаштування</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Обслуговування магазину</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Ризикований застосунок</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Цей застосунок потребує підвищених прав або змінює систему (скрипти встановлення, системні файли або вимкнену пісочницю). Встановлюйте, лише якщо довіряєте розробнику.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Ризиковані</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Нове</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Помилка з'єднання</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Налаштування</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Показувати ризиковані застосунки</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Показує категорію «Ризиковані»: застосунки, що потребують підвищених прав або змінюють систему (скрипти встановлення, системні файли або вимкнену пісочницю). Типово вимкнено — вмикайте, лише якщо знаєте, що робите, і встановлюйте такі застосунки лише від розробника, якому довіряєте.</translation>
     </message>
 </context>
 </TS>

@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Maintenance de la boutique</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Application à risque</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Cette application nécessite des privilèges élevés ou modifie le système (scripts d'installation, fichiers système ou bac à sable désactivé). Ne l'installez que si vous faites confiance au développeur.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>À risque</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Nouveautés</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Erreur de connexion</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Afficher les applications à risque</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Affiche la catégorie « À risque » : applications nécessitant des privilèges élevés ou modifiant le système (scripts d'installation, fichiers système ou bac à sable désactivé). Désactivé par défaut — ne l'activez que si vous savez ce que vous faites, et n'installez de telles applications que depuis un développeur de confiance.</translation>
     </message>
 </context>
 </TS>

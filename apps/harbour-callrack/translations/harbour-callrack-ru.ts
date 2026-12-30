@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Обслуживание магазина</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Рискованное приложение</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Этому приложению нужны повышенные права или оно изменяет систему (скрипты установки, системные файлы или отключённая песочница). Устанавливайте, только если доверяете разработчику.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Рискованные</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Новое</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Ошибка соединения</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Показывать рискованные приложения</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Показывает категорию «Рискованные»: приложения, которым нужны повышенные права или которые изменяют систему (скрипты установки, системные файлы или отключённая песочница). По умолчанию выключено — включайте, только если понимаете, что делаете, и устанавливайте такие приложения только от разработчика, которому доверяете.</translation>
     </message>
 </context>
 </TS>

@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Manutenzione dello store</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ App a rischio</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Questa app richiede privilegi elevati o modifica il sistema (script di installazione, file di sistema o sandbox disabilitata). Installala solo se ti fidi dello sviluppatore.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>A rischio</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Novità</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Errore di connessione</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Mostra app a rischio</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Mostra la categoria «A rischio»: app che richiedono privilegi elevati o modificano il sistema (script di installazione, file di sistema o sandbox disabilitata). Disattivato per impostazione predefinita — attivalo solo se sai cosa fai e installa tali app solo da uno sviluppatore di cui ti fidi.</translation>
     </message>
 </context>
 </TS>

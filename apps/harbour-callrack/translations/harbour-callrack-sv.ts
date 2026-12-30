@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Inställningar</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Butiken underhålls</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Riskfylld app</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Den här appen kräver förhöjda rättigheter eller ändrar systemet (installationsskript, systemfiler eller en inaktiverad sandlåda). Installera den bara om du litar på utvecklaren.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Riskfyllt</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Nytt</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Anslutningsfel</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Inställningar</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Visa riskfyllda appar</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Visar kategorin ”Riskfyllt”: appar som kräver förhöjda rättigheter eller ändrar systemet (installationsskript, systemfiler eller en inaktiverad sandlåda). Av som standard — slå på det bara om du vet vad du gör, och installera sådana appar bara från en utvecklare du litar på.</translation>
     </message>
 </context>
 </TS>

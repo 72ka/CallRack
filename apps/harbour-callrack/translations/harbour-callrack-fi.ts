@@ -4,6 +4,10 @@
 <context>
     <name>CategoriesPage</name>
     <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
         <source>Store under maintenance</source>
         <translation>Kaupan huolto</translation>
     </message>
@@ -111,6 +115,14 @@
 </context>
 <context>
     <name>AppPage</name>
+    <message>
+        <source>⚠ Risky app</source>
+        <translation>⚠ Riskialtis sovellus</translation>
+    </message>
+    <message>
+        <source>This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.</source>
+        <translation>Tämä sovellus vaatii korotettuja oikeuksia tai muuttaa järjestelmää (asennusskriptit, järjestelmätiedostot tai poistettu hiekkalaatikko). Asenna se vain, jos luotat kehittäjään.</translation>
+    </message>
     <message>
         <source> MB</source>
         <translation> MB</translation>
@@ -286,6 +298,10 @@
 <context>
     <name>CatNames</name>
     <message>
+        <source>Risky</source>
+        <translation>Riskialtis</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Uudet</translation>
     </message>
@@ -399,6 +415,21 @@
     <message>
         <source>Connection error</source>
         <translation>Yhteysvirhe</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>Show risky apps</source>
+        <translation>Näytä riskialttiit sovellukset</translation>
+    </message>
+    <message>
+        <source>Reveal the “Risky” category: apps that need elevated privileges or change the system (install scripts, system files, or a disabled sandbox). Off by default — turn it on only if you know what you're doing, and install such apps only from a developer you trust.</source>
+        <translation>Näyttää „Riskialtis“-luokan: sovellukset, jotka vaativat korotettuja oikeuksia tai muuttavat järjestelmää (asennusskriptit, järjestelmätiedostot tai poistettu hiekkalaatikko). Oletuksena pois päältä — ota käyttöön vain, jos tiedät mitä teet, ja asenna tällaisia sovelluksia vain kehittäjältä, johon luotat.</translation>
     </message>
 </context>
 </TS>
