@@ -73,11 +73,30 @@ CHUM_BASE = "https://repo.sailfishos.org/obs/sailfishos:/chum/"
 _chum_targets = None
 
 
+_link_cache = {}
+
+
 def _list_links(url):
-    with _http(url) as r:
-        html = r.read().decode("utf-8", "ignore")
+    # Chum directory listings are large (1000+ RPMs) and were re-fetched for every chum
+    # package, so an occasional CI timeout dropped whatever package was unlucky (e.g.
+    # ownKeepass survived but its libs did not, or vice versa). Cache each listing and
+    # retry a few times, so one successful fetch serves every package reliably.
     import re
-    return re.findall(r'href="([^"]+)"', html)
+    import time
+    if url in _link_cache:
+        return _link_cache[url]
+    last = None
+    for attempt in range(3):
+        try:
+            with _http(url) as r:
+                html = r.read().decode("utf-8", "ignore")
+            links = re.findall(r'href="([^"]+)"', html)
+            _link_cache[url] = links
+            return links
+        except Exception as e:  # noqa: BLE001 - transient network/listing error, retry
+            last = e
+            time.sleep(1 + attempt)
+    raise last
 
 
 def _chum_target_dirs():
