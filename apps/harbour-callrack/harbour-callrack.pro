@@ -42,6 +42,7 @@ DISTFILES += \
     qml/pages/AppListPage.qml \
     qml/pages/AppPage.qml \
     qml/pages/AboutPage.qml \
+    qml/pages/SettingsPage.qml \
     qml/pages/UpdatesPage.qml \
     qml/pages/FullscreenImage.qml \
     qml/pages/ChangelogPage.qml \

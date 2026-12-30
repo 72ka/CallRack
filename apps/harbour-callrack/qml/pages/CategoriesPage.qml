@@ -29,6 +29,24 @@ Page {
         key: "/apps/harbour-callrack/installedVersions"  // JSON map: app name -> version we installed
         defaultValue: "{}"
     }
+    ConfigurationValue {
+        id: cfgRisky
+        key: "/apps/harbour-callrack/showRisky"   // show the "Risky" category (privileged/system apps)
+        defaultValue: false
+    }
+    property bool showRisky: cfgRisky.value === true
+    // The catalog minus the hidden "Risky" category, unless the user opted in. Used
+    // everywhere apps are browsed/searched/listed so risky apps stay out of sight by default.
+    function pool() {
+        if (showRisky) return allApps;
+        return allApps.filter(function (a) { return (a.category || "Other") !== "Risky"; });
+    }
+    function rebuildCats() {
+        catModel.clear();
+        var g = CallRack.byCategory(pool());
+        for (var i = 0; i < g.length; i++)
+            catModel.append({ category: g[i].category, count: g[i].apps.length });
+    }
     property var favNames: (cfgFav.value || "").split(",").filter(function (s) { return s !== ""; })
     property int favCount: favoriteApps().length
     property int installedCount: 0
@@ -48,8 +66,9 @@ Page {
     function computeNew(entries) {
         var cutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
         var byName = {};
-        for (var i = 0; i < allApps.length; i++)
-            byName[allApps[i].name] = allApps[i];
+        var src = pool();
+        for (var i = 0; i < src.length; i++)
+            byName[src[i].name] = src[i];
         var out = [], seen = {};
         for (var j = 0; j < entries.length; j++) {
             var e = entries[j];
@@ -97,10 +116,8 @@ Page {
             }
             CallRack.fetchCatalog(page.feed, function (apps) {
                 page.allApps = apps;
-                computeUpdates(apps);
-                var groups = CallRack.byCategory(apps);
-                for (var i = 0; i < groups.length; i++)
-                    catModel.append({ category: groups[i].category, count: groups[i].apps.length });
+                computeUpdates(pool());
+                rebuildCats();
                 page.installedCount = installedApps().length;
                 CallRack.fetchChangelog(page.feed, function (entries) { computeNew(entries); },
                                         function () { page.newApps = []; });
@@ -120,23 +137,24 @@ Page {
     }
 
     function favoriteApps() {
-        var out = [];
-        for (var i = 0; i < allApps.length; i++)
-            if (favNames.indexOf(allApps[i].name) >= 0) out.push(allApps[i]);
+        var out = [], src = pool();
+        for (var i = 0; i < src.length; i++)
+            if (favNames.indexOf(src[i].name) >= 0) out.push(src[i]);
         return out;
     }
     function installedApps() {
-        var out = [];
-        for (var i = 0; i < allApps.length; i++)
-            if (inst.installedVersion(allApps[i].name, allApps[i].detect, allApps[i].title, allApps[i].android) !== "") out.push(allApps[i]);
+        var out = [], src = pool();
+        for (var i = 0; i < src.length; i++)
+            if (inst.installedVersion(src[i].name, src[i].detect, src[i].title, src[i].android) !== "") out.push(src[i]);
         return out;
     }
 
     Component.onCompleted: reload()
     // Refresh installed/update state when returning (e.g. after installing).
     onStatusChanged: if (status === PageStatus.Active && !loading && allApps.length) {
+        rebuildCats();   // the "Show risky apps" setting may have changed
         installedCount = installedApps().length;
-        computeUpdates(allApps);
+        computeUpdates(pool());
     }
 
     // reusable store row: tinted line icon + bold label + count pill
@@ -224,7 +242,7 @@ Page {
                     anchors { right: refreshBtn.left; verticalCenter: parent.verticalCenter }
                     icon.source: "image://theme/icon-m-search"
                     onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
-                               { base: page.feed, apps: page.allApps })
+                               { base: page.feed, apps: page.pool() })
                 }
                 Column {
                     anchors { left: logo.right; leftMargin: Theme.paddingMedium
@@ -294,6 +312,7 @@ Page {
 
         PullDownMenu {
             MenuItem { text: qsTr("About"); onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml")) }
+            MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml")) }
             MenuItem {
                 visible: page.updates.length > 0
                 text: qsTr("Updates (%1)").arg(page.updates.length)
@@ -303,12 +322,12 @@ Page {
             MenuItem {
                 text: qsTr("Search")
                 onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
-                           { base: page.feed, apps: page.allApps })
+                           { base: page.feed, apps: page.pool() })
             }
             MenuItem {
                 text: qsTr("Changelog")
                 onClicked: pageStack.push(Qt.resolvedUrl("ChangelogPage.qml"),
-                           { base: page.feed, apps: page.allApps })
+                           { base: page.feed, apps: page.pool() })
             }
         }
 
