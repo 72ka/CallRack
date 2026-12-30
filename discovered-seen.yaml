@@ -18,6 +18,14 @@ seen:
   asset: ambience-c64-games-1.11.0-1.noarch.rpm
   version: v1.11.0
   first_seen: '2026-12-27'
+- repo: Ready500/PocketTama
+  asset: harbour-pockettama-0.2.0-0.137.rc137.aarch64.rpm
+  version: v0.2.0-rc137
+  first_seen: '2026-12-30'
+- repo: storymode-exe/display-plus
+  asset: harbour-displayplus-1.0.0-2.noarch.rpm
+  version: v1.0.0
+  first_seen: '2026-12-30'
 - repo: TECH4NEWBS-STORE/faces8020
   asset: harbour-faces8020-0.8.0-1.noarch.rpm
   version: v0.8.0
@@ -34,7 +42,19 @@ seen:
   asset: harbour-store8020-0.1.1-1.noarch.rpm
   version: v0.1.1
   first_seen: '2026-12-28'
+- repo: thedavecarroll/contacts64
+  asset: harbour-contacts64-0.1.0-1.noarch.rpm
+  version: v0.1.0
+  first_seen: '2026-12-30'
+- repo: turbolarry/8020_fonts
+  asset: callback-fonts-1.0.0-3.aarch64.rpm
+  version: v1.0.0
+  first_seen: '2026-12-30'
 - repo: turbolarry/8020_home
   asset: callback-home-1.1.1-1.aarch64.rpm
   version: v1.1.1
   first_seen: '2026-12-29'
+- repo: turbolarry/8020_voicekb
+  asset: callback-compact-1.0.0-1.aarch64.rpm
+  version: v1.0.0
+  first_seen: '2026-12-30'
