@@ -187,3 +187,8 @@ sources:
   - name: harbour-dsnote
     repo: mkiol/dsnote
     asset: "*aarch64.rpm"
+
+  # --- discovered: Ready500/PocketTama ---
+  - name: harbour-pockettama
+    repo: Ready500/PocketTama
+    asset: "*aarch64.rpm"
