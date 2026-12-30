@@ -57,6 +57,10 @@ sources:
   - name: harbour-coachman
     repo: 72ka/Coachman
     asset: "*aarch64.rpm"
+  # --- C64 Solitaire - no scriptlets, sandboxed (Audio only) ---
+  - name: harbour-solitaire-c64
+    repo: Myrcurial/harbour-solitaire-c64
+    asset: "*noarch.rpm"
   - name: harbour-sailchess8020
     repo: IsaakRichards/SailChess8020
     asset: "*.rpm"
