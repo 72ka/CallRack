@@ -187,3 +187,8 @@ sources:
   - name: harbour-dsnote
     repo: mkiol/dsnote
     asset: "*aarch64.rpm"
+
+  # --- discovered: thedavecarroll/contacts64 ---
+  - name: harbour-contacts64
+    repo: thedavecarroll/contacts64
+    asset: "*noarch.rpm"
