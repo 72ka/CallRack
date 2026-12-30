@@ -278,6 +278,25 @@ Page {
                 text: qsTr("Installed, but I can't tell its version — tap Install to be sure you have the latest.")
             }
 
+            Column {
+                visible: app.category === "Risky"
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                spacing: Theme.paddingSmall
+                Label {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeSmall; font.bold: true
+                    color: "#ff5722"
+                    text: qsTr("⚠ Risky app")
+                }
+                Label {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("This app needs elevated privileges or changes the system (install scripts, system files, or a disabled sandbox). Install it only if you trust the developer.")
+                }
+            }
+
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.paddingMedium
