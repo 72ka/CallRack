@@ -187,3 +187,11 @@ sources:
   - name: harbour-dsnote
     repo: mkiol/dsnote
     asset: "*aarch64.rpm"
+  # --- PocketTama (virtual-pet emulator) — vetted: no scriptlets, sandboxed ---
+  - name: harbour-pockettama
+    repo: Ready500/PocketTama
+    asset: "*aarch64.rpm"
+  # --- Display+ (outer-screen faces) — vetted: user-scoped scriptlet, one dconf key, sandboxed ---
+  - name: harbour-displayplus
+    repo: storymode-exe/display-plus
+    asset: "*noarch.rpm"

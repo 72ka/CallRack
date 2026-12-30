@@ -930,6 +930,10 @@ harbour-maps8020:
     - harbour-maps8020-offline.png
     - harbour-maps8020-steps.png
     - harbour-maps8020-basic.png
+harbour-pockettama:
+  category: Games
+harbour-displayplus:
+  category: System
 harbour-dsnote:
   category: Productivity
   summary: On-device speech-to-text and text-to-speech (Speech Note)
