@@ -187,3 +187,8 @@ sources:
   - name: harbour-dsnote
     repo: mkiol/dsnote
     asset: "*aarch64.rpm"
+
+  # --- discovered: turbolarry/8020_voicekb ---
+  - name: callback-compact
+    repo: turbolarry/8020_voicekb
+    asset: "*aarch64.rpm"
