@@ -157,6 +157,16 @@ def extract_icon(rpm_path, name, dst):
         hits = glob.glob(os.path.join(base, "*", "apps", name + ".png"))
         if hits:
             shutil.copy(hits[0], dst); return True
+        # Name mismatch: the icon is named after the app, not the package (e.g. PocketTama
+        # ships harbour-tamaemu.png but the package is harbour-pockettama). Fall back to any
+        # hicolor app icon, preferring a larger size.
+        for size in ("256x256", "172x172", "128x128", "108x108", "86x86"):
+            cand = sorted(glob.glob(os.path.join(base, size, "apps", "*.png")))
+            if cand:
+                shutil.copy(cand[0], dst); return True
+        cand = sorted(glob.glob(os.path.join(base, "*", "apps", "*.png")))
+        if cand:
+            shutil.copy(cand[0], dst); return True
         print("  warn: no icon for %s in the RPM" % name, file=sys.stderr)
         return False
     except Exception as e:

@@ -934,6 +934,14 @@ harbour-pockettama:
   category: Games
 harbour-displayplus:
   category: System
+# Risky category (hidden by default; needs the "Show risky apps" setting). These need
+# elevated privileges or change the system — see each repo.
+harbour-contacts64:
+  category: Risky
+callback-fonts:
+  category: Risky
+callback-compact:
+  category: Risky
 harbour-dsnote:
   category: Productivity
   summary: On-device speech-to-text and text-to-speech (Speech Note)

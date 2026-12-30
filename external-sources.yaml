@@ -195,3 +195,13 @@ sources:
   - name: harbour-displayplus
     repo: storymode-exe/display-plus
     asset: "*noarch.rpm"
+  # --- RISKY category (hidden by default): privileged / system-modifying apps ---
+  - name: harbour-contacts64          # Privileged permission; reads/edits/deletes real contacts + Google sync
+    repo: thedavecarroll/contacts64
+    asset: "*noarch.rpm"
+  - name: callback-fonts              # root scriptlets install system fonts + change Display settings
+    repo: turbolarry/8020_fonts
+    asset: "*aarch64.rpm"
+  - name: callback-compact            # root scriptlets patch the system keyboard; systemd dictation service
+    repo: turbolarry/8020_voicekb
+    asset: "*aarch64.rpm"
