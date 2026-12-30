@@ -203,6 +203,10 @@ sources:
   - name: harbour-2048-c64
     repo: Myrcurial/harbour-2048-c64
     asset: "*noarch.rpm"
+  # --- C64 Breakout (tilt/keypad game) - no scriptlets, sandboxed (Audio; Camera for accelerometer access) ---
+  - name: harbour-breakout-c64
+    repo: Myrcurial/harbour-breakout-c64
+    asset: "*noarch.rpm"
   # --- RISKY category (hidden by default): privileged / system-modifying apps ---
   - name: harbour-contacts64          # Privileged permission; reads/edits/deletes real contacts + Google sync
     repo: thedavecarroll/contacts64
