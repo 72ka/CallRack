@@ -963,6 +963,21 @@ harbour-2048-c64:
     - harbour-2048-c64-1.png
     - harbour-2048-c64-2.png
 
+harbour-breakout-c64:
+  title: C64 Breakout
+  category: Games
+  summary: Retro C64 Breakout for tilt or keypad
+  description: >
+    Breakout with an 8-bit home computer look, in C64 blue or green phosphor.
+    Roll to steer and tip to serve, or use held D-pad/7/9 keys and OK/0
+    controls. Press * to switch modes, 5 for a quarter and three lives, and #
+    to mute the sound. Saved game and fully offline.
+  author: Myrcurial
+  homepage: https://github.com/Myrcurial/harbour-breakout-c64
+  screenshots:
+    - harbour-breakout-c64-1.png
+    - harbour-breakout-c64-2.png
+
 # Risky category (hidden by default; needs the "Show risky apps" setting). These need
 # elevated privileges or change the system — see each repo.
 harbour-contacts64:
