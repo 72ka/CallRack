@@ -319,6 +319,21 @@ harbour-coachman:
   screenshots:
     - harbour-coachman-1.png
 
+harbour-solitaire-c64:
+  title: C64 Solitaire
+  category: Games
+  summary: Retro Klondike for keys or touch
+  description: >
+    Klondike (draw one) with an 8-bit home computer look, in C64 blue or
+    monochrome. Play with the D-pad or 5/7/8/9, or by touch. Auto-place and
+    manual modes, undo, SID-style sound with mute, and bouncing cards when you
+    win. Fully offline.
+  author: Myrcurial
+  homepage: https://github.com/Myrcurial/harbour-solitaire-c64
+  screenshots:
+    - harbour-solitaire-c64-1.png
+    - harbour-solitaire-c64-2.png
+
 harbour-sailchess8020:
   title: SailChess
   category: Games
