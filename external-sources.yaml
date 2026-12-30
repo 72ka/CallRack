@@ -187,3 +187,8 @@ sources:
   - name: harbour-dsnote
     repo: mkiol/dsnote
     asset: "*aarch64.rpm"
+
+  # --- discovered: turbolarry/8020_fonts ---
+  - name: callback-fonts
+    repo: turbolarry/8020_fonts
+    asset: "*aarch64.rpm"
