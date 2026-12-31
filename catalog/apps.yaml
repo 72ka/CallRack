@@ -978,6 +978,22 @@ harbour-breakout-c64:
     - harbour-breakout-c64-1.png
     - harbour-breakout-c64-2.png
 
+harbour-spaceinvaders-c64:
+  title: C64 Space Invaders
+  category: Games
+  summary: Retro Space Invaders for the D-pad or 7/9 keys
+  description: >
+    Space Invaders with an 8-bit home computer look, in C64 blue or green
+    phosphor. Hold the D-pad or 7/9 to slide the cannon and press OK to fire.
+    Invaders march and drop, bunkers erode, and a UFO crosses for a bonus.
+    Coin-op start, top-ten high scores, and SID-style blips that can be muted.
+    Fully offline.
+  author: Myrcurial
+  homepage: https://github.com/Myrcurial/harbour-spaceinvaders-c64
+  screenshots:
+    - harbour-spaceinvaders-c64-1.png
+    - harbour-spaceinvaders-c64-2.png
+
 # Risky category (hidden by default; needs the "Show risky apps" setting). These need
 # elevated privileges or change the system — see each repo.
 harbour-contacts64:
