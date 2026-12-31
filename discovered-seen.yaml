@@ -2,6 +2,10 @@
 # even before they are added to external-sources.yaml. Delete an entry to let
 # that repo be discovered (and notified) afresh.
 seen:
+- repo: brianewman/lights-themes
+  asset: lights-themes.rpm
+  version: v2.2.0
+  first_seen: '2026-12-31'
 - repo: IsaakRichards/Coachman
   asset: harbour-coachman-0.1.0-34.aarch64.rpm
   version: v0.1.0-build34
