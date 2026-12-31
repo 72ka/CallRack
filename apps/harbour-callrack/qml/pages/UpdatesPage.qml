@@ -17,7 +17,6 @@ Page {
     property string base
     property var updates: []
     property string pendingFile: ""
-    property var queue: []          // "Update all" installs these one after another
     property bool downloading: false
     property real dlReceived: 0
     property real dlTotal: 0
@@ -48,15 +47,8 @@ Page {
         inst.installUrl(u.rpm, u.sha256 || "");
     }
 
-    function updateAll() { queue = page.updates.slice(); installNext(); }
-    function installNext() {
-        if (queue.length > 0)
-            startOne(queue.shift());
-    }
-
     onStatusChanged: if (status === PageStatus.Active) {
         if (pendingFile !== "") { inst.removeDownload(pendingFile); pendingFile = ""; }
-        if (queue.length > 0) installNext();   // continue a batch update after the installer closed
     }
 
     SilicaListView {
@@ -77,14 +69,6 @@ Page {
                 valueText: page.dlTotal > 0
                     ? (page.dlReceived / 1048576).toFixed(1) + " / " + (page.dlTotal / 1048576).toFixed(1) + qsTr(" MB")
                     : (page.dlReceived / 1048576).toFixed(1) + qsTr(" MB")
-            }
-        }
-
-        PullDownMenu {
-            MenuItem {
-                visible: page.updates.length > 1
-                text: qsTr("Update all")
-                onClicked: page.updateAll()
             }
         }
 
