@@ -1,0 +1,16 @@
+# Code owners for CallRack.
+#
+# 72ka owns everything by default, so any change to the tooling, the workflows,
+# the big catalog/source files or the own apps needs their review — once branch
+# protection has "Require review from Code Owners" turned on.
+#
+# The two drop-in fragment dirs are the exception: the discovery bot adds one
+# file per app there and auto-merges the ones whose audit is clean (FOSS and not
+# Risky). Risky / unaudited apps are left as draft PRs for 72ka regardless — that
+# gate is in the bot, not here. A pattern with no owner removes ownership, so a
+# clean-app PR that only touches these dirs needs no Code Owner review.
+
+* @72ka
+
+/external-sources.d/
+/catalog/apps.d/

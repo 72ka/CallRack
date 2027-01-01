@@ -187,15 +187,20 @@ jobs:
       # external-sources.yaml (safe: `name` is a label, the RPM is fetched by its
       # asset glob); suggested catalog metadata goes in the PR body. Merging the
       # PR is the manual review step. Only on scheduled/manual runs.
-      - name: Propose discovered apps as draft PRs
+      - name: Propose discovered apps as PRs (auto-merge the clean ones)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Auto-merge apps that pass the clean audit (FOSS + not Risky). Set to 0
+          # to open every app as a PR for manual review instead.
+          AUTO_MERGE_CLEAN: "1"
         run: |
           JSON=build/public/discovered.json
           [ -f "$JSON" ] || { echo "no discovered.json"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh label create auto-onboard -c 0E8A16 -d "Discovered app that passed the clean FOSS audit" --force || true
+          gh label create risky -c B60205 -d "Discovered app needing manual review (risky or unaudited)" --force || true
           START=$(git rev-parse HEAD)
           python3 -c "import json;print('\n'.join(c['repo'] for c in json.load(open('$JSON')).get('candidates',[])))" \
           | while read -r REPO; do
@@ -203,7 +208,9 @@ jobs:
               SLUG=$(echo "$REPO" | tr 'A-Z/' 'a-z-')
               BRANCH="discover/$SLUG"
               git checkout -f -B "$BRANCH" "$START"
-              python3 tools/propose.py --from "$JSON" --repo "$REPO" --body-out /tmp/body.md
+              echo risky > /tmp/label
+              python3 tools/propose.py --from "$JSON" --repo "$REPO" \
+                --body-out /tmp/body.md --label-out /tmp/label
               # propose.py drops one file per app into external-sources.d/ and (when the
               # RPM audits and passes the FOSS gate) catalog/apps.d/. One file per app =
               # parallel PRs never touch the same file, so they merge without conflicts.
@@ -216,12 +223,26 @@ jobs:
               fi
               git commit -m "Add $REPO (discovered)"
               git push -f origin "$BRANCH"
-              if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
-                echo "PR for $BRANCH already open"
-              else
-                gh pr create --draft --base main --head "$BRANCH" \
-                  --title "Add $REPO (discovered)" --body-file /tmp/body.md \
-                  || echo "::warning::could not open a PR for $REPO (allow Actions to create PRs in repo settings)"
+              LABEL=$(cat /tmp/label 2>/dev/null || echo risky)
+              # Open the PR if it is not already there: clean apps ready + labelled
+              # auto-onboard; risky/unaudited apps as a draft labelled risky.
+              if ! gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
+                if [ "$LABEL" = "auto-onboard" ]; then
+                  gh pr create --base main --head "$BRANCH" --label auto-onboard \
+                    --title "Add $REPO (discovered)" --body-file /tmp/body.md \
+                    || echo "::warning::could not open a PR for $REPO (allow Actions to create PRs in repo settings)"
+                else
+                  gh pr create --draft --base main --head "$BRANCH" --label risky \
+                    --title "Add $REPO (discovered, RISKY)" --body-file /tmp/body.md \
+                    || echo "::warning::could not open a PR for $REPO"
+                fi
+              fi
+              # Auto-merge only the clean ones (the audit is the gate). If branch
+              # protection blocks it, the PR simply stays open for a manual merge.
+              if [ "$LABEL" = "auto-onboard" ] && [ "${AUTO_MERGE_CLEAN}" = "1" ]; then
+                gh pr merge "$BRANCH" --squash --delete-branch \
+                  && echo "auto-merged clean app $REPO" \
+                  || echo "could not auto-merge $REPO; left open for manual merge"
               fi
             done
           git checkout -f "$START"

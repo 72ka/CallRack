@@ -177,8 +177,17 @@ def main():
     ap.add_argument("--sources-d", default=os.path.join(ROOT, "external-sources.d"))
     ap.add_argument("--catalog-d", default=os.path.join(ROOT, "catalog", "apps.d"))
     ap.add_argument("--body-out")
+    ap.add_argument("--label-out", help="write 'auto-onboard' (clean) or 'risky' here, "
+                                        "for the CI to decide whether to auto-merge")
     ap.add_argument("--no-ai", action="store_true", help="skip the Models description polish")
     args = ap.parse_args()
+
+    def set_label(value):
+        if args.label_out:
+            with open(args.label_out, "w") as fh:
+                fh.write(value)
+    # default to the safe side until we know the app is clean
+    set_label("risky")
 
     cands = json.load(open(args.src)).get("candidates") or []
     cand = next((c for c in cands if c.get("repo", "").lower() == args.repo.lower()), None)
@@ -251,6 +260,11 @@ def main():
                 fh.write(block)
             print("propose: wrote %s (category %s)"
                   % (os.path.relpath(cfrag, ROOT), aud.get("category")))
+
+    # Clean = fully audited AND not Risky -> the CI may auto-merge it. Anything
+    # unaudited or Risky stays "risky" (the default) and waits for a human.
+    if audited and not aud.get("risky"):
+        set_label("auto-onboard")
 
     if args.body_out:
         write_body(args.body_out, repo, cand, aud if audited else {"category": "Other",
