@@ -211,6 +211,10 @@ sources:
   - name: harbour-spaceinvaders-c64
     repo: Myrcurial/harbour-spaceinvaders-c64
     asset: "*noarch.rpm"
+  # --- C64 Frogger (keypad game) - no scriptlets, sandboxed (Audio only) ---
+  - name: harbour-frogger-c64
+    repo: Myrcurial/harbour-frogger-c64
+    asset: "*noarch.rpm"
   # --- Voice Typing - offline on-device speech-to-text, sandboxed (no permissions) ---
   - name: harbour-voicetyping
     repo: AntAir267/callback-voice-typing

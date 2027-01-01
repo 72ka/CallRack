@@ -996,6 +996,21 @@ harbour-spaceinvaders-c64:
     - harbour-spaceinvaders-c64-1.png
     - harbour-spaceinvaders-c64-2.png
 
+harbour-frogger-c64:
+  title: C64 Frogger
+  category: Games
+  summary: Retro Frogger for the D-pad or 5/7/8/9 keys
+  description: >
+    Frogger with an 8-bit home computer look, in C64 blue or green phosphor.
+    Hop across a highway of traffic and a river of drifting logs to the home
+    slots; each hop commits, and every cleared level runs faster. Coin-op
+    start, top-ten high scores, and sound that can be muted. Fully offline.
+  author: Myrcurial
+  homepage: https://github.com/Myrcurial/harbour-frogger-c64
+  screenshots:
+    - harbour-frogger-c64-1.png
+    - harbour-frogger-c64-2.png
+
 # Risky category (hidden by default; needs the "Show risky apps" setting). These need
 # elevated privileges or change the system — see each repo.
 harbour-contacts64:
