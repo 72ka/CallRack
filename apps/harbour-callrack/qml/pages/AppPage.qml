@@ -156,7 +156,6 @@ Page {
             if (ok) { page.status = qsTr("Uninstalled."); page.refresh(); }
             else page.status = qsTr("Could not uninstall: ") + message;
         }
-        onLaunchFailed: page.status = qsTr("Could not open the app: ") + message
     }
 
     Component.onCompleted: refresh()
@@ -321,13 +320,6 @@ Page {
                     enabled: !page.busy && page.rpmUrl !== ""
                     text: page.busy ? qsTr("Downloading…") : qsTr("Update")
                     onClicked: page.startInstall()
-                }
-                // Launch the installed app (not CallRack itself).
-                Button {
-                    visible: page.isInstalled && app.name !== "harbour-callrack"
-                    enabled: !page.busy
-                    text: qsTr("Open")
-                    onClicked: inst.launch(app.name, app.detect, app.title, app.android)
                 }
             }
 

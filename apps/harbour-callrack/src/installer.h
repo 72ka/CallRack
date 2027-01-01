@@ -51,14 +51,6 @@ public:
     // actually see. Surfaced on the app page to pin down why something isn't recognised.
     Q_INVOKABLE QString detectReport(const QVariant &detect) const;
 
-    // Launch an already-installed app. We find its launcher .desktop (the same way
-    // installedVersion() finds it: name-based, the catalog "detect" hints, or an
-    // Android apkd launcher), read its Exec= line and start it detached. This needs
-    // the app to be able to spawn another process, so CallRack itself runs with
-    // Sandboxing=Disabled. Emits launchFailed() if the app can't be located or started.
-    Q_INVOKABLE void launch(const QString &name, const QVariant &detect = QVariant(),
-                            const QString &title = QString(), const QString &apkId = QString());
-
     // Delete a file we downloaded (called after the installer has been dismissed).
     // For safety it only removes files inside the Downloads directory.
     Q_INVOKABLE void removeDownload(const QString &path);
@@ -99,7 +91,6 @@ signals:
     void installProgress(int index, int count); // downloading file `index` of `count`
     void installing();                           // downloads done, helper now installing
     void bundleFinished(bool ok, const QString &message);
-    void launchFailed(const QString &message);   // couldn't open an installed app
 
 private:
     QString downloadsDir() const;
@@ -113,9 +104,6 @@ private:
 
     void fetchNext();        // download the next bundle item, or hand over to the helper
     void requestInstall();   // ask the helper to install the downloaded bundle
-    // The launcher .desktop to start for an installed app, or "" if none is found.
-    QString launchDesktop(const QString &name, const QVariant &detect,
-                          const QString &title, const QString &apkId) const;
 
     QNetworkAccessManager m_nam;
     QString m_lastPath;      // previous download, cleaned up on the next install

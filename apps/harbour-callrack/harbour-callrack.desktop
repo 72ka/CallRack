@@ -7,7 +7,7 @@ Icon=harbour-callrack
 Name=CallRack
 
 [X-Sailjail]
-# The "Open" button launches other installed apps (it reads their .desktop Exec=
-# and spawns it), which a sandbox forbids, so CallRack runs unsandboxed — like the
-# QuickPad launcher. The app already downloads and installs RPMs, so it is trusted.
-Sandboxing=Disabled
+# Network (download RPMs) + Downloads (hand the RPM to the system installer).
+Permissions=Internet;Downloads
+OrganizationName=cz.callrack
+ApplicationName=harbour-callrack

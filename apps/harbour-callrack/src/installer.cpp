@@ -10,8 +10,6 @@
 #include <QTimer>
 #include <QUrl>
 #include <QJSValue>
-#include <QProcess>
-#include <QRegExp>
 
 Installer::Installer(QObject *parent) : QObject(parent) {}
 
@@ -418,82 +416,6 @@ QString Installer::apkdInstalled(const QString &apkId, const QString &title) con
         }
     }
     return QString();
-}
-
-QString Installer::launchDesktop(const QString &name, const QVariant &detect,
-                                 const QString &title, const QString &apkId) const
-{
-    // 1) the usual system launcher, named after the package
-    const QString sys = QStringLiteral("/usr/share/applications/") + name + QStringLiteral(".desktop");
-    if (QFile::exists(sys))
-        return sys;
-    // 2) a catalog "detect" hint that points at a .desktop (non-standard paths)
-    for (const QString &pattern : asList(detect)) {
-        const QString match = firstExisting(pattern);
-        if (!match.isEmpty() && match.endsWith(QLatin1String(".desktop")))
-            return match;
-    }
-    // 3) an Android (APK) app: its apkd launcher, matched by Exec id or display name
-    const QString id = apkId.trimmed();
-    const QString want = title.trimmed();
-    if (!id.isEmpty() || !want.isEmpty()) {
-        for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
-            QDir dir(base);
-            const QStringList files =
-                dir.entryList(QStringList{QStringLiteral("apkd_launcher_*.desktop")}, QDir::Files);
-            for (const QString &fn : files) {
-                const QString path = dir.absoluteFilePath(fn);
-                QFile f(path);
-                if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
-                    continue;
-                QTextStream in(&f);
-                while (!in.atEnd()) {
-                    const QString line = in.readLine();
-                    if (!id.isEmpty() && line.startsWith(QLatin1String("Exec=")) && line.contains(id))
-                        return path;
-                    if (!want.isEmpty() && line.startsWith(QLatin1String("Name="))
-                        && line.mid(5).trimmed().compare(want, Qt::CaseInsensitive) == 0)
-                        return path;
-                }
-            }
-        }
-    }
-    return QString();
-}
-
-void Installer::launch(const QString &name, const QVariant &detect, const QString &title,
-                       const QString &apkId)
-{
-    const QString desktop = launchDesktop(name, detect, title, apkId);
-    if (desktop.isEmpty()) {
-        emit launchFailed(QStringLiteral("Can't find this app's launcher."));
-        return;
-    }
-    // Read the Exec= line from the .desktop and run it. This mirrors how the home
-    // screen starts the app (and how the QuickPad launcher does it).
-    QString exec;
-    QFile f(desktop);
-    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QTextStream in(&f);
-        while (!in.atEnd()) {
-            const QString line = in.readLine();
-            if (line.startsWith(QLatin1String("Exec="))) {
-                exec = line.mid(5).trimmed();
-                break;
-            }
-        }
-    }
-    if (exec.isEmpty()) {
-        emit launchFailed(QStringLiteral("The app's launcher has no command to run."));
-        return;
-    }
-    // Strip Desktop Entry field codes (%f %F %u %U %i %c %k …); %% becomes a literal %.
-    exec.replace(QStringLiteral("%%"), QStringLiteral("\x01"));
-    exec.remove(QRegExp(QStringLiteral("%[a-zA-Z]")));
-    exec.replace(QStringLiteral("\x01"), QStringLiteral("%"));
-    exec = exec.simplified();
-    if (exec.isEmpty() || !QProcess::startDetached(exec))
-        emit launchFailed(QStringLiteral("Could not start the app."));
 }
 
 QString Installer::installedVersion(const QString &name, const QVariant &detect, const QString &title,
