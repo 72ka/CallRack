@@ -101,6 +101,32 @@ def catalog_has_key(catalog_text, name):
     return re.search(r"(?m)^%s:\s*$" % re.escape(name), catalog_text) is not None
 
 
+def _slug(name):
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "app"
+
+
+def _frag_texts(ddir):
+    if not os.path.isdir(ddir):
+        return []
+    return [open(os.path.join(ddir, f)).read() for f in sorted(os.listdir(ddir))
+            if f.endswith((".yaml", ".yml"))]
+
+
+def repo_listed(sources_file, sources_d, repo):
+    """True if the repo is already in external-sources.yaml or a drop-in fragment."""
+    needle = "repo: %s" % repo
+    texts = [open(sources_file).read()] if os.path.exists(sources_file) else []
+    texts += _frag_texts(sources_d)
+    return any(needle in t for t in texts)
+
+
+def catalog_listed(catalog_file, catalog_d, name):
+    """True if `name` is already a key in catalog/apps.yaml or a drop-in fragment."""
+    if os.path.exists(catalog_file) and catalog_has_key(open(catalog_file).read(), name):
+        return True
+    return any(catalog_has_key(t, name) for t in _frag_texts(catalog_d))
+
+
 def write_body(path, repo, cand, aud, name, description, gated_out=False):
     def row(k, v):
         return "| **%s** | %s |\n" % (k, v)
@@ -146,6 +172,10 @@ def main():
     ap.add_argument("--repo", required=True)
     ap.add_argument("--sources", default=os.path.join(ROOT, "external-sources.yaml"))
     ap.add_argument("--catalog", default=os.path.join(ROOT, "catalog", "apps.yaml"))
+    # Drop-in dirs: one file per app, so parallel discovery PRs never edit the
+    # same file and merge without conflicts.
+    ap.add_argument("--sources-d", default=os.path.join(ROOT, "external-sources.d"))
+    ap.add_argument("--catalog-d", default=os.path.join(ROOT, "catalog", "apps.d"))
     ap.add_argument("--body-out")
     ap.add_argument("--no-ai", action="store_true", help="skip the Models description polish")
     args = ap.parse_args()
@@ -157,9 +187,8 @@ def main():
         return
     repo = cand["repo"]
 
-    sources_text = open(args.sources).read()
-    if ("repo: %s" % repo) in sources_text:
-        print("propose: %s already in external-sources.yaml; nothing to add" % repo)
+    if repo_listed(args.sources, args.sources_d, repo):
+        print("propose: %s already listed (file or fragment); nothing to add" % repo)
         return
 
     # --- audit the release RPM ------------------------------------------------
@@ -199,29 +228,29 @@ def main():
         if polished:
             description = polished
 
-    # --- write external-sources.yaml -----------------------------------------
+    # --- write external-sources.d/<name>.yaml (one file per app) --------------
     note = " (RISKY: %s)" % "; ".join(aud.get("risky_reasons") or []) if aud.get("risky") else ""
-    entry = ("\n  # --- discovered: %s%s ---\n"
-             "  - name: %s\n"
-             "    repo: %s\n"
-             "    asset: \"%s\"\n") % (repo, note, name, repo, glob)
-    with open(args.sources, "a") as fh:
-        fh.write(entry)
-    print("propose: added %s (%s)%s to external-sources.yaml" % (repo, name, note))
+    os.makedirs(args.sources_d, exist_ok=True)
+    sfrag = os.path.join(args.sources_d, _slug(name) + ".yaml")
+    with open(sfrag, "w") as fh:
+        fh.write("# discovered: %s%s\n- name: %s\n  repo: %s\n  asset: \"%s\"\n"
+                 % (repo, note, name, repo, glob))
+    print("propose: wrote %s%s" % (os.path.relpath(sfrag, ROOT), note))
 
-    # --- write catalog/apps.yaml (only if audited and not already present) ----
+    # --- write catalog/apps.d/<name>.yaml (only if audited, not present) -------
     if audited:
-        cat_text = open(args.catalog).read() if os.path.exists(args.catalog) else ""
-        if catalog_has_key(cat_text, name):
-            print("propose: %s already in catalog/apps.yaml; leaving it" % name)
+        if catalog_listed(args.catalog, args.catalog_d, name):
+            print("propose: %s already in catalog (file or fragment); leaving it" % name)
         else:
+            os.makedirs(args.catalog_d, exist_ok=True)
             block = render_catalog_entry(name, aud.get("category", "Other"), aud.get("title"),
                                          aud.get("summary"), description,
                                          cand.get("author") or repo.split("/")[0], repo)
-            with open(args.catalog, "a") as fh:
-                fh.write(("\n" if cat_text and not cat_text.endswith("\n\n") else "") + block)
-            print("propose: added %s to catalog/apps.yaml (category %s)"
-                  % (name, aud.get("category")))
+            cfrag = os.path.join(args.catalog_d, _slug(name) + ".yaml")
+            with open(cfrag, "w") as fh:
+                fh.write(block)
+            print("propose: wrote %s (category %s)"
+                  % (os.path.relpath(cfrag, ROOT), aud.get("category")))
 
     if args.body_out:
         write_body(args.body_out, repo, cand, aud if audited else {"category": "Other",

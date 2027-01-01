@@ -230,6 +230,32 @@ def _src_name(s):
             or s.get("url") or "")
 
 
+def load_external_sources(root):
+    """Sources from external-sources.yaml PLUS every drop-in file in
+    external-sources.d/. Each drop-in is a YAML list of sources, a
+    {sources: [...]} mapping, or a single source mapping. One file per app means
+    the discovery job's parallel PRs never edit the same file, so they merge in
+    any order without conflicts."""
+    data = yaml.safe_load(open(os.path.join(root, "external-sources.yaml"))) or {}
+    sources = list(data.get("sources") or [])
+    ddir = os.path.join(root, "external-sources.d")
+    if os.path.isdir(ddir):
+        for fn in sorted(os.listdir(ddir)):
+            if not fn.endswith((".yaml", ".yml")):
+                continue
+            try:
+                frag = yaml.safe_load(open(os.path.join(ddir, fn))) or []
+            except Exception as e:  # noqa: BLE001 - one bad fragment must not sink the feed
+                print("  warn: bad source fragment %s: %s" % (fn, e), file=sys.stderr)
+                continue
+            if isinstance(frag, dict):
+                frag = frag.get("sources") or ([frag] if any(
+                    frag.get(k) for k in ("name", "repo", "chum", "url", "itch")) else [])
+            if isinstance(frag, list):
+                sources.extend(s for s in frag if isinstance(s, dict))
+    return sources
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "rpms"))
@@ -244,8 +270,7 @@ def main():
                     default=int(os.environ.get("CALLRACK_GRACE_BUILDS", "5")))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
-    sources = data.get("sources") or []
+    sources = load_external_sources(ROOT)
     print("Fetching third-party RPMs: %d item(s)" % len(sources))
     ok = 0
     failed = []          # (source dict, who) for the grace fallback below

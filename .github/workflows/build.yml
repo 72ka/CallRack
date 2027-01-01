@@ -204,14 +204,16 @@ jobs:
               BRANCH="discover/$SLUG"
               git checkout -f -B "$BRANCH" "$START"
               python3 tools/propose.py --from "$JSON" --repo "$REPO" --body-out /tmp/body.md
-              # propose.py edits external-sources.yaml and (when the RPM audits and
-              # passes the FOSS gate) catalog/apps.yaml. No change = gated out / already
-              # present / audit failed with nothing to add -> skip.
-              if git diff --quiet -- external-sources.yaml catalog/apps.yaml; then
+              # propose.py drops one file per app into external-sources.d/ and (when the
+              # RPM audits and passes the FOSS gate) catalog/apps.d/. One file per app =
+              # parallel PRs never touch the same file, so they merge without conflicts.
+              # Stage first (git diff alone would miss the new untracked files); no staged
+              # change = gated out / already present -> skip.
+              git add external-sources.d catalog/apps.d 2>/dev/null || true
+              if git diff --cached --quiet; then
                 echo "nothing to add for $REPO (gated out or already present); skipping"
                 continue
               fi
-              git add external-sources.yaml catalog/apps.yaml
               git commit -m "Add $REPO (discovered)"
               git push -f origin "$BRANCH"
               if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then

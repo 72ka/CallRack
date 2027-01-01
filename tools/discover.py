@@ -44,16 +44,33 @@ def api(url):
 
 
 def existing_repos():
+    """Repos already in external-sources.yaml or its drop-in fragments
+    (external-sources.d/), so a filed app is not rediscovered."""
     repos = set()
     if not yaml:
         return repos
+    srcs = []
     try:
         data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
-        for s in data.get("sources") or []:
-            if s.get("repo"):
-                repos.add(s["repo"].lower())
+        srcs += list(data.get("sources") or [])
     except Exception:
         pass
+    ddir = os.path.join(ROOT, "external-sources.d")
+    if os.path.isdir(ddir):
+        for fn in sorted(os.listdir(ddir)):
+            if not fn.endswith((".yaml", ".yml")):
+                continue
+            try:
+                frag = yaml.safe_load(open(os.path.join(ddir, fn))) or []
+            except Exception:
+                continue
+            if isinstance(frag, dict):
+                frag = frag.get("sources") or [frag]
+            if isinstance(frag, list):
+                srcs += [s for s in frag if isinstance(s, dict)]
+    for s in srcs:
+        if s.get("repo"):
+            repos.add(s["repo"].lower())
     return repos
 
 

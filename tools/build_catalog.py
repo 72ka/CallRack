@@ -254,6 +254,19 @@ def main():
     args = ap.parse_args()
 
     meta_all = yaml.safe_load(open(os.path.join(ROOT, "catalog", "apps.yaml"))) or {}
+    # Drop-in metadata fragments (one file per app, added by the discovery job so
+    # parallel PRs never touch the same file). Each is a mapping {pkgname: {...}}.
+    meta_dir = os.path.join(ROOT, "catalog", "apps.d")
+    if os.path.isdir(meta_dir):
+        for fn in sorted(os.listdir(meta_dir)):
+            if not fn.endswith((".yaml", ".yml")):
+                continue
+            try:
+                frag = yaml.safe_load(open(os.path.join(meta_dir, fn))) or {}
+                if isinstance(frag, dict):
+                    meta_all.update(frag)
+            except Exception as e:
+                print("  warn: bad catalog fragment %s: %s" % (fn, e), file=sys.stderr)
     out_rpms = os.path.join(args.out, "rpms")
     out_icons = os.path.join(args.out, "icons")
     out_shots = os.path.join(args.out, "screenshots")

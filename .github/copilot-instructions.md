@@ -33,6 +33,14 @@ Two files describe every third-party app:
 Own apps live in `apps/<name>/` and have a `build:` section instead of an
 external source. Do not invent fields the schema does not use.
 
+**Adding a new third-party app: use one file per app** — write
+`external-sources.d/<package>.yaml` (a YAML list with the one source) and
+`catalog/apps.d/<package>.yaml` (the mapping keyed by the package name), instead
+of appending to the big `external-sources.yaml` / `catalog/apps.yaml`. The build
+reads the big file plus every fragment, and one file per app means parallel PRs
+never edit the same file, so they merge without conflicts. Only edit the big
+files to change an app that already lives there.
+
 ## Requisites before listing (hard gate)
 - The latest release must ship an **aarch64 or noarch RPM**.
 - The licence must be **redistributable FOSS** (GPL/LGPL/AGPL, Apache-2.0, MIT,
