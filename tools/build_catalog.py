@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Assemble the publishable feed: catalog.json + rpms/ + icons/ + screenshots/.
 
-Walks the RPMs in --rpms, reads name/version/arch/size/summary from their headers,
+Walks the RPMs in --rpms, reads name/version/arch/size/summary from their headers
+(plus each RPM's on-disk download size),
 merges them with the metadata from catalog/apps.yaml (title, category, description,
 author, homepage, screenshots) and writes build/public/ with catalog.json and copies
 of the files.
@@ -348,7 +349,8 @@ def main():
             "title": m.get("title") or desktop_name(path, name) or name,
             "version": h["version"],
             "arch": h["arch"],
-            "size": h["size"],
+            "size": h["size"],                 # installed (uncompressed) size
+            "download": os.path.getsize(path),  # RPM download size (bytes)
             "category": m.get("category", "Other"),
             "summary": m.get("summary", h["summary"]),
             "description": (m.get("description") or m.get("summary") or h["summary"]).strip(),
@@ -379,7 +381,8 @@ def main():
             continue
         deps = feed_deps(p, provider, requires_by_path, set())
         if deps:
-            entry["deps"] = [{"rpm": relbypath[d], "sha256": shabypath[d], "name": namebypath[d]}
+            entry["deps"] = [{"rpm": relbypath[d], "sha256": shabypath[d], "name": namebypath[d],
+                              "download": os.path.getsize(d)}
                              for d in deps]
 
     # APK apps: catalog/apps.yaml entries with an `apk:` URL (Android apps
@@ -420,6 +423,7 @@ def main():
             "version": str(m.get("version") or apk_ver or ""),
             "arch": "android",
             "size": 0,
+            "download": 0,   # APKs are linked, not mirrored: size unknown up front
             "category": m.get("category", "Other"),
             "summary": m.get("summary", ""),
             "description": (m.get("description") or m.get("summary") or "").strip(),

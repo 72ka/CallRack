@@ -20,6 +20,9 @@ Page {
     property real dlReceived: 0       // bytes fetched so far
     property real dlTotal: 0          // total bytes, 0 until the server says
     property var shotUrls: (app.screenshots || []).map(function (s) { return CallRack.url(page.base, s); })
+    // Download size (the RPM plus any feed dependencies), for a heads-up before installing.
+    property real dlBytes: CallRack.totalDownload(app)
+    property string dlSizeText: CallRack.humanSize(page.dlBytes)
 
     // "" = not installed, "?" = installed (version unknown), else installed version
     property string installedVer: ""
@@ -153,6 +156,7 @@ Page {
             if (ok) { page.status = qsTr("Uninstalled."); page.refresh(); }
             else page.status = qsTr("Could not uninstall: ") + message;
         }
+        onLaunchFailed: page.status = qsTr("Could not open the app: ") + message
     }
 
     Component.onCompleted: refresh()
@@ -308,7 +312,7 @@ Page {
                     onClicked: page.startInstall()
                 }
                 Button {
-                    visible: page.isInstalled && !page.versionUnknown
+                    visible: page.isInstalled && !page.versionUnknown && !page.canUpdate
                     enabled: false
                     text: qsTr("Installed")
                 }
@@ -318,6 +322,24 @@ Page {
                     text: page.busy ? qsTr("Downloading…") : qsTr("Update")
                     onClicked: page.startInstall()
                 }
+                // Launch the installed app (not CallRack itself).
+                Button {
+                    visible: page.isInstalled && app.name !== "harbour-callrack"
+                    enabled: !page.busy
+                    text: qsTr("Open")
+                    onClicked: inst.launch(app.name, app.detect, app.title, app.android)
+                }
+            }
+
+            // A heads-up about how much will be downloaded, shown while an install or
+            // update is still pending (not once the app is up to date).
+            Label {
+                visible: page.dlSizeText !== "" && (!page.isInstalled || page.versionUnknown || page.canUpdate)
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Download: %1").arg(page.dlSizeText)
+                      + (page.hasDeps ? qsTr(" (incl. %1 extra package(s))").arg(app.deps.length) : "")
             }
 
             ProgressBar {

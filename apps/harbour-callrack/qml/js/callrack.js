@@ -127,6 +127,23 @@ function effectiveVersion(rawDetected, json, name) {
     return rawDetected;
 }
 
+// Human-readable byte size, e.g. "2.3 MB". Returns "" for 0/unknown.
+function humanSize(bytes) {
+    bytes = Number(bytes) || 0;
+    if (bytes <= 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return Math.round(bytes / 1024) + " kB";
+    return (bytes / 1048576).toFixed(1) + " MB";
+}
+
+// Total download size for an app: its own RPM plus any feed dependencies. 0 if unknown.
+function totalDownload(app) {
+    var t = Number(app.download) || 0;
+    var deps = app.deps || [];
+    for (var i = 0; i < deps.length; i++) t += Number(deps[i].download) || 0;
+    return t;
+}
+
 // group apps by category -> [{category, apps:[...]}]
 function byCategory(apps) {
     var map = {};
