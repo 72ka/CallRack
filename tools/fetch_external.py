@@ -49,6 +49,16 @@ def _api_get(url):
         return json.load(r)
 
 
+def _get_json_url(url):
+    """Fetch and parse a JSON document, or None on any error (feed may be down
+    or not published yet on the very first build)."""
+    try:
+        with _http(url) as r:
+            return json.load(r)
+    except Exception:  # noqa: BLE001 - feed missing/unreachable is expected sometimes
+        return None
+
+
 def resolve_latest_asset(repo, pattern, exts=(".rpm",)):
     """Return (filename, download_url) of the best asset in the repo's latest release."""
     data = _api_get("https://api.github.com/repos/%s/releases/latest" % repo)
@@ -211,16 +221,34 @@ def resolve_itch(game, pattern, exts=(".rpm",)):
     return fname, url
 
 
+def _src_name(s):
+    """The package name a source maps to in the catalog (what build_catalog keys
+    the entry by). We set `name` for every source in external-sources.yaml."""
+    return (s.get("name") or s.get("chum")
+            or (s.get("repo") or "").split("/")[-1]
+            or (s.get("itch") or "").split("/")[-1]
+            or s.get("url") or "")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "rpms"))
+    # Base URL of the published feed, used to fall back on the last good RPM when a
+    # source fails transiently (e.g. a Chum listing timeout). Also where grace.json lives.
+    ap.add_argument("--feed", default=os.environ.get("CALLRACK_FEED",
+                                                      "https://72ka.github.io/CallRack"))
+    # Keep a failing source's last good build for this many consecutive failed
+    # builds before letting it drop from the catalog (avoids remove/re-add churn
+    # from a one-off outage). Drops on failure number GRACE+1.
+    ap.add_argument("--grace", type=int,
+                    default=int(os.environ.get("CALLRACK_GRACE_BUILDS", "5")))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     data = yaml.safe_load(open(os.path.join(ROOT, "external-sources.yaml"))) or {}
     sources = data.get("sources") or []
     print("Fetching third-party RPMs: %d item(s)" % len(sources))
     ok = 0
-    failed = []
+    failed = []          # (source dict, who) for the grace fallback below
     manifest = {}  # downloaded filename -> where it came from, for build_catalog (author/homepage)
     for s in sources:
         who = s.get("name") or s.get("repo") or s.get("chum") or s.get("itch") or s.get("url")
@@ -242,14 +270,76 @@ def main():
                                "chum": s.get("chum") or "", "url": s.get("url") or ""}
             ok += 1
         except Exception as e:
-            # One flaky third-party source (an itch page change, a rate limit,
-            # a yanked release) must not sink the whole feed. Skip it and go on.
+            # One flaky third-party source (an itch page change, a rate limit, a
+            # yanked release, a Chum listing timeout) must not sink the whole feed.
             print("  SKIP %s: %s" % (who, e), file=sys.stderr)
-            failed.append(who)
+            failed.append((s, who))
+
+    # Grace fallback: for each source that failed this run, keep its last good RPM
+    # (and any feed RPMs it depends on) from the currently published feed, so a
+    # transient outage doesn't remove the app and then re-add it next build. A
+    # per-app consecutive-failure counter is kept in grace.json on the feed; once a
+    # source has failed more than --grace builds in a row we stop falling back and
+    # let it drop. A successful fetch resets the counter (absent = 0).
+    feed = args.feed.rstrip("/")
+    prev_apps = ((_get_json_url(feed + "/catalog.json") or {}).get("apps")) or []
+    prev_by_name = {a.get("name"): a for a in prev_apps}
+    grace_prev = _get_json_url(feed + "/grace.json") or {}
+    grace_now = {}
+    kept, dropped = [], []
+    for s, who in failed:
+        nm = _src_name(s)
+        entry = prev_by_name.get(nm)
+        streak = int(grace_prev.get(nm, 0)) + 1
+        if not entry:
+            print("  no previous feed build of %s to fall back on; it drops" % nm,
+                  file=sys.stderr)
+            dropped.append(nm)
+            continue
+        if streak > args.grace:
+            print("  GIVING UP on %s after %d consecutive failed builds; dropping"
+                  % (nm, streak), file=sys.stderr)
+            dropped.append(nm)
+            continue
+        rels, got = [], True
+        if str(entry.get("rpm", "")).startswith("rpms/"):
+            rels.append(entry["rpm"])
+        for d in (entry.get("deps") or []):
+            if str(d.get("rpm", "")).startswith("rpms/"):
+                rels.append(d["rpm"])
+        for rel in rels:
+            dst = os.path.join(args.out, os.path.basename(rel))
+            if os.path.exists(dst):
+                continue          # already provided by another (successful) source
+            try:
+                with _http(feed + "/" + rel) as r, open(dst, "wb") as f:
+                    f.write(r.read())
+            except Exception as e:  # noqa: BLE001 - can't recover this one, let it drop
+                print("  could not re-fetch %s for %s: %s" % (rel, nm, e), file=sys.stderr)
+                got = False
+                break
+        if not got:
+            dropped.append(nm)
+            continue
+        main_fn = os.path.basename(entry.get("rpm", ""))
+        if main_fn:
+            manifest.setdefault(main_fn, {"repo": s.get("repo") or "", "itch": s.get("itch") or "",
+                                          "chum": s.get("chum") or "", "url": s.get("url") or ""})
+        grace_now[nm] = streak
+        kept.append("%s(%d/%d)" % (nm, streak, args.grace))
+
     with open(os.path.join(args.out, "sources.json"), "w") as fh:
         json.dump({"by_file": manifest}, fh, ensure_ascii=False, indent=2)
-    print("Fetched %d/%d; skipped %d%s"
-          % (ok, len(sources), len(failed), (": " + ", ".join(failed)) if failed else ""))
+    # Persist the streaks for the next build (published by build_catalog).
+    with open(os.path.join(args.out, "grace.json"), "w") as fh:
+        json.dump(grace_now, fh, ensure_ascii=False, indent=2)
+    print("Fetched %d/%d; %d failed%s"
+          % (ok, len(sources), len(failed),
+             (" (%s)" % ", ".join(w for _, w in failed)) if failed else ""))
+    if kept:
+        print("  kept from last good build: %s" % ", ".join(kept))
+    if dropped:
+        print("  dropped: %s" % ", ".join(dropped))
 
 
 if __name__ == "__main__":

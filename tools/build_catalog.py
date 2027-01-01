@@ -445,6 +445,13 @@ def main():
         json.dump(status, fh, ensure_ascii=False, indent=2)
     print("status.json: maintenance=%s -> %s" % (maint, args.out))
 
+    # Carry the grace/failure-streak state (written by fetch_external) into the
+    # published feed, so the next build knows how long each source has been failing.
+    grace_src = os.path.join(args.rpms, "grace.json")
+    if os.path.isfile(grace_src):
+        shutil.copy(grace_src, os.path.join(args.out, "grace.json"))
+        print("grace.json -> %s" % args.out)
+
 
 if __name__ == "__main__":
     main()
