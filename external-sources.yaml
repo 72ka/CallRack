@@ -221,3 +221,8 @@ sources:
   - name: callback-compact            # root scriptlets patch the system keyboard; systemd dictation service
     repo: turbolarry/8020_voicekb
     asset: "*aarch64.rpm"
+
+  # --- discovered: dh3lix/harbour-quick-launch-plus ---
+  - name: harbour-quick-launch-plus
+    repo: dh3lix/harbour-quick-launch-plus
+    asset: "*aarch64.rpm"
