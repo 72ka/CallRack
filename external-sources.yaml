@@ -221,7 +221,3 @@ sources:
   - name: callback-compact            # root scriptlets patch the system keyboard; systemd dictation service
     repo: turbolarry/8020_voicekb
     asset: "*aarch64.rpm"
-  # --- discovered: brianewman/lights-themes (theme picker for Callback Lights) ---
-  - name: lights-themes
-    repo: brianewman/lights-themes
-    asset: "*.rpm"

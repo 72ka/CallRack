@@ -1011,15 +1011,3 @@ harbour-dsnote:
     build also exposes the org.mkiol.Speech service, so Coachman can use it for
     voice search. After installing, open it once to download an English
     speech-to-text model (a small Whisper one works well) and set it as default.
-
-lights-themes:
-  title: Lights Themes
-  category: System
-  summary: Theme picker and theme pack for Callback Lights
-  description: 'A standalone theme picker and ready-made theme pack for the five
-    Commodore Callback 8020 lights — choose a look and preview it. Companion to the
-    Callback Lights app.
-
-    '
-  author: brianewman
-  homepage: https://github.com/brianewman/lights-themes
