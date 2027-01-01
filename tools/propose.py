@@ -187,9 +187,13 @@ def main():
             write_body(args.body_out, repo, cand, aud, name, "", gated_out=True)
         return
 
-    # --- polished description (Phase 2; optional) -----------------------------
+    # --- polished description (Phase 2; OFF by default) -----------------------
+    # The description comes from the RPM summary unless GitHub Models is explicitly
+    # enabled with CALLRACK_USE_MODELS=1 (and the account has Models access). Off by
+    # default so onboarding needs nothing extra to be set up.
     description = aud.get("summary") or cand.get("description") or ""
-    if audited and describe and not args.no_ai:
+    use_models = os.environ.get("CALLRACK_USE_MODELS", "").lower() in ("1", "true", "yes", "on")
+    if audited and describe and use_models and not args.no_ai:
         readme = github_readme(repo)
         polished = describe.polish(aud.get("title") or name, aud.get("summary") or "", readme)
         if polished:
