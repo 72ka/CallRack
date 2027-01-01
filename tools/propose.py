@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
-"""Propose one discovered app as an external-sources.yaml entry.
+"""Propose one discovered app, audited and filled in, as a catalog PR.
 
-Given a repo from a discovered.json (see discover.py), append a source entry for
-it to external-sources.yaml so that merging the PR lists the app in the feed.
-Only external-sources.yaml is edited — `name` there is just a label and the RPM
-is fetched by its asset glob, so the change is always well-formed. The catalog
-metadata (title/category/description) is only suggested in the PR body, because
-its key must be the real package name (read from the RPM), which we do not know
-here; the maintainer pastes it after a look.
+Given a repo from a discovered.json (see discover.py), download its release RPM,
+audit it (app_audit.py) and, if it passes the FOSS-licence gate, write BOTH:
+  - external-sources.yaml  (the fetch source, keyed by the real package name)
+  - catalog/apps.yaml      (title, category incl. an automatic Risky verdict,
+                            summary, a polished description, author, homepage)
+The PR body carries the full audit (licence, permissions, scriptlets, systemd,
+risky reasons) so merging stays a human decision — especially for Risky apps.
+
+If the RPM cannot be audited (no `rpm` tool / download failed) it falls back to
+the old behaviour: add only external-sources.yaml and suggest metadata in the
+body. If the licence is not clearly FOSS, it proposes nothing (add it by hand).
 
 Usage:  python3 tools/propose.py --from build/public/discovered.json \
-                --repo owner/name [--sources external-sources.yaml] [--body-out body.md]
-
-Prints nothing to the files and exits 0 if the repo is already present.
+                --repo owner/name [--sources external-sources.yaml]
+                [--catalog catalog/apps.yaml] [--body-out body.md] [--no-ai]
 """
 import argparse
+import base64
 import json
 import os
+import re
+import sys
+import tempfile
+import textwrap
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import app_audit  # noqa: E402
+try:
+    import describe  # noqa: E402
+except Exception:  # noqa: BLE001
+    describe = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def pkg_from_asset(asset, repo):
-    """Best-guess package name from an RPM asset filename (label only)."""
-    base = asset[:-4] if asset.endswith(".rpm") else asset
-    for suf in (".aarch64", ".noarch", ".armv7hl", ".x86_64", ".i486"):
-        base = base.replace(suf, "")
-    parts = base.split("-")
-    keep = []
-    for p in parts:
-        if p and p[0].isdigit():  # the version starts here
-            break
-        keep.append(p)
-    name = "-".join(keep).strip("-")
-    return name or repo.split("/")[-1]
 
 
 def asset_glob(asset):
@@ -43,7 +44,100 @@ def asset_glob(asset):
         return "*aarch64.rpm"
     if "noarch" in low:
         return "*noarch.rpm"
-    return asset  # fall back to the exact name
+    return asset
+
+
+def pkg_from_asset(asset, repo):
+    """Best-guess package name from an RPM asset filename (fallback label only)."""
+    base = asset[:-4] if asset.endswith(".rpm") else asset
+    for suf in (".aarch64", ".noarch", ".armv7hl", ".x86_64", ".i486"):
+        base = base.replace(suf, "")
+    keep = []
+    for p in base.split("-"):
+        if p and p[0].isdigit():
+            break
+        keep.append(p)
+    return "-".join(keep).strip("-") or repo.split("/")[-1]
+
+
+def github_readme(repo, token=None):
+    token = token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    headers = {"User-Agent": "CallRack-propose", "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    try:
+        req = urllib.request.Request("https://api.github.com/repos/%s/readme" % repo, headers=headers)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+        return base64.b64decode(data.get("content", "")).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _yq(s):
+    """A double-quoted YAML scalar (safe for titles/summaries with punctuation)."""
+    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def render_catalog_entry(name, category, title, summary, description, author, repo):
+    desc = " ".join((description or summary or title or name).split())
+    wrapped = textwrap.wrap(desc, 74) or [desc]
+    lines = [
+        "%s:" % name,
+        "  category: %s" % category,
+        "  title: %s" % _yq(title or name),
+        "  summary: %s" % _yq(summary or title or name),
+        "  description: >",
+    ]
+    lines += ["    " + ln for ln in wrapped]
+    lines += [
+        "  author: %s" % _yq(author or repo.split("/")[0]),
+        "  homepage: https://github.com/%s" % repo,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def catalog_has_key(catalog_text, name):
+    return re.search(r"(?m)^%s:\s*$" % re.escape(name), catalog_text) is not None
+
+
+def write_body(path, repo, cand, aud, name, description, gated_out=False):
+    def row(k, v):
+        return "| **%s** | %s |\n" % (k, v)
+    perms = ", ".join(aud.get("permissions") or []) or "(none declared)"
+    lic = aud.get("license") or "(unknown)"
+    risky = aud.get("risky")
+    reasons = "; ".join(aud.get("risky_reasons") or []) or "none"
+    head = ("Discovered on GitHub and **audited automatically**. "
+            "Merging is the review step.\n\n")
+    if risky:
+        head += ("> ⚠️ **RISKY** — classified Risky, so it is hidden until the user "
+                 "enables “Show risky apps”. Reasons: %s. **Approve deliberately.**\n\n" % reasons)
+    table = ("| | |\n|---|---|\n"
+             + row("Repo", "[%s](https://github.com/%s)" % (repo, repo))
+             + row("Package", "`%s`" % name)
+             + row("Version", aud.get("version") or cand.get("version", ""))
+             + row("Licence", "%s %s" % (lic, "✅ FOSS" if aud.get("is_foss") else "❌ not in allowlist"))
+             + row("Category", aud.get("category", ""))
+             + row("Permissions", perms)
+             + row("Sandboxing", "DISABLED ⚠️" if aud.get("sandboxing_disabled") else "on")
+             + row("Install scriptlets", "yes ⚠️" if aud.get("has_scriptlets") else "no")
+             + row("systemd units", ", ".join(aud.get("systemd_units") or []) or "none")
+             + row("Risky verdict", ("**YES** — %s" % reasons) if risky else "no"))
+    prop = render_catalog_entry(name, aud.get("category", "Other"), aud.get("title"),
+                                aud.get("summary"), description,
+                                cand.get("author") or repo.split("/")[0], repo)
+    checklist = ("\n**Check before merge:** the licence really allows redistribution · "
+                 "the permissions and any scriptlets are acceptable · dependencies resolve "
+                 "on the Callback · the description reads well.\n")
+    written = ("\nThis PR added the source to `external-sources.yaml` and the entry below to "
+               "`catalog/apps.yaml`:\n\n```yaml\n%s```\n" % prop)
+    if gated_out:
+        written = ("\n_Not filed automatically — the licence (%s) is not in the FOSS "
+                   "allowlist. Add it by hand if it is OK to redistribute._\n" % lic)
+    with open(path, "w") as fh:
+        fh.write(head + table + written + checklist
+                 + "\n_Opened by the discovery job._\n")
 
 
 def main():
@@ -51,7 +145,9 @@ def main():
     ap.add_argument("--from", dest="src", default=os.path.join(ROOT, "build", "public", "discovered.json"))
     ap.add_argument("--repo", required=True)
     ap.add_argument("--sources", default=os.path.join(ROOT, "external-sources.yaml"))
+    ap.add_argument("--catalog", default=os.path.join(ROOT, "catalog", "apps.yaml"))
     ap.add_argument("--body-out")
+    ap.add_argument("--no-ai", action="store_true", help="skip the Models description polish")
     args = ap.parse_args()
 
     cands = json.load(open(args.src)).get("candidates") or []
@@ -59,55 +155,73 @@ def main():
     if not cand:
         print("propose: %s not among the candidates" % args.repo)
         return
+    repo = cand["repo"]
 
-    text = open(args.sources).read()
-    if ("repo: %s" % cand["repo"]) in text:
-        print("propose: %s already in external-sources.yaml; nothing to add" % cand["repo"])
+    sources_text = open(args.sources).read()
+    if ("repo: %s" % repo) in sources_text:
+        print("propose: %s already in external-sources.yaml; nothing to add" % repo)
         return
 
-    name = pkg_from_asset(cand.get("asset", ""), cand["repo"])
+    # --- audit the release RPM ------------------------------------------------
+    aud, tmp = {}, None
+    try:
+        fd, tmp = tempfile.mkstemp(suffix=".rpm")
+        os.close(fd)
+        app_audit.download(cand.get("url", ""), tmp)
+        aud = app_audit.audit_rpm(tmp, repo)
+    except Exception as e:  # noqa: BLE001 - audit is best-effort; fall back below
+        print("propose: could not audit %s (%s); proposing source only" % (repo, e), file=sys.stderr)
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.unlink(tmp)
+
+    audited = bool(aud.get("name"))
+    name = aud.get("name") or pkg_from_asset(cand.get("asset", ""), repo)
     glob = asset_glob(cand.get("asset", ""))
-    entry = ("\n  # --- discovered: %s ---\n"
+
+    # --- licence gate ---------------------------------------------------------
+    if audited and not aud.get("is_foss"):
+        print("propose: skipping %s — licence %r not in the FOSS allowlist; "
+              "add by hand if redistribution is OK" % (repo, aud.get("license") or "unknown"))
+        if args.body_out:
+            write_body(args.body_out, repo, cand, aud, name, "", gated_out=True)
+        return
+
+    # --- polished description (Phase 2; optional) -----------------------------
+    description = aud.get("summary") or cand.get("description") or ""
+    if audited and describe and not args.no_ai:
+        readme = github_readme(repo)
+        polished = describe.polish(aud.get("title") or name, aud.get("summary") or "", readme)
+        if polished:
+            description = polished
+
+    # --- write external-sources.yaml -----------------------------------------
+    note = " (RISKY: %s)" % "; ".join(aud.get("risky_reasons") or []) if aud.get("risky") else ""
+    entry = ("\n  # --- discovered: %s%s ---\n"
              "  - name: %s\n"
              "    repo: %s\n"
-             "    asset: \"%s\"\n") % (cand["repo"], name, cand["repo"], glob)
-    # The sources list runs to the end of the file, so appending stays valid YAML.
+             "    asset: \"%s\"\n") % (repo, note, name, repo, glob)
     with open(args.sources, "a") as fh:
         fh.write(entry)
-    print("propose: added %s (%s) to external-sources.yaml" % (cand["repo"], name))
+    print("propose: added %s (%s)%s to external-sources.yaml" % (repo, name, note))
+
+    # --- write catalog/apps.yaml (only if audited and not already present) ----
+    if audited:
+        cat_text = open(args.catalog).read() if os.path.exists(args.catalog) else ""
+        if catalog_has_key(cat_text, name):
+            print("propose: %s already in catalog/apps.yaml; leaving it" % name)
+        else:
+            block = render_catalog_entry(name, aud.get("category", "Other"), aud.get("title"),
+                                         aud.get("summary"), description,
+                                         cand.get("author") or repo.split("/")[0], repo)
+            with open(args.catalog, "a") as fh:
+                fh.write(("\n" if cat_text and not cat_text.endswith("\n\n") else "") + block)
+            print("propose: added %s to catalog/apps.yaml (category %s)"
+                  % (name, aud.get("category")))
 
     if args.body_out:
-        desc = cand.get("description") or "(no description)"
-        body = (
-            "Discovered on GitHub: a Commodore Callback app that ships an RPM but was not in "
-            "the feed. This draft adds it to `external-sources.yaml`.\n\n"
-            "| | |\n|---|---|\n"
-            "| **Repo** | [%s](https://github.com/%s) |\n"
-            "| **Release** | `%s` (%s) |\n"
-            "| **Language** | %s |\n"
-            "| **Stars** | %s |\n\n"
-            "> %s\n\n"
-            "**Before merging, review:** the licence allows redistribution · the RPM's "
-            "dependencies resolve on the Callback · the install scriptlets are safe.\n\n"
-            "Optionally add catalog metadata — paste into `catalog/apps.yaml`, and set the key "
-            "to the **real package name** (the `name` in the RPM, which may differ from `%s`):\n\n"
-            "```yaml\n"
-            "%s:\n"
-            "  title: %s\n"
-            "  category: Utilities   # review\n"
-            "  summary: %s\n"
-            "  author: %s\n"
-            "  homepage: https://github.com/%s\n"
-            "```\n\n"
-            "_Opened automatically by the daily discovery job; merging is the manual review step._\n"
-        ) % (
-            cand["repo"], cand["repo"], cand.get("version", ""), cand.get("asset", ""),
-            cand.get("language", ""), cand.get("stars", 0), desc.replace("\n", " "),
-            name, name, name.replace("harbour-", "").replace("-", " ").title() or name,
-            desc.replace("\n", " ")[:80], cand["repo"].split("/")[0], cand["repo"],
-        )
-        with open(args.body_out, "w") as fh:
-            fh.write(body)
+        write_body(args.body_out, repo, cand, aud if audited else {"category": "Other",
+                   "permissions": [], "license": ""}, name, description)
 
 
 if __name__ == "__main__":
