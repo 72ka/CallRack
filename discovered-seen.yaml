@@ -2,10 +2,22 @@
 # even before they are added to external-sources.yaml. Delete an entry to let
 # that repo be discovered (and notified) afresh.
 seen:
+- repo: AntAir267/callback-voice-typing
+  asset: harbour-voicetyping-1.1.0-1.aarch64.rpm
+  version: v1.1.0
+  first_seen: '2027-01-01'
+- repo: bigweld-jpg/grouper-releases
+  asset: callback-group-inbox-20d-0.2.13-38.aarch64.rpm
+  version: r38
+  first_seen: '2027-01-01'
 - repo: brianewman/lights-themes
   asset: lights-themes.rpm
   version: v2.2.0
   first_seen: '2026-12-31'
+- repo: dh3lix/harbour-quick-launch-plus
+  asset: harbour-quick-launch-plus-1.3.0-1.aarch64.rpm
+  version: v1.3.0
+  first_seen: '2027-01-01'
 - repo: IsaakRichards/Coachman
   asset: harbour-coachman-0.1.0-34.aarch64.rpm
   version: v0.1.0-build34
