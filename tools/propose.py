@@ -133,12 +133,23 @@ def write_body(path, repo, cand, aud, name, description, gated_out=False):
     perms = ", ".join(aud.get("permissions") or []) or "(none declared)"
     lic = aud.get("license") or "(unknown)"
     risky = aud.get("risky")
-    reasons = "; ".join(aud.get("risky_reasons") or []) or "none"
-    head = ("Discovered on GitHub and **audited automatically**. "
-            "Merging is the review step.\n\n")
+    reason_list = aud.get("risky_reasons") or []
+    reasons = "; ".join(reason_list) or "none"
+    head = ""
     if risky:
-        head += ("> ⚠️ **RISKY** — classified Risky, so it is hidden until the user "
-                 "enables “Show risky apps”. Reasons: %s. **Approve deliberately.**\n\n" % reasons)
+        # A short, human TL;DR at the very top, so a reviewer sees *why* it is risky
+        # at a glance without reading the whole audit table below.
+        what = aud.get("title") or name
+        bullets = "\n".join("- %s" % r for r in reason_list) or "- (see the audit below)"
+        head += ("## ⚠️ Risky — needs your review\n\n"
+                 "**TL;DR:** **%s** is flagged **Risky**, so it stays hidden in the store "
+                 "until the user turns on “Show risky apps”. It is flagged because:\n\n"
+                 "%s\n\n"
+                 "Merge only if these are expected for what the app does. "
+                 "Risky apps are never auto-merged — this one waits for you.\n\n---\n\n"
+                 % (what, bullets))
+    head += ("Discovered on GitHub and **audited automatically**. "
+             "Merging is the review step.\n\n")
     table = ("| | |\n|---|---|\n"
              + row("Repo", "[%s](https://github.com/%s)" % (repo, repo))
              + row("Package", "`%s`" % name)
