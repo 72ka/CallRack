@@ -1004,6 +1004,19 @@ callback-fonts:
   category: Risky
 callback-compact:
   category: Risky
+callback-group-inbox-20d:
+  category: Risky
+  title: Grouper
+  summary: Group MMS/SMS companion (experimental, T-Mobile US)
+  description: >
+    Grouper by bigweld-jpg: a native group MMS/SMS companion for the Callback —
+    one inbox for SMS/MMS conversations including groups, sends group MMS over
+    the carrier's mobile data, photo attachments, contact import and keypad
+    focus. Experimental; its MMS transport is specific to T-Mobile US, so
+    sending may not work on other carriers. It reads your message history and
+    contacts and runs a background alert service, hence Risky. GPL-2.0-only.
+  author: bigweld-jpg
+  homepage: https://github.com/bigweld-jpg/grouper-releases
 harbour-dsnote:
   category: Productivity
   summary: On-device speech-to-text and text-to-speech (Speech Note)
