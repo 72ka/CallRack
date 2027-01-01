@@ -221,3 +221,8 @@ sources:
   - name: callback-compact            # root scriptlets patch the system keyboard; systemd dictation service
     repo: turbolarry/8020_voicekb
     asset: "*aarch64.rpm"
+
+  # --- discovered: bigweld-jpg/grouper-releases ---
+  - name: callback-group-inbox
+    repo: bigweld-jpg/grouper-releases
+    asset: "*aarch64.rpm"
