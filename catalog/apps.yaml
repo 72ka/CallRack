@@ -1017,6 +1017,19 @@ callback-group-inbox-20d:
     contacts and runs a background alert service, hence Risky. GPL-2.0-only.
   author: bigweld-jpg
   homepage: https://github.com/bigweld-jpg/grouper-releases
+
+voicetyping-keypad:
+  category: Risky
+  title: Voice Typing Keypad Button
+  summary: Adds a mic button to the keypad (patches the system keyboard)
+  description: >
+    Optional companion to Voice Typing: adds a microphone button to the Callback
+    keypad so speech is typed at the cursor in Sailfish and Android apps. Risky
+    because it edits a system file (Jolla's KeypadLayout.qml) via scriptlets and
+    only installs over a known keyboard version; a Sailfish update can remove it.
+    Needs the Voice Typing app. Apache-2.0.
+  author: AntAir267
+  homepage: https://github.com/AntAir267/callback-voice-typing
 harbour-dsnote:
   category: Productivity
   summary: On-device speech-to-text and text-to-speech (Speech Note)
@@ -1026,3 +1039,16 @@ harbour-dsnote:
     build also exposes the org.mkiol.Speech service, so Coachman can use it for
     voice search. After installing, open it once to download an English
     speech-to-text model (a small Whisper one works well) and set it as default.
+
+harbour-voicetyping:
+  category: Productivity
+  title: Voice Typing
+  summary: Offline speech-to-text (press, talk, paste)
+  description: >
+    Voice Typing by AntAir267: fully on-device speech-to-text for the Callback —
+    press the centre key, speak, press again, and the text is copied ready to
+    paste. No account, no internet, audio is never sent anywhere. English only
+    for now. Sandboxed with no special permissions. Apache-2.0. (An optional
+    keypad microphone button is a separate Risky package.)
+  author: AntAir267
+  homepage: https://github.com/AntAir267/callback-voice-typing

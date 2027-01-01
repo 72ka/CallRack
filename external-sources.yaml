@@ -211,6 +211,10 @@ sources:
   - name: harbour-spaceinvaders-c64
     repo: Myrcurial/harbour-spaceinvaders-c64
     asset: "*noarch.rpm"
+  # --- Voice Typing - offline on-device speech-to-text, sandboxed (no permissions) ---
+  - name: harbour-voicetyping
+    repo: AntAir267/callback-voice-typing
+    asset: "harbour-voicetyping*aarch64.rpm"
   # --- RISKY category (hidden by default): privileged / system-modifying apps ---
   - name: harbour-contacts64          # Privileged permission; reads/edits/deletes real contacts + Google sync
     repo: thedavecarroll/contacts64
@@ -224,3 +228,6 @@ sources:
   - name: callback-group-inbox-20d    # reads SMS/MMS history + contacts, background alert service, sends MMS (experimental, T-Mobile US)
     repo: bigweld-jpg/grouper-releases
     asset: "*aarch64.rpm"
+  - name: voicetyping-keypad          # scriptlets patch Jolla's KeypadLayout.qml (system keyboard); devel-su install
+    repo: AntAir267/callback-voice-typing
+    asset: "voicetyping-keypad*noarch.rpm"
