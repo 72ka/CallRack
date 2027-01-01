@@ -475,18 +475,20 @@ harbour-obdfish:
   homepage: https://github.com/jdrescher2006/OBDFish
 
 harbour-quick-launch:
-  title: Quick Launch
+  title: QuickPad
   category: Utilities
-  summary: Search and launch your installed apps
+  summary: D-pad app launcher for the Callback
   description: >
-    A fast app launcher: type to search your installed applications and open
-    them — handy when the app grid gets crowded. Built here from source
-    (upstream by Jaume Singla, GPLv3).
-  author: Jaume Singla
+    QuickPad is a Callback/D-pad fork of QuickLaunch: type to search your
+    installed applications and open them. A modified version for the Commodore
+    Callback 8020 — operated with the hardware D-pad/keypad, and it lists the
+    apps by their localized names. Built here from source (upstream QuickLaunch
+    by Jaume Singla, GPLv3).
+  author: Jaume Singla (Callback fork by 72ka)
   homepage: https://gitlab.com/dracks/quicklaunchslx
   build:
     type: sdk          # compiled C++ app, built in the Sailfish SDK by CI
-    version: "1.5"
+    version: "1.6"
 
 harbour-papocchio:
   title: Papocchio

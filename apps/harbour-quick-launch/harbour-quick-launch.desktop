@@ -1,16 +1,12 @@
 [Desktop Entry]
-X-CallRack-Version=1.5
+X-CallRack-Version=1.6
 Type=Application
 X-Nemo-Application-Type=silica-qt5
 Icon=harbour-quick-launch
 Exec=harbour-quick-launch
-Name=QuickLaunch
-# translation example:
-# your app name in German locale (de)
-#
-# Remember to comment out the following line, if you do not want to use
-# a different app name in German locale (de).
-Name[de]=QuickLaunch
+# Callback/D-pad fork of QuickLaunch, renamed QuickPad. The launcher itself
+# lists installed apps by their own localized names (per-app Name[xx]=).
+Name=QuickPad
 
 [X-Sailjail]
 Sandboxing=Disabled

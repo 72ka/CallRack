@@ -8,8 +8,8 @@ Name:       harbour-quick-launch
 # >> macros
 # << macros
 
-Summary:    Quick Launch Applications
-Version:    1.5
+Summary:    QuickPad - D-pad app launcher for the Callback
+Version:    1.6
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
@@ -24,9 +24,12 @@ BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  desktop-file-utils
 
 %description
-Quick Launch is an application to search in your current installed applications and launch them
+QuickPad is a Callback/D-pad fork of QuickLaunch (by Jaume Singla, GPLv3):
+type to search your installed applications and launch them. Modified for the
+Commodore Callback 8020 - it is operated with the hardware D-pad/keypad and
+lists the apps by their localized names.
 
-V1.0
+Based on QuickLaunch V1.0 (upstream):
 - Sending the app to background when launching an app
 - Change the way to execute apps, using the internal stuff from nemomobile.lipstick
 - Improvement on the focus of the Search field
@@ -34,9 +37,9 @@ V1.0
 # This description section includes metadata for SailfishOS:Chum, see
 # https://github.com/sailfishos-chum/main/blob/main/Metadata.md
 %if 0%{?_chum}
-PackageName: Quick Launch
+PackageName: QuickPad
 Type: desktop-application
-DeveloperName: Jaume Singla
+DeveloperName: Jaume Singla (Callback/D-pad fork by 72ka)
 Categories:
  - Utility
 Custom:
